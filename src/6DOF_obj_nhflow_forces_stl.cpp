@@ -670,7 +670,7 @@ void sixdof_obj_nhflow::loads_halo(lexer *p, fdm_nhf *d, ghostcell *pgc, slice &
     F.push_back({load_P,p->kmaxF});
     
     else
-    F = {{d->P,p->kmaxF},{p->ZSN,p->kmaxF},{d->U,p->kmax},{d->V,p->kmax},{d->W,p->kmax},{d->eta.V,1},{WL.V,1},{d->bed.V,1}};
+    F = {{d->P,p->kmaxF},{p->ZSN,p->kmaxF},{d->U,p->kmax},{d->V,p->kmax},{d->W,p->kmax},{d->eta.data(),1},{WL.data(),1},{d->bed.data(),1}};
     
     int nv=0;
     for(auto &f : F)

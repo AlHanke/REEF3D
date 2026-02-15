@@ -146,7 +146,7 @@ void seastate_f::transfer_ini(lexer *p, ghostcell *pgc)
             if(in)
             for(int a=std::max(i-2,p->imin); a<=std::min(i+2,p->imin+p->imax-1); ++a)
             for(int b=std::max(j-2,p->jmin); b<=std::min(j+2,p->jmin+p->jmax-1); ++b)
-            if(e->wet.V[(a-p->imin)*p->jmax + (b-p->jmin)]>0)
+            if(e->wet.data()[(a-p->imin)*p->jmax + (b-p->jmin)]>0)
             mask[size_t(a-p->imin)*p->jmax + (b-p->jmin)] = 1;
         }
 
@@ -217,7 +217,7 @@ void seastate_f::transfer_ini(lexer *p, ghostcell *pgc)
     p0A741 = p->A741_gamma;
 
     tG = new seastate_store(p->imin,p->jmin,p->imax,p->jmax,e->grid->nbin,p->A704);
-    tG->build(tpat.empty() ? mask.data() : e->wet.V);
+    tG->build(tpat.empty() ? mask.data() : e->wet.data());
     ptsolv = new seastate_implicit(p,e);
     ptsolv->geographic_order(p->A796);
     ptsolv->threads(p->A798);
@@ -246,11 +246,11 @@ void seastate_f::transfer_ini(lexer *p, ghostcell *pgc)
         if(carry)
         {
         tW = new seastate_store(p->imin,p->jmin,p->imax,p->jmax,e->grid->nbin,p->A704);
-        tW->build(e->wet.V);
+        tW->build(e->wet.data());
             if(N0!=nullptr)
             {
             tW0 = new seastate_store(p->imin,p->jmin,p->imax,p->jmax,e->grid->nbin,p->A704);
-            tW0->build(e->wet.V);
+            tW0->build(e->wet.data());
             }
         pwsolv = new seastate_implicit(p,e);
         if(psrc!=nullptr)

@@ -326,7 +326,7 @@ void cfd_amr::lvc_correct(lexer *p, ghostcell *pgc)
                 const int j = r2/q->kmax + q->jmin, k = r2%q->kmax + q->kmin;
                 const double vol = q->DXN[i+marge]*q->DYN[j+marge]*q->DZN[k+marge];
                 const double eps = interface_width(q,f,i,j,k);
-                const double ph = f.V[qq] + lam*w[qq];
+                const double ph = f.data()[qq] + lam*w[qq];
                 t[0] += vol*heaviside(ph,eps);
                 if(w[qq]>0.0)
                 t[1] += vol*w[qq]*heaviside_delta(ph,eps);
@@ -390,7 +390,7 @@ void cfd_amr::lvc_correct(lexer *p, ghostcell *pgc)
         const vector<double> &w = wh[g+1];
         for(int qq : lq[g+1])
         if(w[qq]>0.0)
-        f.V[qq] += lam*w[qq];
+        f.data()[qq] += lam*w[qq];
     }
 
     // the covered cells: the mean of their children, finest first

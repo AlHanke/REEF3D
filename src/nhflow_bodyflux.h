@@ -147,7 +147,7 @@ namespace nhflow_bodyflux
         p->Darray(d->ETAH,n2);
         
         for(int q=0; q<n2; ++q)
-        d->ETAH[q] = E.V[q];
+        d->ETAH[q] = E.data()[q];
     }
     
     // the correction of the faces by the gradient of this level, a = alpha dt of the stage, after the forcing (it sets

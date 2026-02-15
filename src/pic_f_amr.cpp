@@ -299,7 +299,7 @@ void pic_f_amr::step_begin(lexer*, fdm*, ghostcell*)
         for(int c=0; c<3; ++c)
         if(c!=1 || p0->j_dir==1)
         {
-            const double *V = u(g,c).V;
+            const double *V = u(g,c).data();
 
             for(int n=0; n<size; ++n)
             f.conv[c][n] = V[n] - f.conv[c][n];
@@ -326,7 +326,7 @@ void pic_f_amr::step_begin(lexer*, fdm*, ghostcell*)
             {
                 double &x = f.excess[c][cell_index(p,i,j,k)];
                 x *= 0.5;
-                f.ext(c).V[cell_index(p,i,j,k)] -= x;
+                f.ext(c).data()[cell_index(p,i,j,k)] -= x;
             }
         }
     });
@@ -341,7 +341,7 @@ void pic_f_amr::step_begin(lexer*, fdm*, ghostcell*)
         const int size = p->imax*p->jmax*p->kmax;
 
         for(int c=0; c<3; ++c)
-        std::copy(f.ext(c).V,f.ext(c).V+size,f.old(c).V);
+        std::copy(f.ext(c).data(),f.ext(c).data()+size,f.old(c).data());
     });
 }
 
@@ -598,7 +598,7 @@ void pic_f_amr::velocity(const vfield &src, const vfield &dst, bool walls)
             {
                 level(l,[&](pic_f&, lexer *p, fdm*, int g)
                 {
-                    std::fill(dst(g,c).V,dst(g,c).V+p->imax*p->jmax*p->kmax,0.0);
+                    std::fill(dst(g,c).data(),dst(g,c).data()+p->imax*p->jmax*p->kmax,0.0);
                 });
                 continue;
             }
@@ -614,7 +614,7 @@ void pic_f_amr::velocity(const vfield &src, const vfield &dst, bool walls)
             {
                 level(l,[&](pic_f &f, lexer *p, fdm*, int)
                 {
-                    double *M = f.marks(c).V;
+                    double *M = f.marks(c).data();
                     const int j0 = p->j_dir==1 ? -f.fmarg : 0, j1 = p->j_dir==1 ? p->knoy+f.fmarg : 1;
 
                     for(int i=-f.fmarg; i<p->knox+f.fmarg; ++i)
@@ -694,7 +694,7 @@ void pic_f_amr::wall_velocity(int l)
             continue;
 
             for(const auto &q : val[c])
-            f.ext(c).V[q.first] = q.second;
+            f.ext(c).data()[q.first] = q.second;
 
             bc(g,f.ext(c),c);
         }
@@ -913,7 +913,7 @@ void pic_f_amr::column_momentum()
                 if(d!=0.0)
                 for(int k=0; k<p->knoz; ++k)
                 if(flag[cell_index(p,i,j,k)]>0)
-                e.V[cell_index(p,i,j,k)] += d*f.column_weight(p,a,i,j,k,c==0,c==1);
+                e.data()[cell_index(p,i,j,k)] += d*f.column_weight(p,a,i,j,k,c==0,c==1);
             }
         });
     }
@@ -957,7 +957,7 @@ void pic_f_amr::volume()
         f.volume_density(p,a,pgc0,r[g+1]);
 
         const int size = p->imax*p->jmax*p->kmax;
-        double *V[4] = {a->u.V,a->v.V,a->w.V,a->press.V};
+        double *V[4] = {a->u.data(),a->v.data(),a->w.data(),a->press.data()};
 
         for(int m=0; m<4; ++m)
         save[m][g+1].assign(V[m],V[m]+size);
@@ -986,12 +986,12 @@ void pic_f_amr::volume()
     each([&](pic_f &f, lexer *p, fdm *a, int g)
     {
         const int size = p->imax*p->jmax*p->kmax;
-        double *V[4] = {a->u.V,a->v.V,a->w.V,a->press.V};
+        double *V[4] = {a->u.data(),a->v.data(),a->w.data(),a->press.data()};
 
         for(int c=0; c<3; ++c)
         {
             for(int n=0; n<size; ++n)
-            f.old(c).V[n] = f1*V[c][n];
+            f.old(c).data()[n] = f1*V[c][n];
 
             std::fill(f.carried[c].begin(),f.carried[c].end(),0);
         }

@@ -55,8 +55,8 @@ void pic_f::pocket_ini(lexer *p)
 
     for(int n=0; n<size; ++n)
     {
-    ppid->V[n] = -2.0;
-    ppa->V[n] = 0.0;
+    ppid->data()[n] = -2.0;
+    ppa->data()[n] = 0.0;
     }
 
     pic_gfm_air_field(p,ppa);
@@ -72,14 +72,14 @@ void pic_f::pockets(lexer *p, fdm *a, ghostcell *pgc)
     const int sx = p->jmax*p->kmax, sy = p->kmax;
     const int st[6] = {-sx, sx, -1, 1, -sy, sy};
     const int nd = p->j_dir==1 ? 6 : 4;
-    double *V = ppa->V;
+    double *V = ppa->data();
     field4 &mk = *plab;
 
     // 1: a cell in the air, with a pressure (0 the atmosphere)
     const int size = p->imax*p->jmax*p->kmax;
 
     for(int n=0; n<size; ++n)
-    mk.V[n] = ppid->V[n]>=-1.0 ? 1.0 : 0.0;
+    mk.data()[n] = ppid->data()[n]>=-1.0 ? 1.0 : 0.0;
 
     std::vector<std::pair<int,double>> val;
 
@@ -91,14 +91,14 @@ void pic_f::pockets(lexer *p, fdm *a, ghostcell *pgc)
         for(int j=0; j<p->knoy; ++j)
         for(int f=cell_index(p,i,j,0), e=f+p->knoz; f<e; ++f)
         {
-            if(mk.V[f]>0.5 || p->flag4[f]<=0)
+            if(mk.data()[f]>0.5 || p->flag4[f]<=0)
             continue;
 
             double sum=0.0;
             int cnt=0;
 
             for(int q=0; q<nd; ++q)
-            if(mk.V[f+st[q]]>0.5)
+            if(mk.data()[f+st[q]]>0.5)
             {
             sum += V[f+st[q]];
             ++cnt;
@@ -111,7 +111,7 @@ void pic_f::pockets(lexer *p, fdm *a, ghostcell *pgc)
         for(const auto &q : val)
         {
         V[q.first] = q.second;
-        mk.V[q.first] = 1.0;
+        mk.data()[q.first] = 1.0;
         }
 
         pgc->gcparax(p,*ppa,4);

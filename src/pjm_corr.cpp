@@ -198,7 +198,7 @@ bool pjm_corr::device_start(fdm *a, lexer *p, poisson *ppois, ghostcell *pgc, fi
 
     // velocities held on the device with their ghost cells: the kernel sets those of the projection too
     // (pjm_corr_device::rows)
-    idiff2_FS_device *hd = idiff2_FS_device::holding(uvel.V,vvel.V,wvel.V);
+    idiff2_FS_device *hd = idiff2_FS_device::holding(uvel.data(),vvel.data(),wvel.data());
 
     if(hd==nullptr || !hd->device_ghosts() || pdev->check())
     {
@@ -479,9 +479,9 @@ void pjm_corr::rhs(lexer *p, fdm* a, ghostcell *pgc, field &u, field &v, field &
     const double At = p->flag4[IJKp1]>0 ? a->apz(i,j,k) : 1.0;
     const double Ab = p->flag4[IJKm1]>0 ? a->apz(i,j,k-1) : 1.0;
 
-    a->rhsvec.V[count] =  -(Ae*u.V[IJK] - Aw*u.V[Im1JK])/(alpha*p->dt*p->DXN[IP])
-                          -(An*v.V[IJK] - As*v.V[IJm1K])/(alpha*p->dt*p->DYN[JP])*p->y_dir
-                          -(At*w.V[IJK] - Ab*w.V[IJKm1])/(alpha*p->dt*p->DZN[KP]);
+    a->rhsvec.V[count] =  -(Ae*u.data()[IJK] - Aw*u.data()[Im1JK])/(alpha*p->dt*p->DXN[IP])
+                          -(An*v.data()[IJK] - As*v.data()[IJm1K])/(alpha*p->dt*p->DYN[JP])*p->y_dir
+                          -(At*w.data()[IJK] - Ab*w.data()[IJKm1])/(alpha*p->dt*p->DZN[KP]);
     ++count;
     }
     }
@@ -490,9 +490,9 @@ void pjm_corr::rhs(lexer *p, fdm* a, ghostcell *pgc, field &u, field &v, field &
     count=0;
     LOOP
     {
-    a->rhsvec.V[count] =  -(u.V[IJK] - u.V[Im1JK])/(alpha*p->dt*p->DXN[IP])
-                          -(v.V[IJK] - v.V[IJm1K])/(alpha*p->dt*p->DYN[JP])*p->y_dir
-                          -(w.V[IJK] - w.V[IJKm1])/(alpha*p->dt*p->DZN[KP]);
+    a->rhsvec.V[count] =  -(u(i,j,k) - u(i-1,j,k))/(alpha*p->dt*p->DXN[IP])
+                          -(v(i,j,k) - v(i,j-1,k))/(alpha*p->dt*p->DYN[JP])*p->y_dir
+                          -(w(i,j,k) - w(i,j,k-1))/(alpha*p->dt*p->DZN[KP]);
                            
     ++count;
     }

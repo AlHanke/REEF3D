@@ -310,9 +310,9 @@ bool fnpf_device::probe(lexer *p, ghostcell *pgc, int gcv, std::vector<int> &L, 
 
     for(long q=0; q<NS; ++q)
     {
-    z.V[q] = 0.0;
-    a.V[q] = double(q+1);
-    b.V[q] = 2.0*double(q+1)+1.0;
+    z.data()[q] = 0.0;
+    a.data()[q] = double(q+1);
+    b.data()[q] = 2.0*double(q+1)+1.0;
     }
 
     pgc->gcsl_start4(p,z,gcv);
@@ -324,12 +324,12 @@ bool fnpf_device::probe(lexer *p, ghostcell *pgc, int gcv, std::vector<int> &L, 
 
     for(long q=0; q<NS; ++q)
     {
-        if(z.V[q]==0.0 && a.V[q]==double(q+1) && b.V[q]==2.0*double(q+1)+1.0)
+        if(z.data()[q]==0.0 && a.data()[q]==double(q+1) && b.data()[q]==2.0*double(q+1)+1.0)
         continue;
 
-        const long sq = long(a.V[q])-1;
+        const long sq = long(a.data()[q])-1;
 
-        if(z.V[q]!=0.0 || sq<0 || sq>=NS || a.V[q]!=double(sq+1) || b.V[q]!=2.0*double(sq+1)+1.0)
+        if(z.data()[q]!=0.0 || sq<0 || sq>=NS || a.data()[q]!=double(sq+1) || b.data()[q]!=2.0*double(sq+1)+1.0)
         {
         ++bad;
         continue;
@@ -367,9 +367,9 @@ bool fnpf_device::zones_ini(lexer *p, ghostcell *pgc, ioflow *pflow, std::string
     {
         for(long q=0; q<NS; ++q)
         {
-        z0->V[q] = 0.0;
-        z1->V[q] = 1.0;
-        z2.V[q] = 2.0;
+        z0->data()[q] = 0.0;
+        z1->data()[q] = 1.0;
+        z2.data()[q] = 2.0;
         }
 
         if(m==0)
@@ -391,13 +391,13 @@ bool fnpf_device::zones_ini(lexer *p, ghostcell *pgc, ioflow *pflow, std::string
 
         for(long q=0; q<NS; ++q)
         {
-            const double Bq = z0->V[q], Aq = z1->V[q]-z0->V[q];
+            const double Bq = z0->data()[q], Aq = z1->data()[q]-z0->data()[q];
 
-            if(Bq==0.0 && Aq==1.0 && z2.V[q]==2.0)
+            if(Bq==0.0 && Aq==1.0 && z2.data()[q]==2.0)
             continue;
 
             // linear in the relaxed value
-            if(fabs(z2.V[q]-(2.0*Aq+Bq))>1.0e-10*(1.0+fabs(Bq)+fabs(Aq)) || !(Aq>=0.0 && Aq<=1.0))
+            if(fabs(z2.data()[q]-(2.0*Aq+Bq))>1.0e-10*(1.0+fabs(Bq)+fabs(Aq)) || !(Aq>=0.0 && Aq<=1.0))
             ++bad;
 
             zc.push_back(int(q));
@@ -430,8 +430,8 @@ bool fnpf_device::zones(lexer *p, ghostcell *pgc, ioflow *pflow)
 
         for(int q : zc)
         {
-        z0->V[q] = 0.0;
-        z1->V[q] = 1.0;
+        z0->data()[q] = 0.0;
+        z1->data()[q] = 1.0;
         }
 
         if(m==0)
@@ -450,7 +450,7 @@ bool fnpf_device::zones(lexer *p, ghostcell *pgc, ioflow *pflow)
         for(size_t g=0; g<zc.size(); ++g)
         {
             const int q = zc[g];
-            const double Bq = z0->V[q], Aq = z1->V[q]-Bq;
+            const double Bq = z0->data()[q], Aq = z1->data()[q]-Bq;
             const double w = 1.0-Aq;
 
             // f -> A f + B = f + (1 - A) (B / (1 - A) - f)
@@ -694,21 +694,21 @@ void fnpf_device::breaking_host(lexer *p, int s, int Eo)
 
     for(long q=0; q<NS; ++q)
     {
-    se[q] = e.V[q] = vald(Eo,q);
-    sf[q] = f.V[q] = vald(Fo,q);
-    hbn->V[q] = vald(FA_EN,q);
-    cc->WL.V[q] = val(FA_WL,q);
+    se[q] = e.data()[q] = vald(Eo,q);
+    sf[q] = f.data()[q] = vald(Fo,q);
+    hbn->data()[q] = vald(FA_EN,q);
+    cc->WL.data()[q] = val(FA_WL,q);
 
         if(p->A350==2)
         {
-        cc->Ex.V[q] = val(FA_EX,q);
-        cc->Ey.V[q] = val(FA_EY,q);
+        cc->Ex.data()[q] = val(FA_EX,q);
+        cc->Ey.data()[q] = val(FA_EY,q);
         }
 
         if(s==0)
         {
-        cc->eta.V[q] = vald(FA_E0,q);
-        cc->Fifsf.V[q] = vald(FA_F0,q);
+        cc->eta.data()[q] = vald(FA_E0,q);
+        cc->Fifsf.data()[q] = vald(FA_F0,q);
         }
     }
 
@@ -716,10 +716,10 @@ void fnpf_device::breaking_host(lexer *p, int s, int Eo)
 
     for(long q=0; q<NS; ++q)
     {
-    if(e.V[q]!=se[q]) setd(Eo,q,e.V[q]);
-    if(f.V[q]!=sf[q]) setd(Fo,q,f.V[q]);
-    set(FA_VB,q,cc->vb.V[q]);
-    set(FA_BRK,q,double(cc->breaking.V[q]));
+    if(e.data()[q]!=se[q]) setd(Eo,q,e.data()[q]);
+    if(f.data()[q]!=sf[q]) setd(Fo,q,f.data()[q]);
+    set(FA_VB,q,cc->vb.data()[q]);
+    set(FA_BRK,q,double(cc->breaking.data()[q]));
     }
 
     const double *pa = pfs->absorb_pa();
@@ -771,8 +771,8 @@ void fnpf_device::inflow_host(lexer *p, int Eo, int Fo)
         for(int m=-3; m<=1; ++m)
         {
         const long q = long(i+m-p->imin)*p->jmax + (j-p->jmin);
-        e.V[q] = vald(Eo,q);
-        f.V[q] = vald(Fo,q);
+        e.data()[q] = vald(Eo,q);
+        f.data()[q] = vald(Fo,q);
         }
 
         // Uin of the stage before (bedbc_sig reads the ghost nodes of the last start7V)
@@ -791,8 +791,8 @@ void fnpf_device::inflow_host(lexer *p, int Eo, int Fo)
         for(int m=-1; m<=3; ++m)
         {
         const long q = long(i+m-p->imin)*p->jmax + (j-p->jmin);
-        e.V[q] = vald(Eo,q);
-        f.V[q] = vald(Fo,q);
+        e.data()[q] = vald(Eo,q);
+        f.data()[q] = vald(Fo,q);
         }
     }
 
@@ -800,7 +800,7 @@ void fnpf_device::inflow_host(lexer *p, int Eo, int Fo)
     if(pfl->fnpf_edge_gauges())
     ILOOP
     JLOOP
-    e.V[IJ] = vald(Eo,IJ);
+    e.data()[IJ] = vald(Eo,IJ);
 
     pfl->inflow_fnpf(p,cc,pgcc,cc->Fi,cc->Uin,f,e);
 
@@ -812,7 +812,7 @@ void fnpf_device::inflow_host(lexer *p, int Eo, int Fo)
         for(int m=1; m<=3; ++m)
         {
         const long q = long(i+m-p->imin)*p->jmax + (j-p->jmin);
-        setd(Fo,q,f.V[q]);
+        setd(Fo,q,f.data()[q]);
         }
 
         const long q = IJ;
@@ -832,8 +832,8 @@ void fnpf_device::inflow_host(lexer *p, int Eo, int Fo)
         for(int m=-3; m<=-1; ++m)
         {
         const long q = long(i+m-p->imin)*p->jmax + (j-p->jmin);
-        setd(Eo,q,e.V[q]);
-        setd(Fo,q,f.V[q]);
+        setd(Eo,q,e.data()[q]);
+        setd(Fo,q,f.data()[q]);
         }
 
         const long q = IJ;
@@ -1230,10 +1230,10 @@ bool fnpf_device::wd_update(lexer *p, int Eo, int Fo)
 
     for(long q=0; q<NS; ++q)
     {
-    se[q] = we->V[q] = vald(Eo,q);
-    sf[q] = wf->V[q] = vald(Fo,q);
-    sb[q] = cc->eta.V[q] = vald(FA_E0,q);
-    sg[q] = cc->Fifsf.V[q] = vald(Fb,q);
+    se[q] = we->data()[q] = vald(Eo,q);
+    sf[q] = wf->data()[q] = vald(Fo,q);
+    sb[q] = cc->eta.data()[q] = vald(FA_E0,q);
+    sg[q] = cc->Fifsf.data()[q] = vald(Fb,q);
     }
 
     const int n = pfs->wd_flags(p,cc,pgcc,*we,*wf,all);
@@ -1244,10 +1244,10 @@ bool fnpf_device::wd_update(lexer *p, int Eo, int Fo)
 
     for(long q=0; q<NS; ++q)
     {
-    if(we->V[q]!=se[q]) setd(Eo,q,we->V[q]);
-    if(wf->V[q]!=sf[q]) setd(Fo,q,wf->V[q]);
-    if(cc->eta.V[q]!=sb[q]) setd(FA_E0,q,cc->eta.V[q]);
-    if(cc->Fifsf.V[q]!=sg[q]) setd(Fb,q,cc->Fifsf.V[q]);
+    if(we->data()[q]!=se[q]) setd(Eo,q,we->data()[q]);
+    if(wf->data()[q]!=sf[q]) setd(Fo,q,wf->data()[q]);
+    if(cc->eta.data()[q]!=sb[q]) setd(FA_E0,q,cc->eta.data()[q]);
+    if(cc->Fifsf.data()[q]!=sg[q]) setd(Fb,q,cc->Fifsf.data()[q]);
     }
 
     if(n>0)
@@ -1388,7 +1388,7 @@ void fnpf_device::wave_try(lexer *p, ghostcell *pgc, ioflow *pflow)
         const std::vector<int> &zc = m==0 ? zce : zcf;
 
         for(int q : zc)
-        z0->V[q] = 0.0;
+        z0->data()[q] = 0.0;
 
         if(m==0)
         pflow->eta_relax(p,pgc,*z0);
@@ -1399,7 +1399,7 @@ void fnpf_device::wave_try(lexer *p, ghostcell *pgc, ioflow *pflow)
         {
         const int sl = ws[2*g+m];
         const double w = sl>=0 ? val(m==0 ? FA_ZWE : FA_ZWF,sl) : 0.0;
-        set(FA_WK,2*g+m,(sl>=0 && w!=0.0) ? z0->V[wv->cq[g]]/(rmp*w) : 0.0);
+        set(FA_WK,2*g+m,(sl>=0 && w!=0.0) ? z0->data()[wv->cq[g]]/(rmp*w) : 0.0);
         }
     }
 
@@ -2000,10 +2000,10 @@ fnpf_device::fnpf_device(lexer *p, fdm_fnpf *c, ghostcell *pgc, ioflow *pflow, s
 
     for(long q=0; q<NS; ++q)
     {
-    set(FA_BX,q,c->Bx.V[q]);
-    set(FA_BY,q,c->By.V[q]);
-    set(FA_BXX,q,c->Bxx.V[q]);
-    set(FA_BYY,q,c->Byy.V[q]);
+    set(FA_BX,q,c->Bx.data()[q]);
+    set(FA_BY,q,c->By.data()[q]);
+    set(FA_BXX,q,c->Bxx.data()[q]);
+    set(FA_BYY,q,c->Byy.data()[q]);
     }
 
     const int sI = p->jmax*p->kmaxF, sJ = p->kmaxF;
@@ -2247,12 +2247,12 @@ void fnpf_device::coast_floor(lexer *p)
     slice4 f(p);
 
     for(long q=0; q<NS; ++q)
-    f.V[q] = 0.0;
+    f.data()[q] = 0.0;
 
     pfs->coast_floor(p,cc,pgcc,f);
 
     for(long q=0; q<NS; ++q)
-    set(FA_VC,q,f.V[q]);
+    set(FA_VC,q,f.data()[q]);
 }
 
 void fnpf_device::set_fsf(lexer *p, fnpf_fsf *f)
@@ -2265,11 +2265,11 @@ void fnpf_device::set_fsf(lexer *p, fnpf_fsf *f)
     wf = new slice4(p);
 
     for(long q=0; q<NS; ++q)
-    we->V[q] = wf->V[q] = 0.0;
+    we->data()[q] = wf->data()[q] = 0.0;
 
     pfs->wd_bed(p,cc,*we,*wf);
-    bxr.assign(we->V,we->V+NS);
-    byr.assign(wf->V,wf->V+NS);
+    bxr.assign(we->data(),we->data()+NS);
+    byr.assign(wf->data(),wf->data()+NS);
 
     wd_mask(p,false);
     }
@@ -2587,21 +2587,21 @@ void fnpf_device::push(lexer *p, fdm_fnpf *c)
 {
     for(long q=0; q<NS; ++q)
     {
-    setd(FA_E0,q,c->eta.V[q]);
-    setd(FA_F0,q,c->Fifsf.V[q]);
-    set(FA_FX,q,c->Fx.V[q]);
-    set(FA_FY,q,c->Fy.V[q]);
-    set(FA_EX,q,c->Ex.V[q]);
-    set(FA_EY,q,c->Ey.V[q]);
-    set(FA_EXX,q,c->Exx.V[q]);
-    set(FA_EYY,q,c->Eyy.V[q]);
-    set(FA_FZ,q,c->Fz.V[q]);
-    set(FA_WL,q,c->WL.V[q]);
+    setd(FA_E0,q,c->eta.data()[q]);
+    setd(FA_F0,q,c->Fifsf.data()[q]);
+    set(FA_FX,q,c->Fx.data()[q]);
+    set(FA_FY,q,c->Fy.data()[q]);
+    set(FA_EX,q,c->Ex.data()[q]);
+    set(FA_EY,q,c->Ey.data()[q]);
+    set(FA_EXX,q,c->Exx.data()[q]);
+    set(FA_EYY,q,c->Eyy.data()[q]);
+    set(FA_FZ,q,c->Fz.data()[q]);
+    set(FA_WL,q,c->WL.data()[q]);
 
     if(brk)
     {
-    set(FA_VB,q,c->vb.V[q]);
-    set(FA_BRK,q,double(c->breaking.V[q]));
+    set(FA_VB,q,c->vb.data()[q]);
+    set(FA_BRK,q,double(c->breaking.data()[q]));
     }
     }
 
@@ -2610,7 +2610,7 @@ void fnpf_device::push(lexer *p, fdm_fnpf *c)
     wdc = c->wd_criterion;
     vbmax = 0.0;
     for(long q=0; q<NS; ++q)
-    vbmax = MAX(vbmax,fabs(c->vb.V[q]));
+    vbmax = MAX(vbmax,fabs(c->vb.data()[q]));
     }
 
     push_fi(p,c);
@@ -3475,10 +3475,10 @@ void fnpf_device::psi_data(lexer *p, int s, slice &D, const double *v, const sig
         continue;
 
         if(mask[q]<=rh)
-        setd(FA_PD,q,D.V[q]);
+        setd(FA_PD,q,D.data()[q]);
 
         else
-        D.V[q] = vald(FA_PD,q);
+        D.data()[q] = vald(FA_PD,q);
     }
 }
 
@@ -3588,22 +3588,22 @@ bool fnpf_device::psi_solve(lexer *p, fdm_fnpf *c, double *f, const slice &D, co
 void fnpf_device::slice_to_host(int a, bool df, slice &f) const
 {
     for(long q=0; q<NS; ++q)
-    f.V[q] = df ? vald(a,q) : val(a,q);
+    f.data()[q] = df ? vald(a,q) : val(a,q);
 }
 
 void fnpf_device::slice_to_device(int a, bool df, const slice &f)
 {
     for(long q=0; q<NS; ++q)
     if(df)
-    setd(a,q,f.V[q]);
+    setd(a,q,f.data()[q]);
     else
-    set(a,q,f.V[q]);
+    set(a,q,f.data()[q]);
 }
 
 void fnpf_device::pull_eta(fdm_fnpf *c)
 {
     for(long q=0; q<NS; ++q)
-    c->eta.V[q] = vald(FA_E0,q);
+    c->eta.data()[q] = vald(FA_E0,q);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -3615,8 +3615,8 @@ void fnpf_device::pull_stage(lexer *p, fdm_fnpf *c, int s, slice &e, slice &f)
 
     for(long q=0; q<NS; ++q)
     {
-    e.V[q] = vald(Eo,q);
-    f.V[q] = vald(Fo,q);
+    e.data()[q] = vald(Eo,q);
+    f.data()[q] = vald(Fo,q);
     }
 
     int i,j;
@@ -3624,21 +3624,21 @@ void fnpf_device::pull_stage(lexer *p, fdm_fnpf *c, int s, slice &e, slice &f)
     SLICELOOP4
     {
     const long q = IJ;
-    c->WL.V[q] = val(FA_WL,q);
-    c->Fx.V[q] = val(FA_FX,q);
-    c->Fy.V[q] = val(FA_FY,q);
-    c->Ex.V[q] = val(FA_EX,q);
-    c->Ey.V[q] = val(FA_EY,q);
-    c->Exu.V[q] = c->Ex.V[q];
-    c->Eyu.V[q] = c->Ey.V[q];
-    c->Exx.V[q] = val(FA_EXX,q);
-    c->Eyy.V[q] = val(FA_EYY,q);
+    c->WL.data()[q] = val(FA_WL,q);
+    c->Fx.data()[q] = val(FA_FX,q);
+    c->Fy.data()[q] = val(FA_FY,q);
+    c->Ex.data()[q] = val(FA_EX,q);
+    c->Ey.data()[q] = val(FA_EY,q);
+    c->Exu.data()[q] = c->Ex.data()[q];
+    c->Eyu.data()[q] = c->Ey.data()[q];
+    c->Exx.data()[q] = val(FA_EXX,q);
+    c->Eyy.data()[q] = val(FA_EYY,q);
 
     // A 343 2: the bed curvature changes with the flags (wd_mask)
     if(dyn)
     {
-    c->Bxx.V[q] = val(FA_BXX,q);
-    c->Byy.V[q] = val(FA_BYY,q);
+    c->Bxx.data()[q] = val(FA_BXX,q);
+    c->Byy.data()[q] = val(FA_BYY,q);
     }
     }
 }
@@ -3649,24 +3649,24 @@ void fnpf_device::pull(lexer *p, fdm_fnpf *c, bool all)
 
     for(long q=0; q<NS; ++q)
     {
-    c->eta.V[q] = vald(FA_E0,q);
-    c->Fifsf.V[q] = vald(FA_F0,q);
+    c->eta.data()[q] = vald(FA_E0,q);
+    c->Fifsf.data()[q] = vald(FA_F0,q);
     }
 
     SLICELOOP4
     {
     const long q = IJ;
-    c->WL.V[q] = val(FA_WL,q);
-    c->Fz.V[q] = val(FA_FZ,q);
-    c->Us.V[q] = val(FA_US,q);
-    c->Vs.V[q] = val(FA_VS,q);
-    c->Ws.V[q] = val(FA_WS,q);
+    c->WL.data()[q] = val(FA_WL,q);
+    c->Fz.data()[q] = val(FA_FZ,q);
+    c->Us.data()[q] = val(FA_US,q);
+    c->Vs.data()[q] = val(FA_VS,q);
+    c->Ws.data()[q] = val(FA_WS,q);
 
     if(brk)
     {
-    c->vb.V[q] = val(FA_VB,q);
-    c->breaking.V[q] = int(val(FA_BRK,q)+0.5);
-    c->breaklog.V[q] = c->breaking.V[q]>0 ? 1 : 0;
+    c->vb.data()[q] = val(FA_VB,q);
+    c->breaking.data()[q] = int(val(FA_BRK,q)+0.5);
+    c->breaklog.data()[q] = c->breaking.data()[q]>0 ? 1 : 0;
     }
     }
 
@@ -3676,14 +3676,14 @@ void fnpf_device::pull(lexer *p, fdm_fnpf *c, bool all)
     SLICELOOP4
     {
     const long q = IJ;
-    c->Fx.V[q] = val(FA_FX,q);
-    c->Fy.V[q] = val(FA_FY,q);
-    c->Ex.V[q] = val(FA_EX,q);
-    c->Ey.V[q] = val(FA_EY,q);
-    c->Exu.V[q] = c->Ex.V[q];
-    c->Eyu.V[q] = c->Ey.V[q];
-    c->Exx.V[q] = val(FA_EXX,q);
-    c->Eyy.V[q] = val(FA_EYY,q);
+    c->Fx.data()[q] = val(FA_FX,q);
+    c->Fy.data()[q] = val(FA_FY,q);
+    c->Ex.data()[q] = val(FA_EX,q);
+    c->Ey.data()[q] = val(FA_EY,q);
+    c->Exu.data()[q] = c->Ex.data()[q];
+    c->Eyu.data()[q] = c->Ey.data()[q];
+    c->Exx.data()[q] = val(FA_EXX,q);
+    c->Eyy.data()[q] = val(FA_EYY,q);
     }
 
     ILOOP
@@ -3710,29 +3710,29 @@ void fnpf_device::pull_cols(lexer *p, fdm_fnpf *c, const signed char *mask, int 
     if(mask[q]>r)
     continue;
 
-    c->eta.V[q] = vald(FA_E0,q);
-    c->Fifsf.V[q] = vald(FA_F0,q);
-    c->WL.V[q] = val(FA_WL,q);
-    c->Fz.V[q] = val(FA_FZ,q);
-    c->Us.V[q] = val(FA_US,q);
-    c->Vs.V[q] = val(FA_VS,q);
-    c->Ws.V[q] = val(FA_WS,q);
+    c->eta.data()[q] = vald(FA_E0,q);
+    c->Fifsf.data()[q] = vald(FA_F0,q);
+    c->WL.data()[q] = val(FA_WL,q);
+    c->Fz.data()[q] = val(FA_FZ,q);
+    c->Us.data()[q] = val(FA_US,q);
+    c->Vs.data()[q] = val(FA_VS,q);
+    c->Ws.data()[q] = val(FA_WS,q);
 
     if(brk)
     {
-    c->vb.V[q] = val(FA_VB,q);
-    c->breaking.V[q] = int(val(FA_BRK,q)+0.5);
-    c->breaklog.V[q] = c->breaking.V[q]>0 ? 1 : 0;
+    c->vb.data()[q] = val(FA_VB,q);
+    c->breaking.data()[q] = int(val(FA_BRK,q)+0.5);
+    c->breaklog.data()[q] = c->breaking.data()[q]>0 ? 1 : 0;
     }
 
-    c->Fx.V[q] = val(FA_FX,q);
-    c->Fy.V[q] = val(FA_FY,q);
-    c->Ex.V[q] = val(FA_EX,q);
-    c->Ey.V[q] = val(FA_EY,q);
-    c->Exu.V[q] = c->Ex.V[q];
-    c->Eyu.V[q] = c->Ey.V[q];
-    c->Exx.V[q] = val(FA_EXX,q);
-    c->Eyy.V[q] = val(FA_EYY,q);
+    c->Fx.data()[q] = val(FA_FX,q);
+    c->Fy.data()[q] = val(FA_FY,q);
+    c->Ex.data()[q] = val(FA_EX,q);
+    c->Ey.data()[q] = val(FA_EY,q);
+    c->Exu.data()[q] = c->Ex.data()[q];
+    c->Eyu.data()[q] = c->Ey.data()[q];
+    c->Exx.data()[q] = val(FA_EXX,q);
+    c->Eyy.data()[q] = val(FA_EYY,q);
     }
 
     ILOOP
@@ -3908,8 +3908,8 @@ void fnpf_device::check_fz(lexer *p, fdm_fnpf *c)
         if(bod && c->FBF[FIJK]>0.5)
         continue;
 
-        df = MAX(df,fabs(val(FA_FZ,q)-c->Fz.V[q]));
-        vf = MAX(vf,fabs(c->Fz.V[q]));
+        df = MAX(df,fabs(val(FA_FZ,q)-c->Fz.data()[q]));
+        vf = MAX(vf,fabs(c->Fz.data()[q]));
     }
 
     note("Fz",df,vf);

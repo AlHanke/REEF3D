@@ -66,15 +66,15 @@ void sflow_device::brk_push(lexer *p,fdm2D *b)
     for(int j=0;j<ny;++j)
     {
         const long q=(long)(i+3)*nj + j+3;
-        f[q]=b->breaking.V[q+qo]>0 ? 1 : 0;
-        o[q]=b->breaking_print.V[q+qo]>0.5 ? 1 : 0;
+        f[q]=b->breaking.data()[q+qo]>0 ? 1 : 0;
+        o[q]=b->breaking_print.data()[q+qo]>0.5 ? 1 : 0;
     }
 
     P.bn=0;
     if(!si && P.a248==1)
     for(long q=0;q<N;++q)
     {
-        const double e=b->eta_n.V[q+qo];
+        const double e=b->eta_n.data()[q+qo];
         set(XNA_BE0,q,e);
         set(XNA_BL0,q,two ? e - get(XNA_BE0,q) : 0.0);
     }
@@ -127,7 +127,7 @@ void sflow_device::breaking_ship(lexer *p,fdm2D *b,int i0,int i1,int j0,int j1)
     {
         const long q=(long)(i+3)*nj + j+3;
 
-        if(fl[q]==0 || !(b->fs.V[q+qo]<lim))
+        if(fl[q]==0 || !(b->fs.data()[q+qo]<lim))
         continue;
 
         m[q]=1;
@@ -186,7 +186,7 @@ void sflow_device::breaking_pull(fdm2D *b) const
     for(int j=0;j<ny;++j)
     {
         const long q=(long)(i+3)*nj + j+3;
-        b->breaking.V[q+qo]=f[q];
-        b->breaking_print.V[q+qo]=o[q];
+        b->breaking.data()[q+qo]=f[q];
+        b->breaking_print.data()[q+qo]=o[q];
     }
 }

@@ -1070,14 +1070,14 @@ nhflow_device::nhflow_device(lexer *p, fdm_nhf *d, ghostcell *pgc, ioflow *pfl, 
 
     std::vector<double> v;
 
-    v.assign(d->depth.V,d->depth.V+NS);
+    v.assign(d->depth.data(),d->depth.data()+NS);
     if(bits==64) put<double>(NA_DEP,v.data(),NS); else put<float>(NA_DEP,v.data(),NS);
-    v.assign(d->dfx.V,d->dfx.V+NS);
+    v.assign(d->dfx.data(),d->dfx.data()+NS);
     if(bits==64) put<double>(NA_DFX,v.data(),NS); else put<float>(NA_DFX,v.data(),NS);
-    v.assign(d->dfy.V,d->dfy.V+NS);
+    v.assign(d->dfy.data(),d->dfy.data()+NS);
     if(bits==64) put<double>(NA_DFY,v.data(),NS); else put<float>(NA_DFY,v.data(),NS);
     if(bits==64) put<double>(NA_DFYD,v.data(),NS); else put<float>(NA_DFYD,v.data(),NS);
-    v.assign(d->dfx.V,d->dfx.V+NS);
+    v.assign(d->dfx.data(),d->dfx.data()+NS);
     if(bits==64) put<double>(NA_DFXD,v.data(),NS); else put<float>(NA_DFXD,v.data(),NS);
 
     auto put1 = [&](int a, double *x, long nx)
@@ -1099,7 +1099,7 @@ nhflow_device::nhflow_device(lexer *p, fdm_nhf *d, ghostcell *pgc, ioflow *pfl, 
     // the slopes of the depth in every column: those of d (sigma_update) are 0 in the dry columns of the moment,
     // a column that wets later needs its own (nhflow_gradient::sx, sy of the depth, A 524 2)
     {
-    std::vector<double> bx(d->Bx.V,d->Bx.V+NS), by(d->By.V,d->By.V+NS);
+    std::vector<double> bx(d->Bx.data(),d->Bx.data()+NS), by(d->By.data(),d->By.data()+NS);
     nhflow_gradient gr(p);
 
     for(i=0; i<p->knox; ++i)
@@ -1115,8 +1115,8 @@ nhflow_device::nhflow_device(lexer *p, fdm_nhf *d, ghostcell *pgc, ioflow *pfl, 
     put1(NA_BX,bx.data(),NS);
     put1(NA_BY,by.data(),NS);
     }
-    put1(NA_BXX,d->Bxx.V,NS);
-    put1(NA_BYY,d->Byy.V,NS);
+    put1(NA_BXX,d->Bxx.data(),NS);
+    put1(NA_BYY,d->Byy.data(),NS);
 
     nhflow_filter flt(p);
     sgh = flt.half_width();
@@ -1137,9 +1137,9 @@ nhflow_device::nhflow_device(lexer *p, fdm_nhf *d, ghostcell *pgc, ioflow *pfl, 
 
     // the bed (the zone targets, the cliffs of A 541)
     {
-    std::vector<double> v(d->bed.V,d->bed.V+NS);
+    std::vector<double> v(d->bed.data(),d->bed.data()+NS);
     put1(NA_BED,v.data(),NS);
-    v.assign(d->ks.V,d->ks.V+NS);
+    v.assign(d->ks.data(),d->ks.data()+NS);
     put1(NA_KS,v.data(),NS);
     }
 
@@ -1454,7 +1454,7 @@ nhflow_device::nhflow_device(lexer *p, fdm_nhf *d, ghostcell *pgc, ioflow *pfl, 
         {
             for(int a=p->imin; a<p->imin+p->imax; ++a)
             for(int b=p->jmin; b<p->jmin+p->jmax; ++b)
-            fz.V[Q(a,b)] = (((a%5)+5)%5==sa && ((b%5)+5)%5==sb) ? 1.0 : 0.0;
+            fz.data()[Q(a,b)] = (((a%5)+5)%5==sa && ((b%5)+5)%5==sb) ? 1.0 : 0.0;
 
             for(int a=0; a<p->knox; ++a)
             for(int b=0; b<p->knoy; ++b)
@@ -1475,7 +1475,7 @@ nhflow_device::nhflow_device(lexer *p, fdm_nhf *d, ghostcell *pgc, ioflow *pfl, 
     {
         std::vector<double> fc(NS,0.0);
         for(long q=0; q<NS; ++q)
-        fc[q] = pd->met->Fc.V[q];
+        fc[q] = pd->met->Fc.data()[q];
 
         if(bits==64) put<double>(NA_FC,fc.data(),NS); else put<float>(NA_FC,fc.data(),NS);
     }
@@ -1724,9 +1724,9 @@ bool nhflow_device::probe(lexer *p, ghostcell *pgc, int g, std::string &err)
         run = [=](double *f)
         {
             slice4 s(p);
-            std::memcpy(s.V,f,sizeof(double)*size_t(n));
+            std::memcpy(s.data(),f,sizeof(double)*size_t(n));
             pgc->gcsl_start4(p,s,v);
-            std::memcpy(f,s.V,sizeof(double)*size_t(n));
+            std::memcpy(f,s.data(),sizeof(double)*size_t(n));
         };
     }
 
@@ -1822,9 +1822,9 @@ bool nhflow_device::probe(lexer *p, ghostcell *pgc, int g, std::string &err)
 
     if(g==NG_FXU || g==NG_FYV)
     {
-    esave.assign(pd->eta.V,pd->eta.V+NS);
+    esave.assign(pd->eta.data(),pd->eta.data()+NS);
     for(long q=0; q<NS; ++q)
-    pd->eta.V[q] = 1.0e-3*double(1 + q%97);
+    pd->eta.data()[q] = 1.0e-3*double(1 + q%97);
     }
 
     run(z.data());
@@ -1907,8 +1907,8 @@ bool nhflow_device::probe(lexer *p, ghostcell *pgc, int g, std::string &err)
             const long qe = long(ie-p->imin)*p->jmax + (je-p->jmin);
             const long qd = long(id-p->imin)*p->jmax + (jd-p->jmin);
             const double gg = fabs(p->W22);
-            const double e = pd->eta.V[qe];
-            const double dd = (g==NG_FXU) ? pd->dfx.V[qd] : pd->dfy.V[qd];
+            const double e = pd->eta.data()[qe];
+            const double dd = (g==NG_FXU) ? pd->dfx.data()[qd] : pd->dfy.data()[qd];
             const double v = 0.5*gg*e*e + gg*e*dd;
             (void)kk;
 
@@ -1933,7 +1933,7 @@ bool nhflow_device::probe(lexer *p, ghostcell *pgc, int g, std::string &err)
     }
 
     if(!esave.empty())
-    std::copy(esave.begin(),esave.end(),pd->eta.V);
+    std::copy(esave.begin(),esave.end(),pd->eta.data());
 
     if(bad>0)
     {
@@ -2031,12 +2031,12 @@ template void nhflow_device::get<double>(int,double*,long) const;
 
 template<class R> void nhflow_device::put_all(lexer *p, fdm_nhf *d)
 {
-    put<R>(NA_E0,d->eta.V,NS);
-    put<R>(NA_E1,d->eta.V,NS);
+    put<R>(NA_E0,d->eta.data(),NS);
+    put<R>(NA_E1,d->eta.data(),NS);
     if(rk==3)
-    put<R>(NA_E2,d->eta.V,NS);
-    put<R>(NA_WL,d->WL.V,NS);
-    put<R>(NA_DET,d->detadt.V,NS);
+    put<R>(NA_E2,d->eta.data(),NS);
+    put<R>(NA_WL,d->WL.data(),NS);
+    put<R>(NA_DET,d->detadt.data(),NS);
 
     put<R>(NA_U,d->U,N);
     put<R>(NA_V,d->V,N);
@@ -2105,9 +2105,9 @@ void nhflow_device::push(lexer *p, fdm_nhf *d)
 
 template<class R> void nhflow_device::get_all(lexer *p, fdm_nhf *d, bool all)
 {
-    get<R>(NA_E0,d->eta.V,NS);
-    get<R>(NA_WL,d->WL.V,NS);
-    get<R>(NA_DET,d->detadt.V,NS);
+    get<R>(NA_E0,d->eta.data(),NS);
+    get<R>(NA_WL,d->WL.data(),NS);
+    get<R>(NA_DET,d->detadt.data(),NS);
 
     // the wet and deep flags of the device (wetdry)
     for(long q=0; q<NS; ++q)
@@ -3722,13 +3722,13 @@ void nhflow_device::balance(lexer *p, fdm_nhf *d)
     {
     get<double>(NA_FXE,d->FEx,N);
     get<double>(NA_FYE,d->FEy,N);
-    get<double>(NA_WL,d->WL.V,NS);
+    get<double>(NA_WL,d->WL.data(),NS);
     }
     else
     {
     get<float>(NA_FXE,d->FEx,N);
     get<float>(NA_FYE,d->FEy,N);
-    get<float>(NA_WL,d->WL.V,NS);
+    get<float>(NA_WL,d->WL.data(),NS);
     }
 }
 
@@ -3972,8 +3972,8 @@ void nhflow_device::check(lexer *p, fdm_nhf *d, double *UH1, double *VH1, double
     cmp3("Fy W (last stage)",NA_FYW,d->Fy,p->knox,jv);
     }
 
-    cmp2("eta",field(NA_E0,NS),d->eta.V);
-    cmp2("WL",field(NA_WL,NS),d->WL.V);
+    cmp2("eta",field(NA_E0,NS),d->eta.data());
+    cmp2("WL",field(NA_WL,NS),d->WL.data());
 
     // the wet and deep flags: the columns where they differ
     {
@@ -3987,9 +3987,9 @@ void nhflow_device::check(lexer *p, fdm_nhf *d, double *UH1, double *VH1, double
     res.push_back(std::make_pair(std::string("wet flags differ"),double(nw)));
     res.push_back(std::make_pair(std::string("deep flags differ"),double(nd)));
     }
-    cmp2("detadt",field(NA_DET,NS),d->detadt.V);
-    cmp2("ETAs (last stage)",field(NA_ETS,NS),d->ETAs.V);
-    cmp2("Ds (last stage)",field(NA_DS,NS),d->Ds.V);
+    cmp2("detadt",field(NA_DET,NS),d->detadt.data());
+    cmp2("ETAs (last stage)",field(NA_ETS,NS),d->ETAs.data());
+    cmp2("Ds (last stage)",field(NA_DS,NS),d->Ds.data());
 
     {
     std::vector<double> e1 = field(NA_E1,NS), w1(NS);

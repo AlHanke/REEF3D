@@ -64,12 +64,12 @@ void fluid_update_fsf::start(lexer *p, fdm* a, ghostcell* pgc, field &u, field &
     {
         const int *fl = p->flag4 + q;
         const int *sf = p->flagsf4 + q;
-        const double *por = a->porosity.V + q;
+        const double *por = a->porosity.data() + q;
         const double *dzn = p->DZN + marge;
         const double dxn = p->DXN[ic+marge], dyn = p->DYN[jc+marge];
-        double *ro = a->ro.V + q;
-        double *visc = a->visc.V + q;
-        const double *phi = a->phi.V + q;
+        double *ro = a->ro.data() + q;
+        double *visc = a->visc.data() + q;
+        const double *phi = a->phi.data() + q;
         double *h = step.data(), *b = band.data();
         int *nb = nearby.data();
         const int nk = R.nk;

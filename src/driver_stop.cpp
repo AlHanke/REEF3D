@@ -36,8 +36,8 @@ void driver::stop(lexer *p, fdm *a, ghostcell *pgc)
     {
     int check=0;
     
-    if(cfd_rows(p,0).has_nan(a->u.V) || cfd_rows(p,1).has_nan(a->v.V) || cfd_rows(p,2).has_nan(a->w.V)
-       || cfd_rows(p,3).has_nan(a->press.V))
+    if(cfd_rows(p,0).has_nan(a->u.data()) || cfd_rows(p,1).has_nan(a->v.data()) || cfd_rows(p,2).has_nan(a->w.data())
+       || cfd_rows(p,3).has_nan(a->press.data()))
     check=1;
     
     if(check==1)

@@ -549,7 +549,7 @@ bool pjm_corr_device::rows(lexer *p, fdm *a, ghostcell *pgc, field &u, field &v,
 
     // the velocities: where the diffusion holds them on the device of the rank (the host sends its ghost
     // cells, set by pjm_corr::vel_setup), else from the host
-    hd = chk ? nullptr : idiff2_FS_device::holding(u.V,v.V,w.V);
+    hd = chk ? nullptr : idiff2_FS_device::holding(u.data(),v.data(),w.data());
 
     if(hd!=nullptr && (dev->root()==dev || hd->held_root()!=dev->root()
        || dev->view_base()+oS[2]+ncell>=long(INT_MAX) || MAX(hd->held_at(0),MAX(hd->held_at(1),hd->held_at(2)))+ncell>=long(INT_MAX)))
@@ -575,13 +575,13 @@ bool pjm_corr_device::rows(lexer *p, fdm *a, ghostcell *pgc, field &u, field &v,
 
     else
     {
-    dev->put(oU,u.V,ncell);
-    dev->put(oV,v.V,ncell);
-    dev->put(oW,w.V,ncell);
+    dev->put(oU,u.data(),ncell);
+    dev->put(oV,v.data(),ncell);
+    dev->put(oW,w.data(),ncell);
     }
 
-    dev->put(oPHI,a->phi.V,ncell);
-    dev->put(oPR,a->press.V,ncell);
+    dev->put(oPHI,a->phi.data(),ncell);
+    dev->put(oPR,a->press.data(),ncell);
 
     const double t2 = tm ? cfd_device_clock::now() : 0.0;
 
@@ -699,11 +699,11 @@ bool pjm_corr_device::solve(lexer *p, fdm *a, ghostcell *pgc, field &u, field &v
 
     else
     {
-    dev->get_where(oU,in[1].data(),ncell,u.V);
-    dev->get_where(oV,in[2].data(),ncell,v.V);
-    dev->get_where(oW,in[3].data(),ncell,w.V);
+    dev->get_where(oU,in[1].data(),ncell,u.data());
+    dev->get_where(oV,in[2].data(),ncell,v.data());
+    dev->get_where(oW,in[3].data(),ncell,w.data());
     }
-    dev->get_where(oPR,in[0].data(),ncell,a->press.V);
+    dev->get_where(oPR,in[0].data(),ncell,a->press.data());
 
     ++nstep;
     niter += it;

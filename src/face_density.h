@@ -64,7 +64,7 @@ public:
     {
         const size_t nc = size_t(p->imax)*size_t(p->jmax)*size_t(p->kmax);
         return madefor==a && a!=nullptr && phimade.size()==nc && rx.size()==nc
-            && memcmp(phimade.data(),a->phi.V,nc*sizeof(double))==0;
+            && memcmp(phimade.data(),a->phi.data(),nc*sizeof(double))==0;
     }
 
     // the arrays for the level set a->phi holds now: those there are, or new ones; false if there
@@ -117,7 +117,7 @@ public:
         valid = true;
         owner = a;
 
-        phimade.assign(a->phi.V,a->phi.V+nc);
+        phimade.assign(a->phi.data(),a->phi.data()+nc);
         madefor = a;
     }
 

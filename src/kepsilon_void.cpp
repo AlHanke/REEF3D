@@ -41,17 +41,17 @@ void kepsilon_void::start(fdm* a, lexer* p, convection* pconvec, diffusion* pdif
 }
 void kepsilon_void::isource(lexer* p, fdm* a)
 {
-	cfd_rows(p,0).set(a->F.V,0.0);
+	cfd_rows(p,0).set(a->F.data(),0.0);
 }
 
 void kepsilon_void::jsource(lexer *p,fdm* a)
 {
-	cfd_rows(p,1).set(a->G.V,0.0);
+	cfd_rows(p,1).set(a->G.data(),0.0);
 }
 
 void kepsilon_void::ksource(lexer *p,fdm* a)
 {
-	cfd_rows(p,2).set(a->H.V,0.0);
+	cfd_rows(p,2).set(a->H.data(),0.0);
 }
 
 void kepsilon_void::ktimesave(lexer *p, fdm* a, ghostcell *pgc)

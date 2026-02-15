@@ -48,10 +48,10 @@ void sflow_device::waves_set(lexer *p,fdm2D *b)
     for(long q=0;q<N;++q)
     {
         const long h=q+qo;
-        set(SIA_WVF,4*q,Fw.V[h]);
-        set(SIA_WVF,4*q+1,Gw.V[h]);
-        set(SIA_WVF,4*q+2,dM.V[h]);
-        set(SIA_WVF,4*q+3,z0!=nullptr ? z0->V[h] : -1.0);
+        set(SIA_WVF,4*q,Fw.data()[h]);
+        set(SIA_WVF,4*q+1,Gw.data()[h]);
+        set(SIA_WVF,4*q+2,dM.data()[h]);
+        set(SIA_WVF,4*q+3,z0!=nullptr ? z0->data()[h] : -1.0);
     }
 
     //  W 207 7: the table of the Charnock roughness (met_forcing::charnock)

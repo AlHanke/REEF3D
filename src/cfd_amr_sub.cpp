@@ -129,7 +129,7 @@ void cfd_amr::save_old(int l)
         continue;
         const size_t n = asize(glex(g));
         for(int m=0; m<gts(g)->n; ++m)
-        std::copy(stf(g,m).V,stf(g,m).V+n,gts(g)->o[m]->V);
+        std::copy(stf(g,m).data(),stf(g,m).data()+n,gts(g)->o[m]->data());
     }
 }
 
@@ -175,8 +175,8 @@ void cfd_amr::interp(int l, double th, int only)
         for(int b=0; b<nb; ++b)
         {
             const size_t a = q1 + b*st;
-            const double *o = gts(g)->o[m]->V+a, *c = stf(g,m).V+a;
-            double *t = gts(g)->t[m]->V+a;
+            const double *o = gts(g)->o[m]->data()+a, *c = stf(g,m).data()+a;
+            double *t = gts(g)->t[m]->data()+a;
             // the pressure of a step belongs to its middle: linear between the middles of the
             // steps (the start value at -1/2, the end value at 1/2), beyond the middle extrapolated;
             // in the first step the end value (the initial pressure is not that of a step).  The
@@ -190,7 +190,7 @@ void cfd_amr::interp(int l, double th, int only)
             const double w = (m!=tl_press) ? th : (press_step ? th+0.5 : 1.0);
             if(m==tl_press && l>=1 && w>1.0)
             {
-                const double *ph = stf(g,tl_phi).V+a;
+                const double *ph = stf(g,tl_phi).data()+a;
                 const double band = 3.0*interface_band(glex(g));
                 for(size_t q=0; q<n; ++q)
                 t[q] = o[q] + ((ph[q]<band) ? 1.0 : w)*(c[q]-o[q]);
@@ -947,8 +947,8 @@ void cfd_amr::volume(double &V, double &dV)
             cdecode(q,qq,i,j,k);
             const double dv = q->DXN[i+marge]*q->DYN[j+marge]*q->DZN[k+marge];
             const double e = interface_width(q,f,i,j,k);
-            V += dv*heaviside(f.V[qq],e);
-            dV += dv*heaviside_delta(f.V[qq],e);
+            V += dv*heaviside(f.data()[qq],e);
+            dV += dv*heaviside_delta(f.data()[qq],e);
         }
     }
     double s[2] = {V,dV};
@@ -984,7 +984,7 @@ void cfd_amr::volume_correct(lexer *p, ghostcell *pgc)
             field &f = gfd(g)->phi;
             const size_t na = asize(glex(g));
             for(size_t q=0; q<na; ++q)
-            f.V[q] += w;
+            f.data()[q] += w;
         }
     }
 
@@ -1034,8 +1034,8 @@ void cfd_amr::volume_edge(lexer *p)
 
         const double ef = interface_width(qf,af->phi,F.fi[0],F.fi[1],F.fi[2]);
         const double ec = interface_width(qc,ac->phi,F.ci[0],F.ci[1],F.ci[2]);
-        const double pf = 0.5*(af->phi.V[F.qf] + af->phi.V[F.qm]);
-        const double pc = 0.5*(ac->phi.V[F.qc] + gfd(F.gp)->phi.V[F.qp]);
+        const double pf = 0.5*(af->phi.data()[F.qf] + af->phi.data()[F.qm]);
+        const double pc = 0.5*(ac->phi.data()[F.qc] + gfd(F.gp)->phi.data()[F.qp]);
         const double Hf = heaviside(pf,ef);
         const double Hc = heaviside(pc,ec);
 

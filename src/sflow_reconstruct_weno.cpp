@@ -233,8 +233,8 @@ void sflow_reconstruct_weno::fronts(lexer *p, ghostcell *pgc, fdm2D *b, slice &e
     const bool jdir = p->j_dir==1;
     const double a244 = p->A244, sl = 1.0/(slope1-slope0), st = 1.0/(step1-step0);
     const int *const wet = p->wet, *const flag = p->flagslice4;
-    const double *const et = eta.V, *const depth = b->depth.V;
-    double *const S = share.V, *const N = share_n.V;
+    const double *const et = eta.data(), *const depth = b->depth.data();
+    double *const S = share.data(), *const N = share_n.data();
 
     // between the cells q and m, at the distance ds
     auto step = [&](int q, int m, double ds)
@@ -381,7 +381,7 @@ void sflow_reconstruct_weno::reconstruct_x(lexer* p, ghostcell *pgc, fdm2D*, sli
     for(int ii=0; ii<ie; ++ii)
     {
     const int q0 = (ii - p->imin)*nj - p->jmin;   // IJ of (ii,0)
-    const double *const r3 = f.V + q0;
+    const double *const r3 = f.data() + q0;
     const double *const r1 = r3 - 2*nj, *const r2 = r3 - nj, *const r4 = r3 + nj, *const r5 = r3 + 2*nj, *const r6 = r3 + 3*nj;
     const int ip = ii + marge;
 
@@ -404,12 +404,12 @@ void sflow_reconstruct_weno::reconstruct_x(lexer* p, ghostcell *pgc, fdm2D*, sli
     if(int(rx[m].size())!=ny || rx[m][0]!=c[m])
     rx[m].assign(ny,c[m]);
 
-    blend_row(ny,r2,r3,r4,r5,share.V+q0,share.V+q0+nj,rx[0].data(),rx[1].data(),rx[2].data(),rx[3].data(),rx[4].data(),L,R);
+    blend_row(ny,r2,r3,r4,r5,share.data()+q0,share.data()+q0+nj,rx[0].data(),rx[1].data(),rx[2].data(),rx[3].data(),rx[4].data(),L,R);
     }
 
     const int *const flag = p->flagslice1 + q0;
-    double *const ws = fs.V + q0;
-    double *const wn = fn.V + q0;
+    double *const ws = fs.data() + q0;
+    double *const wn = fn.data() + q0;
 
         if(!drs)
         {
@@ -504,7 +504,7 @@ void sflow_reconstruct_weno::reconstruct_y(lexer* p, ghostcell *pgc, fdm2D*, sli
     for(int ii=0; ii<p->knox; ++ii)
     {
     const int q0 = (ii - p->imin)*nj - p->jmin;   // IJ of (ii,0)
-    const double *const r = f.V + q0;
+    const double *const r = f.data() + q0;
 
     if(wtype==1 && !blend)
     sflow_weno_row_y<1>(je,ny,r,L,R,yt,ps,ep,ct);
@@ -517,11 +517,11 @@ void sflow_reconstruct_weno::reconstruct_y(lexer* p, ghostcell *pgc, fdm2D*, sli
     sflow_weno_row_y<0>(je,ny,r,L,R,yt,ps,ep,ct);
 
     if(blend)
-    blend_row(je,r-1,r,r+1,r+2,share.V+q0,share.V+q0+1,ry[0].data(),ry[1].data(),ry[2].data(),ry[3].data(),ry[4].data(),L,R);
+    blend_row(je,r-1,r,r+1,r+2,share.data()+q0,share.data()+q0+1,ry[0].data(),ry[1].data(),ry[2].data(),ry[3].data(),ry[4].data(),L,R);
 
     const int *const flag = p->flagslice2 + q0;
-    double *const we = fe.V + q0;
-    double *const ww = fw.V + q0;
+    double *const we = fe.data() + q0;
+    double *const ww = fw.data() + q0;
 
         if(!drs)
         {
@@ -670,12 +670,12 @@ void sflow_reconstruct_weno::reconstruct_WL(lexer* p, ghostcell *pgc, fdm2D *b)
 {
     // water level  
     const int nj = p->jmax;
-    const double *const depth = b->depth.V;
+    const double *const depth = b->depth.data();
     const double a244 = p->A244;
     const int *const flag1 = p->flagslice1, *const flag2 = p->flagslice2;
     const int ie = p->knox - p->ulast;
     const int je = p->knoy - p->vlast;
-    double *const dfx = b->dfx.V, *const dfy = b->dfy.V;
+    double *const dfx = b->dfx.data(), *const dfy = b->dfy.data();
     
     // face depths below the still water level
     for(int ii=0; ii<ie; ++ii)
@@ -701,8 +701,8 @@ void sflow_reconstruct_weno::reconstruct_WL(lexer* p, ghostcell *pgc, fdm2D *b)
     
     // face water depths
     {
-    const double *const es = b->ETAs.V, *const en = b->ETAn.V;
-    double *const Ds = b->Ds.V, *const Dn = b->Dn.V;
+    const double *const es = b->ETAs.data(), *const en = b->ETAn.data();
+    double *const Ds = b->Ds.data(), *const Dn = b->Dn.data();
     
     for(int ii=0; ii<ie; ++ii)
     {
@@ -718,8 +718,8 @@ void sflow_reconstruct_weno::reconstruct_WL(lexer* p, ghostcell *pgc, fdm2D *b)
     }
     
     {
-    const double *const ee = b->ETAe.V, *const ew = b->ETAw.V;
-    double *const De = b->De.V, *const Dw = b->Dw.V;
+    const double *const ee = b->ETAe.data(), *const ew = b->ETAw.data();
+    double *const De = b->De.data(), *const Dw = b->Dw.data();
     
     for(int ii=0; ii<p->knox; ++ii)
     {

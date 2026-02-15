@@ -192,8 +192,8 @@ void sflow_f::device_mb_ini(lexer *p, fdm2D *b, ghostcell *pgc)
                 std::vector<double> dx(size_t(pp->imax*pp->jmax),0.0), dy(size_t(pp->imax*pp->jmax),0.0);
                 for(long q=0; q<long(pp->imax*pp->jmax); ++q)
                 {
-                dx[q] = fx.V[q];
-                dy[q] = fy.V[q];
+                dx[q] = fx.data()[q];
+                dy[q] = fy.data()[q];
                 }
                 d->set_walls(pp,dx,dy);
             }
@@ -269,7 +269,7 @@ void sflow_f::device_mb_ini(lexer *p, fdm2D *b, ghostcell *pgc)
         // the still water depth of the cell around the grid and of the cell it copies (the beds of their nodes)
         {
             fdm2D *bt = g<0 ? b : M.blk[kof[g]].b, *bs = gs<0 ? b : M.blk[kof[gs]].b;
-            const double dd = fabs(bt->depth.V[dq_of(lex(g),di,dj)] - bs->depth.V[dq_of(lex(gs),si,sj)]);
+            const double dd = fabs(bt->depth.data()[dq_of(lex(g),di,dj)] - bs->depth.data()[dq_of(lex(gs),si,sj)]);
             if(dd>1.0e-6)
             {
                 ++ndep;
@@ -578,9 +578,9 @@ void sflow_f::device_mb_pull(lexer *p, fdm2D *b, ghostcell *pgc)
         {
             const long q = dq_of(p,ii,jj);
             if(ii<ie && p->flagslice1[q]>0 && (M.isring[q] || M.isring[q+nj]))
-            b->P.V[q] = (W[q]==1 && W[q+nj]==1) ? 0.5*(U[q] + U[q+nj]) : 0.0;
+            b->P.data()[q] = (W[q]==1 && W[q+nj]==1) ? 0.5*(U[q] + U[q+nj]) : 0.0;
             if(jj<je && p->flagslice2[q]>0 && (M.isring[q] || M.isring[q+1]))
-            b->Q.V[q] = (W[q]==1 && W[q+1]==1) ? 0.5*(V[q] + V[q+1]) : 0.0;
+            b->Q.data()[q] = (W[q]==1 && W[q+1]==1) ? 0.5*(V[q] + V[q+1]) : 0.0;
         }
     }
 

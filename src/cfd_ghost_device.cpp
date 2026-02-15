@@ -55,7 +55,7 @@ bool cfd_ghost_map::build(lexer *p, ghostcell *pgc, int c, int gcv)
     std::vector<int> owner(size_t(ncell),-1);
     field4 x(p);
 
-    std::fill(x.V,x.V+ncell,0.0);
+    std::fill(x.data(),x.data()+ncell,0.0);
 
     for(int m=0; m<count; ++m)
     {
@@ -90,10 +90,10 @@ bool cfd_ghost_map::build(lexer *p, ghostcell *pgc, int c, int gcv)
         for(int l=-1; l<3; ++l)
         {
             if(l>=0)
-            x.V[q-l*s] = 1.0;
+            x.data()[q-l*s] = 1.0;
 
             for(int g=1; g<=3; ++g)
-            x.V[q+g*s] = 0.0;
+            x.data()[q+g*s] = 0.0;
 
             if(c==0)
             pgc->gcdistro1(p,x,gcb[m][0],gcb[m][1],gcb[m][2],gcb[m][5],gcd[m],gcv,bc,cs);
@@ -107,8 +107,8 @@ bool cfd_ghost_map::build(lexer *p, ghostcell *pgc, int c, int gcv)
 
             for(int g=1; g<=3; ++g)
             {
-            const double v = x.V[q+g*s];
-            x.V[q+g*s] = 0.0;
+            const double v = x.data()[q+g*s];
+            x.data()[q+g*s] = 0.0;
 
             if(l<0 && v!=0.0)
             return false;
@@ -118,7 +118,7 @@ bool cfd_ghost_map::build(lexer *p, ghostcell *pgc, int c, int gcv)
             }
 
             if(l>=0)
-            x.V[q-l*s] = 0.0;
+            x.data()[q-l*s] = 0.0;
         }
 
         // a ghost cell of an earlier face: the later one sets it
@@ -182,10 +182,10 @@ bool cfd_ghost_map::build(lexer *p, ghostcell *pgc, int c, int gcv)
     for(long m=0; m<ncell; ++m)
     {
     r ^= r<<13; r ^= r>>7; r ^= r<<17;
-    x.V[m] = y.V[m] = double(r>>12)/4503599627370496.0 - 0.5;
+    x.data()[m] = y.data()[m] = double(r>>12)/4503599627370496.0 - 0.5;
     }
 
-    std::vector<double> z(x.V,x.V+ncell);
+    std::vector<double> z(x.data(),x.data()+ncell);
 
     // without the edges between two sides (Y 40): the host sets those once the velocities are back
     const int y40 = p->Y40;
@@ -201,10 +201,10 @@ bool cfd_ghost_map::build(lexer *p, ghostcell *pgc, int c, int gcv)
     for(const face &e : f)
     for(int g=0; g<3; ++g)
     if((e.mask>>g)&1)
-    z[size_t(e.q+(g+1)*e.s)] = e.w[g*3+2]*x.V[e.q-2*e.s] + e.w[g*3+1]*x.V[e.q-e.s] + e.w[g*3]*x.V[e.q];
+    z[size_t(e.q+(g+1)*e.s)] = e.w[g*3+2]*x.data()[e.q-2*e.s] + e.w[g*3+1]*x.data()[e.q-e.s] + e.w[g*3]*x.data()[e.q];
 
     for(long m=0; m<ncell; ++m)
-    if(!(std::fabs(z[size_t(m)]-y.V[m])<1.0e-10))
+    if(!(std::fabs(z[size_t(m)]-y.data()[m])<1.0e-10))
     return false;
 
     return true;

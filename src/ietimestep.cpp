@@ -76,7 +76,7 @@ void ietimestep::start(fdm *a, lexer *p, ghostcell *pgc, turbulence *pturb)
     const cfd_rows R4(p,3);
     
     {
-    const double *u=a->u.V, *v=a->v.V, *w=a->w.V, *vi=a->visc.V, *ev=a->eddyv.V, *pr=a->press.V;
+    const double *u=a->u.data(), *v=a->v.data(), *w=a->w.data(), *vi=a->visc.data(), *ev=a->eddyv.data(), *pr=a->press.data();
     
     p->umax = cfd_rows(p,0).largest(p->umax,[&](long q, int kk){return fabs(u[q+kk]);});
     p->vmax = cfd_rows(p,1).largest(p->vmax,[&](long q, int kk){return fabs(v[q+kk]);});

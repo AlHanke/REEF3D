@@ -189,7 +189,7 @@ void nhflow_device::tr_attach(lexer *p, fdm_nhf *d)
     {
         std::vector<double> z(NS);
         for(long q=0; q<NS; ++q)
-        z[q] = bits==64 ? d->bed.V[q] : d->bed.V[q] - p->wd;
+        z[q] = bits==64 ? d->bed.data()[q] : d->bed.data()[q] - p->wd;
         if(bits==64) put<double>(NA_TRZB,z.data(),NS); else put<float>(NA_TRZB,z.data(),NS);
 
         const int mg = p->marge;

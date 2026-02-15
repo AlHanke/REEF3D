@@ -91,7 +91,7 @@ void dem_f::bodies_cfd(lexer *p, fdm *a, ghostcell *pgc)
     const double far = 10.0*dxs;
 
     for(int q=0; q<p->imax*p->jmax*p->kmax; ++q)
-    a->fb.V[q] = far;
+    a->fb.data()[q] = far;
 
     int i0,i1,j0,j1,k0,k1;
 
@@ -415,9 +415,9 @@ void dem_f::forcing_cfd(lexer *p, fdm *a, ghostcell *pgc, int iter, double alpha
     if(iter==0 && coupling>=2 && &rho!=&a->ro)
     {
         const int size = p->imax*p->jmax*p->kmax;
-        un[0].assign(a->u.V,a->u.V+size);
-        un[1].assign(a->v.V,a->v.V+size);
-        un[2].assign(a->w.V,a->w.V+size);
+        un[0].assign(a->u.data(),a->u.data()+size);
+        un[1].assign(a->v.data(),a->v.data()+size);
+        un[2].assign(a->w.data(),a->w.data()+size);
     }
 
     // resolved: direct forcing of the rigid body velocity inside the particle

@@ -312,9 +312,9 @@ void pic_f::solids(lexer *p, fdm *a)
     const int size = p->imax*p->jmax*p->kmax;
     auto below = [&](const double *V) { return std::any_of(V,V+size,[](double v) { return v<0.0; }); };
 
-    insolid = p->solidread>0 && below(a->solid.V);
-    intopo = below(a->topo.V);
-    porous = p->B200==1 && std::any_of(a->porosity.V,a->porosity.V+size,[](double v) { return v<1.0; });
+    insolid = p->solidread>0 && below(a->solid.data());
+    intopo = below(a->topo.data());
+    porous = p->B200==1 && std::any_of(a->porosity.data(),a->porosity.data()+size,[](double v) { return v<1.0; });
 }
 
 // a solid at the position: a blocked cell (flag4 < 0: topography, solid, object of the grid;

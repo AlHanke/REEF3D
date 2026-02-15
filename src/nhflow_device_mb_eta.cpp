@@ -669,14 +669,14 @@ void nhflow_device_mb::gwet(lexer *p, int pass, std::vector<int> &chg)
         // the coefficients and the right-hand side of this solve (the water of the dry islands: si_eta2D::wd_rows)
         if(pass==0)
         {
-        x->get<float>(NA_SAX,m->ax.V,ns);
-        x->get<float>(NA_SAY,m->ay.V,ns);
-        x->get<float>(NA_SBD,m->bdiag.V,ns);
-        x->get_rhsw(m->rhsW.V,fd[n]->depth.V);
+        x->get<float>(NA_SAX,m->ax.data(),ns);
+        x->get<float>(NA_SAY,m->ay.data(),ns);
+        x->get<float>(NA_SBD,m->bdiag.data(),ns);
+        x->get_rhsw(m->rhsW.data(),fd[n]->depth.data());
         e->wd_rows(q,m->rhsW,fd[n]->depth,m->bdiag);
         }
 
-        x->get<float>(NA_SETI,m->etaI.V,ns);
+        x->get<float>(NA_SETI,m->etaI.data(),ns);
         e->wd_update(q,m->ax,m->ay,m->bdiag,m->etaI,fd[n]->depth,true);
 
         // the changes against the pattern of the pass before (the device's, nhk_kwd kept it)

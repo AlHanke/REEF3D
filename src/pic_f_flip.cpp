@@ -85,7 +85,7 @@ void pic_f::step_begin(lexer *p, fdm *a, ghostcell *pgc)
         p2g(p,a,c,H);
 
         for(int n=0; n<size; ++n)
-        conv[c][n] = f.V[n] - conv[c][n];
+        conv[c][n] = f.data()[n] - conv[c][n];
 
         if(c==0)
         pgc->start1(p,f,10);
@@ -121,9 +121,9 @@ void pic_f::step_begin(lexer *p, fdm *a, ghostcell *pgc)
 
     for(int n=0; n<size; ++n)
     {
-        uo->V[n] = uw->V[n];
-        vo->V[n] = vw->V[n];
-        wo->V[n] = ww->V[n];
+        uo->data()[n] = uw->data()[n];
+        vo->data()[n] = vw->data()[n];
+        wo->data()[n] = ww->data()[n];
     }
 }
 
@@ -143,7 +143,7 @@ void pic_f::p2g(lexer *p, fdm *a, int c, const std::vector<double> &H)
 
     excess[c].clear();
 
-    conv[c].assign(f.V,f.V+size);
+    conv[c].assign(f.data(),f.data()+size);
     clip[c].assign(limit ? size : 0,0.0);
 
     if(single)
@@ -257,8 +257,8 @@ void pic_f::excess_begin(lexer *p, fdm *a, int c)
         if(!carried[c][g] || layer[c][g]!=1)
         continue;
 
-        excess[c][g] = f.V[g] - e.V[g];
-        e.V[g] = f.V[g];
+        excess[c][g] = f.data()[g] - e.data()[g];
+        e.data()[g] = f.data()[g];
     }
 }
 
@@ -271,7 +271,7 @@ void pic_f::stage_convection(lexer *p, int c, double w, field &f)
     for(int i=0; i<p->knox; ++i)
     for(int j=0; j<p->knoy; ++j)
     for(int n=cell_index(p,i,j,0), e=n+p->knoz; n<e; ++n)
-    f.V[n] += w*conv[c][n];
+    f.data()[n] += w*conv[c][n];
 }
 
 // single phase: the horizontal momentum of the water columns. The projection gives a face with the acceleration d
@@ -337,7 +337,7 @@ void pic_f::column_momentum(lexer *p, fdm *a, ghostcell *pgc)
             if(d!=0.0)
             for(int k=0; k<p->knoz; ++k)
             if(flag[cell_index(p,i,j,k)]>0)
-            e.V[cell_index(p,i,j,k)] += d*column_weight(p,a,i,j,k,di,dj);
+            e.data()[cell_index(p,i,j,k)] += d*column_weight(p,a,i,j,k,di,dj);
         }
 
         if(c==0)
@@ -480,7 +480,7 @@ void pic_f::column_sum(lexer *p, fdm *a, int c, const std::function<void(int,int
         {
             const double f0 = a->phi(i,j,k), f1 = a->phi(i+di,j+dj,k);
             const bool w0 = f0>=wet, w1 = f1>=wet;
-            const double d = e.V[n] - o.V[n];
+            const double d = e.data()[n] - o.data()[n];
 
             if(!w0 && !w1)
             s = -m*d;
@@ -653,6 +653,6 @@ void pic_f::mask_convection(lexer *p, fdm *a, int c, const double *before, field
     if(0.5*(a->phi(i,j,k) + a->phi(i+di,j+dj,k+dk)) >= 0.0)
     {
         const int g = cell_index(p,i,j,k);
-        F.V[g] = before[g];
+        F.data()[g] = before[g];
     }
 }

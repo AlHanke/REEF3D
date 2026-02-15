@@ -47,7 +47,7 @@ const unsigned char* turb_single_air(lexer *p, fdm *a, std::vector<unsigned char
     const size_t size = (size_t)p->imax*p->jmax*p->kmax;
     m.resize(size);
     for(size_t q=0; q<size; ++q)
-    m[q] = (a->phi.V[q]<wl && (inside || p->flagsf4[q]>0)) ? 1 : 0;
+    m[q] = (a->phi.data()[q]<wl && (inside || p->flagsf4[q]>0)) ? 1 : 0;
 
     return m.data();
 }
@@ -96,7 +96,7 @@ void turb_single_extend(lexer *p, fdm *a, ghostcell *pgc, std::initializer_list<
     field4 mk(p);
     std::vector<int> air;
     for(int n=0; n<p->imax*p->jmax*p->kmax; ++n)
-    mk.V[n] = 0.0;
+    mk.data()[n] = 0.0;
 
     const int e = p->amr_patch!=0 ? 1 : 0;
     for(int i=-e; i<p->knox+e; ++i)
@@ -109,7 +109,7 @@ void turb_single_extend(lexer *p, fdm *a, ghostcell *pgc, std::initializer_list<
         continue;
 
         if(a->phi(i,j,k)>=wl)
-        mk.V[q] = 1.0;
+        mk.data()[q] = 1.0;
         else if(inner)
         air.push_back(q);
     }
@@ -122,12 +122,12 @@ void turb_single_extend(lexer *p, fdm *a, ghostcell *pgc, std::initializer_list<
         std::vector<int> set;
         for(int q : air)
         {
-            if(mk.V[q]>0.5)
+            if(mk.data()[q]>0.5)
             continue;
 
             int cnt = 0;
             for(int n=0; n<nn; ++n)
-            if(mk.V[q+nb[n]]>0.5)
+            if(mk.data()[q+nb[n]]>0.5)
             ++cnt;
 
             if(cnt==0)
@@ -137,15 +137,15 @@ void turb_single_extend(lexer *p, fdm *a, ghostcell *pgc, std::initializer_list<
             {
                 double sum = 0.0;
                 for(int n=0; n<nn; ++n)
-                if(mk.V[q+nb[n]]>0.5)
-                sum += f->V[q+nb[n]];
-                f->V[q] = sum/double(cnt);
+                if(mk.data()[q+nb[n]]>0.5)
+                sum += f->data()[q+nb[n]];
+                f->data()[q] = sum/double(cnt);
             }
             set.push_back(q);
         }
 
         for(int q : set)
-        mk.V[q] = 1.0;
+        mk.data()[q] = 1.0;
 
         // from the neighbouring ranks and across periodic sides (a patch: the known cells around it are filled)
         if(p->amr_patch==0)
@@ -154,9 +154,9 @@ void turb_single_extend(lexer *p, fdm *a, ghostcell *pgc, std::initializer_list<
     }
 
     for(int q : air)
-    if(mk.V[q]<=0.5)
+    if(mk.data()[q]<=0.5)
     for(field *f : fs)
-    f->V[q] = 0.0;
+    f->data()[q] = 0.0;
 
     for(field *f : fs)
     pgc->start4(p,*f,gcv);

@@ -1122,21 +1122,21 @@ void sflow_transport::print_vtp(lexer *p, ostream &out)
 
 void sflow_transport::ckpt_fields(const function<void(const char*, char, double*)> &fd)
 {
-    fd("transport_h",'S',h1.V);
+    fd("transport_h",'S',h1.data());
 
     for(size_t n=0; n<sb.size(); ++n)
     {
-    fd(("transport_C_"+to_string(n)).c_str(),'S',sb[n]->C->V);
-    fd(("transport_M_"+to_string(n)).c_str(),'S',sb[n]->M->V);
+    fd(("transport_C_"+to_string(n)).c_str(),'S',sb[n]->C->data());
+    fd(("transport_M_"+to_string(n)).c_str(),'S',sb[n]->M->data());
     }
 
     for(size_t n=0; n<bedm.size(); ++n)
-    fd(("transport_bed_"+to_string(n)).c_str(),'S',bedm[n]->V);
+    fd(("transport_bed_"+to_string(n)).c_str(),'S',bedm[n]->data());
 
     if(bedt)
     {
-    fd("transport_bedt",'S',bedt->V);
-    fd("transport_taub",'S',taub->V);
+    fd("transport_bedt",'S',bedt->data());
+    fd("transport_taub",'S',taub->data());
     }
 }
 

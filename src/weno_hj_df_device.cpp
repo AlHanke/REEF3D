@@ -199,11 +199,11 @@ void weno_hj_df_device::start(lexer *p, fdm *a, field &f, int ipol, field &U, fi
     const bool ydir = (p->j_dir==1);
     const unsigned char *m = levelset_band_active;
 
-    dev->put(oF,f.V,ncell);
-    dev->put(oU,U.V,ncell);
+    dev->put(oF,f.data(),ncell);
+    dev->put(oU,U.data(),ncell);
     if(ydir)
-    dev->put(oV,V.V,ncell);
-    dev->put(oW,W.V,ncell);
+    dev->put(oV,V.data(),ncell);
+    dev->put(oW,W.data(),ncell);
 
     unsigned char *fb = dev->bytes();
     for(long n=0; n<ncell; ++n)
@@ -392,20 +392,20 @@ bool weno_hj_df_device::ls_stages(lexer *p, fdm *a, ghostcell *pgc, field &ls, f
     fb[ncell+n] = m[n];
     }
 
-    dev->put(oF,ls.V,ncell);
+    dev->put(oF,ls.data(),ncell);
 
     // the velocities: where the diffusion still has them on the device of the rank, else from the host
     long at[3] = {0,0,0};
-    const bool there = dev->root()!=dev && idiff2_FS_device::mirror(p,U.V,V.V,W.V,dev->root(),at)
+    const bool there = dev->root()!=dev && idiff2_FS_device::mirror(p,U.data(),V.data(),W.data(),dev->root(),at)
                        && dev->view_base()+oG+long(cfd_ghost_map::TYPE)*cfd_ghost_map::TMAX<long(INT_MAX)
                        && dev->view_bytes()+bG+6*capg<long(INT_MAX);
 
     if(!there)
     {
-    dev->put(oU,U.V,ncell);
+    dev->put(oU,U.data(),ncell);
     if(ydir)
-    dev->put(oV,V.V,ncell);
-    dev->put(oW,W.V,ncell);
+    dev->put(oV,V.data(),ncell);
+    dev->put(oW,W.data(),ncell);
     }
 
     const bool devgc = ghosts(p,pgc,gcv);
@@ -454,11 +454,11 @@ bool weno_hj_df_device::ls_stages(lexer *p, fdm *a, ghostcell *pgc, field &ls, f
             if(!ok)
             break;
 
-            dev->get_list(oF,pull.data(),long(pull.size()),ls.V);
+            dev->get_list(oF,pull.data(),long(pull.size()),ls.data());
             lap(tput);
             pgc->start4(p,ls,gcv);
             lap(tgc);
-            dev->put_list(oF,push.data(),long(push.size()),ls.V);
+            dev->put_list(oF,push.data(),long(push.size()),ls.data());
             lap(tput);
         }
         else
@@ -491,7 +491,7 @@ bool weno_hj_df_device::ls_stages(lexer *p, fdm *a, ghostcell *pgc, field &ls, f
     }
 
     // the level set of the last stage in the cells of the loop; the ghost cells are those of the host
-    dev->get_where(oF,cur.data(),ncell,ls.V);
+    dev->get_where(oF,cur.data(),ncell,ls.data());
 
     if(tm)
     {

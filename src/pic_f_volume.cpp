@@ -193,9 +193,9 @@ void pic_f::volume_correct(lexer *p, fdm *a, ghostcell *pgc)
     // the displacement at the faces, extended into the air as the velocity (uo, vo, wo: free after g2p,
     // they hold the velocity of the start of the step; none through the inflow and the outflow)
     const int size = p->imax*p->jmax*p->kmax;
-    std::fill(uo->V,uo->V+size,0.0);
-    std::fill(vo->V,vo->V+size,0.0);
-    std::fill(wo->V,wo->V+size,0.0);
+    std::fill(uo->data(),uo->data()+size,0.0);
+    std::fill(vo->data(),vo->data()+size,0.0);
+    std::fill(wo->data(),wo->data()+size,0.0);
 
     ULOOP
     (*uo)(i,j,k) = solid_face_closed(p,a,i,j,k,1,0,0) ? 0.0 : -pic_gfm_grad(p,a,q,i,j,k,1,0,0,p->DXP[IP])/p->W1*facedarcy(p,a,0,i,j,k);

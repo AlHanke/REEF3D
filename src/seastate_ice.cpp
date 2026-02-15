@@ -36,7 +36,7 @@ Author: Hans Bihs
 ice_waves::ice_waves(lexer *p, seastate_f *pwave, bool host_) : c(p),h(p),D(p),tx(p),ty(p),us(p),vs(p),pw(pwave),host(host_)
 {
     for(int n=0; n<p->imax*p->jmax; ++n)
-    c.V[n] = h.V[n] = D.V[n] = tx.V[n] = ty.V[n] = us.V[n] = vs.V[n] = 0.0;
+    c.data()[n] = h.data()[n] = D.data()[n] = tx.data()[n] = ty.data()[n] = us.data()[n] = vs.data()[n] = 0.0;
 }
 
 double ice_waves::rate(double sig, double h, double D)
@@ -206,7 +206,7 @@ seastate_ice::seastate_ice(lexer *p, ghostcell *pgc, seastate_f *pwave) : fnpf_i
                                                                   thickness(p),pw(pwave),etai(p),pk(p)
 {
     for(int n=0; n<p->imax*p->jmax; ++n)
-    thickness.V[n] = etai.V[n] = pk.V[n] = 0.0;
+    thickness.data()[n] = etai.data()[n] = pk.data()[n] = 0.0;
 
     planar = 1;
 
@@ -263,7 +263,7 @@ void seastate_ice::level(lexer *p)
 {
     // the surface at rest: the still water level with the depressions of the floes
     for(int n=0; n<p->imax*p->jmax; ++n)
-    etai.V[n] = -dtot.V[n];
+    etai.data()[n] = -dtot.data()[n];
 }
 
 void seastate_ice::ini(lexer *p, ghostcell *pgc)

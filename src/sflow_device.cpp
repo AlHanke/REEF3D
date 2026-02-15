@@ -1217,10 +1217,10 @@ void sflow_device::push(lexer *p,fdm2D *b)
     for(long q=0;q<N;++q)
     {
         const long h=q+qo;
-        const double d=b->depth.V[h];
+        const double d=b->depth.data()[h];
         set(SFA_DEP,q,d);
         const double dd=get(SFA_DEP,q);
-        double eta=b->eta.V[h];
+        double eta=b->eta.data()[h];
 
         //  a dry cell holds the film above its bed: exact with the depth as the device holds it
         if(p->wet[h]==0)
@@ -1229,16 +1229,16 @@ void sflow_device::push(lexer *p,fdm2D *b)
         set(SFA_ETA0,q,eta);
         set(SFA_EL0,q,two ? eta - get(SFA_ETA0,q) : 0.0);
 
-        set(SFA_UH0,q,b->UH.V[h]);
-        set(SFA_VH0,q,b->VH.V[h]);
-        set(SFA_U,q,b->U.V[h]);
-        set(SFA_V,q,b->V.V[h]);
+        set(SFA_UH0,q,b->UH.data()[h]);
+        set(SFA_VH0,q,b->VH.data()[h]);
+        set(SFA_U,q,b->U.data()[h]);
+        set(SFA_V,q,b->V.data()[h]);
 
         //  g n^2, n = ks^(1/6)/20 (sflow_rough_manning)
-        const double mn=pow(std::max(b->ks.V[h],0.0),1.0/6.0)/20.0;
+        const double mn=pow(std::max(b->ks.data()[h],0.0),1.0/6.0)/20.0;
         set(SFA_KS2,q,g*mn*mn);
 
-        set(SFA_FC,5*q,P.cor!=0 ? b->met->Fc.V[h] : 0.0);
+        set(SFA_FC,5*q,P.cor!=0 ? b->met->Fc.data()[h] : 0.0);
         for(int k=1;k<5;++k)
         set(SFA_FC,5*q+k,0.0);
     }
@@ -1251,7 +1251,7 @@ void sflow_device::push(lexer *p,fdm2D *b)
     for(int n=0;n<edge_cells(side);++n)
     {
         const long qg=edge_q(side,n) + (side==1 ? -nj : side==2 ? nj : side==3 ? -1 : 1);
-        edge_set(side,n,false,0.0,b->U.V[qg+qo],b->V.V[qg+qo]);
+        edge_set(side,n,false,0.0,b->U.data()[qg+qo],b->V.data()[qg+qo]);
     }
 
     for(int i=0;i<nx;++i)
@@ -1279,7 +1279,7 @@ void sflow_device::push(lexer *p,fdm2D *b)
     //  ghost cells with it)
     if(P.xps!=0)
     for(long q=0;q<N;++q)
-    set(SIA_SPS,q,-b->pbh.V[q+qo]);
+    set(SIA_SPS,q,-b->pbh.data()[q+qo]);
 
     if(xnh)
     {
@@ -1871,9 +1871,9 @@ template<class R> void sflow_device::pull_out(fdm2D *b,int i0,int i1,int j0,int 
         continue;
 
         const double wl=std::max((double(O[2*k]) + double(D[q])) + double(O[2*k+1]),0.0);
-        b->eta.V[q+qo]=double(O[2*k]) + double(O[2*k+1]);
-        b->WL.V[q+qo]=wl;
-        b->hp.V[q+qo]=wl;
+        b->eta.data()[q+qo]=double(O[2*k]) + double(O[2*k+1]);
+        b->WL.data()[q+qo]=wl;
+        b->hp.data()[q+qo]=wl;
     }
 }
 
@@ -1895,10 +1895,10 @@ void sflow_device::met_set(lexer *p,fdm2D *b)
     {
         const long q=(long)(i+3)*nj + j+3;
         const long h=q+qo;
-        set(SFA_FC,5*q+1,m->Tx.V[h]);
-        set(SFA_FC,5*q+2,jd ? m->Ty.V[h] : 0.0);
-        set(SFA_FC,5*q+3,(P.mw & 2)!=0 ? m->Gx.V[h] : 0.0);
-        set(SFA_FC,5*q+4,(P.mw & 2)!=0 && jd ? m->Gy.V[h] : 0.0);
+        set(SFA_FC,5*q+1,m->Tx.data()[h]);
+        set(SFA_FC,5*q+2,jd ? m->Ty.data()[h] : 0.0);
+        set(SFA_FC,5*q+3,(P.mw & 2)!=0 ? m->Gx.data()[h] : 0.0);
+        set(SFA_FC,5*q+4,(P.mw & 2)!=0 && jd ? m->Gy.data()[h] : 0.0);
     }
 }
 
@@ -2089,10 +2089,10 @@ template<class R> void sflow_device::pull_range(lexer *p,fdm2D *b,int i0,int i1,
     const R *dUH=(const R*)(base+off[SFA_UH0]), *dVH=(const R*)(base+off[SFA_VH0]);
     const R *dU=(const R*)(base+off[SFA_U]), *dV=(const R*)(base+off[SFA_V]);
     const R *dWH=(nh || xnh) ? (const R*)(base+off[NHA_WH]) : nullptr, *dP=(nh || xnh) ? (const R*)(base+off[NHA_P]) : nullptr;
-    const double *depth=b->depth.V+qo;
-    double *beta=b->eta.V+qo, *bWL=b->WL.V+qo, *bhp=b->hp.V+qo, *bUH=b->UH.V+qo, *bVH=b->VH.V+qo, *bWH=b->WH.V+qo;
-    double *bU=b->U.V+qo, *bV=b->V.V+qo, *bW=b->W.V+qo;
-    double *bpress=b->press.V+qo;
+    const double *depth=b->depth.data()+qo;
+    double *beta=b->eta.data()+qo, *bWL=b->WL.data()+qo, *bhp=b->hp.data()+qo, *bUH=b->UH.data()+qo, *bVH=b->VH.data()+qo, *bWH=b->WH.data()+qo;
+    double *bU=b->U.data()+qo, *bV=b->V.data()+qo, *bW=b->W.data()+qo;
+    double *bpress=b->press.data()+qo;
     int *pwet=p->wet+qo, *pwetn=p->wet_n+qo;
     const double lim=P.wdc + P.eps;
     const bool sifin=(si && !pre), sipre=(si && pre);

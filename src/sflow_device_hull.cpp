@@ -76,7 +76,7 @@ void sflow_device::hull_get(lexer *p,fdm2D *b,const win &w,int lv,double *WL,dou
             WL[q+qo]=std::max((double(E[q]) + double(D[q])) + double(L[q]),0.0);
             UH[q+qo]=M[q];
             VH[q+qo]=K[q];
-            b->eta.V[q+qo]=double(E[q]) + double(L[q]);
+            b->eta.data()[q+qo]=double(E[q]) + double(L[q]);
             p->wet[q+qo]=wn[q];
         });
     });
@@ -160,8 +160,8 @@ void sflow_device::hull_phi(fdm2D *b,const win &w,double *d) const
         hull_cells(w,nj,[&](long q)
         {
             d[q+qo]=X[q];
-            b->U.V[q+qo]=U[q];
-            b->V.V[q+qo]=V[q];
+            b->U.data()[q+qo]=U[q];
+            b->V.data()[q+qo]=V[q];
         });
     });
 }
@@ -196,10 +196,10 @@ void sflow_device::hull_get_si(lexer *p,fdm2D *b,const win &w) const
         hull_cells(w,nj,[&](long q)
         {
             const long h=q+qo;
-            b->eta.V[h]=double(E[q]) + double(L[q]);
-            b->WL.V[h]=std::max((double(E[q]) + double(D[q])) + double(L[q]),0.0);
-            b->UH.V[h]=M[q];
-            b->VH.V[h]=K[q];
+            b->eta.data()[h]=double(E[q]) + double(L[q]);
+            b->WL.data()[h]=std::max((double(E[q]) + double(D[q])) + double(L[q]),0.0);
+            b->UH.data()[h]=M[q];
+            b->VH.data()[h]=K[q];
             p->wet[h]=wn[q];
         });
     });
@@ -260,8 +260,8 @@ void sflow_device::hull_vel(lexer *p,fdm2D *b,const win &w) const
 
         hull_cells(w,nj,[&](long q)
         {
-            b->U.V[q+qo]=U[q];
-            b->V.V[q+qo]=V[q];
+            b->U.data()[q+qo]=U[q];
+            b->V.data()[q+qo]=V[q];
             p->wet[q+qo]=wt[q];
         });
     });

@@ -330,7 +330,7 @@ void seastate_f::patches_hs(int which, std::vector<double> &h)
 // the current of a grid out for the companion solution, true, and back, false
 void seastate_f::current_still(lexer *pp, fdm_seastate *f, std::vector<double> &c, bool out)
 {
-    double *a[6] = {f->U.V,f->V.V,f->dUdx.V,f->dUdy.V,f->dVdx.V,f->dVdy.V};
+    double *a[6] = {f->U.data(),f->V.data(),f->dUdx.data(),f->dUdy.data(),f->dVdx.data(),f->dVdy.data()};
     const size_t n = size_t(pp->imax)*pp->jmax;
 
     if(out)

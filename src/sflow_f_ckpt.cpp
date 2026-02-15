@@ -104,7 +104,7 @@ reefrun_ckpt& sflow_f::ckpt(lexer *p, fdm2D *b, ghostcell *pgc)
         b->slide->ckpt_fields(fd,fi);
         // subgrid bathymetry (A 237 1): the largest level of the run
         if(b->sg!=nullptr)
-        fd("subgrid_emax",'S',b->sg->emax.V);
+        fd("subgrid_emax",'S',b->sg->emax.data());
         // transport of substances (A 245 1)
         if(b->trans!=nullptr)
         b->trans->ckpt_fields(fd);
@@ -262,7 +262,7 @@ reefrun_ckpt& sflow_f::ckpt(lexer *p, fdm2D *b, ghostcell *pgc)
             const double *pr = p6dof->ckpt_slice();
             
             for(int n=0; n<p->imax*p->jmax; ++n)
-            b->pbh.V[n] = pr[n]/rg;
+            b->pbh.data()[n] = pr[n]/rg;
             }
         }
 

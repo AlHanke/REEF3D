@@ -453,9 +453,9 @@ void cfd_amr::grid_geometry(lexer *pp, fdm *fa, cfd_amr_patch *c)
         {
             const int q = cq(i,j,k);
             if(fabs(phi[q])<0.5*big)
-            f.V[q] = phi[q];
+            f.data()[q] = phi[q];
             else
-            f.V[q] = ((phi[q]<0.0) ? -1.0 : 1.0)*MAX(fabs(f.V[q]),band);
+            f.data()[q] = ((phi[q]<0.0) ? -1.0 : 1.0)*MAX(fabs(f.data()[q]),band);
         }
     }
 }

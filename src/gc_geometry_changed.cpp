@@ -52,7 +52,7 @@ bool ghostcell::geometry_changed(lexer *p, fdm *a)
     const size_t nb = size_t(size)*sizeof(double);
 
     if(keepon && kowner==a && (int)geo_sig.size()==size && (int)ks.size()==size
-       && memcmp(ks.data(),a->solid.V,nb)==0 && memcmp(kt.data(),a->topo.V,nb)==0 && memcmp(kf.data(),a->fb.V,nb)==0)
+       && memcmp(ks.data(),a->solid.data(),nb)==0 && memcmp(kt.data(),a->topo.data(),nb)==0 && memcmp(kf.data(),a->fb.data(),nb)==0)
     return globalimax(changed)>0;
 
     if((int)geo_sig.size()!=size)
@@ -88,9 +88,9 @@ bool ghostcell::geometry_changed(lexer *p, fdm *a)
 
     if(keepon)
     {
-    ks.assign(a->solid.V,a->solid.V+size);
-    kt.assign(a->topo.V,a->topo.V+size);
-    kf.assign(a->fb.V,a->fb.V+size);
+    ks.assign(a->solid.data(),a->solid.data()+size);
+    kt.assign(a->topo.data(),a->topo.data()+size);
+    kf.assign(a->fb.data(),a->fb.data()+size);
     kowner = a;
     }
 

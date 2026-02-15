@@ -293,13 +293,13 @@ static void iowave_relax_send(iowave_relax_dev &R, lexer *p, fdm *a, slice &w1, 
     if(R.sent==long(p->count))
     return;
 
-    R.dev->put(R.oPHI,a->phi.V,R.ncell);
-    R.dev->put(R.oRW[0],w1.V,R.nsl); R.dev->put(R.oRN[0],n1.V,R.nsl);
-    R.dev->put(R.oRW[1],w2.V,R.nsl); R.dev->put(R.oRN[1],n2.V,R.nsl);
-    R.dev->put(R.oRW[2],w4.V,R.nsl); R.dev->put(R.oRN[2],n4.V,R.nsl);
+    R.dev->put(R.oPHI,a->phi.data(),R.ncell);
+    R.dev->put(R.oRW[0],w1.data(),R.nsl); R.dev->put(R.oRN[0],n1.data(),R.nsl);
+    R.dev->put(R.oRW[1],w2.data(),R.nsl); R.dev->put(R.oRN[1],n2.data(),R.nsl);
+    R.dev->put(R.oRW[2],w4.data(),R.nsl); R.dev->put(R.oRN[2],n4.data(),R.nsl);
 
     if(R.wave_step)
-    R.dev->put(R.oETA,eta.V,R.nsl);
+    R.dev->put(R.oETA,eta.data(),R.nsl);
 
     R.sent = long(p->count);
 }
@@ -326,7 +326,7 @@ bool iowave::vel_relax_start_device(lexer *p, fdm *a, ghostcell *pgc)
 
     const long b = R.dev->view_base();
     const double *wv[3] = {uval, vval, wval};
-    double *vel[3] = {a->u.V, a->v.V, a->w.V};
+    double *vel[3] = {a->u.data(), a->v.data(), a->w.data()};
 
     for(int c=0; c<3; ++c)
     {

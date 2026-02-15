@@ -53,7 +53,7 @@ nhflow_ice::nhflow_ice(lexer *p, fdm_nhf *d, ghostcell *pgc) : fnpf_ice(p,pgc,"N
                                                     dn(d),zeta(p),pk(p),pd(p),dst(p),tx(p),ty(p)
 {
     for(int n=0; n<p->imax*p->jmax; ++n)
-    zeta.V[n] = pk.V[n] = pd.V[n] = dst.V[n] = tx.V[n] = ty.V[n] = 0.0;
+    zeta.data()[n] = pk.data()[n] = pd.data()[n] = dst.data()[n] = tx.data()[n] = ty.data()[n] = 0.0;
 
     tauwx = &tx;
     tauwy = &ty;
@@ -111,8 +111,8 @@ void nhflow_ice::ini(lexer *p, fdm_nhf *d, ghostcell *pgc)
 
     for(int n=0; n<p->imax*p->jmax; ++n)
     {
-    dst.V[n] = dtot.V[n];
-    zeta.V[n] = d->eta.V[n] + dst.V[n];
+    dst.data()[n] = dtot.data()[n];
+    zeta.data()[n] = d->eta.data()[n] + dst.data()[n];
     }
 
     if(p->A534!=1)
@@ -161,8 +161,8 @@ void nhflow_ice::stage(lexer *p, fdm_nhf *d, ghostcell *pgc, const double *UH, c
 
     for(int n=0; n<p->imax*p->jmax; ++n)
     {
-    dst.V[n] = dtot.V[n];
-    zeta.V[n] = d->eta.V[n] + dst.V[n];
+    dst.data()[n] = dtot.data()[n];
+    zeta.data()[n] = d->eta.data()[n] + dst.data()[n];
     }
 }
 
@@ -228,7 +228,7 @@ void nhflow_ice::step_SI(lexer *p, fdm_nhf *d, ghostcell *pgc, slice &level)
     const double w = planar ? 0.0 : (1.0 - p->A535)*p->dt;
 
     for(int n=0; n<p->imax*p->jmax; ++n)
-    zeta.V[n] = d->eta.V[n];
+    zeta.data()[n] = d->eta.data()[n];
 
     SLICELOOP4
     {

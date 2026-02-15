@@ -53,7 +53,7 @@ sflow_ice::sflow_ice(lexer *p, fdm2D *b, ghostcell *pgc) : fnpf_ice(p,pgc,"SFLOW
                                                     bs(b),etas(p),pk(p),pd(p),tx(p),ty(p)
 {
     for(int n=0; n<p->imax*p->jmax; ++n)
-    etas.V[n] = pk.V[n] = pd.V[n] = tx.V[n] = ty.V[n] = 0.0;
+    etas.data()[n] = pk.data()[n] = pd.data()[n] = tx.data()[n] = ty.data()[n] = 0.0;
 
     tauwx = &tx;
     tauwy = &ty;
@@ -110,7 +110,7 @@ void sflow_ice::ini(lexer *p, fdm2D *b, ghostcell *pgc)
     b->pbhon = 1;
 
     for(int n=0; n<p->imax*p->jmax; ++n)
-    b->pbh.V[n] = -dtot.V[n];
+    b->pbh.data()[n] = -dtot.data()[n];
     }
 }
 
@@ -152,7 +152,7 @@ void sflow_ice::stage(lexer *p, fdm2D *b, ghostcell *pgc, slice &UH, slice &VH)
     pgc->gcsl_start4(p,pd,50);
 
     for(int n=0; n<p->imax*p->jmax; ++n)
-    b->pbh.V[n] = -dtot.V[n];
+    b->pbh.data()[n] = -dtot.data()[n];
 }
 
 void sflow_ice::source(lexer *p, fdm2D *b, slice &WL, int dir, slice &F)
@@ -189,7 +189,7 @@ void sflow_ice::step_SI(lexer *p, fdm2D *b, ghostcell *pgc, slice &level)
     const double w = planar ? 0.0 : (1.0 - p->A227)*p->dt;
 
     for(int n=0; n<p->imax*p->jmax; ++n)
-    etas.V[n] = b->eta.V[n];
+    etas.data()[n] = b->eta.data()[n];
 
     SLICELOOP4
     {

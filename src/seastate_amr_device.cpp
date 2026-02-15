@@ -411,20 +411,20 @@ bool seastate_amr::device(seastate_device *dev, int from, bool qc, std::string &
 
     fdm_seastate *fe = F.e = new fdm_seastate(fp);
     const size_t nsl = size_t(fp->imax)*fp->jmax;
-    std::fill(fe->wet.V,fe->wet.V+nsl,0);
+    std::fill(fe->wet.data(),fe->wet.data()+nsl,0);
     for(int s=0; s<n; ++s)
     fe->wet(s/F.W,s%F.W) = 1;
     fe->grid = L0.e->grid;
     fe->N = new seastate_store(fp->imin,fp->jmin,fp->imax,fp->jmax,nbin,tile);
-    fe->N->build(fe->wet.V);
+    fe->N->build(fe->wet.data());
     fe->kw = new seastate_store(fp->imin,fp->jmin,fp->imax,fp->jmax,nsig,tile);
-    fe->kw->build(fe->wet.V);
+    fe->kw->build(fe->wet.data());
     fe->cg = new seastate_store(fp->imin,fp->jmin,fp->imax,fp->jmax,nsig,tile);
-    fe->cg->build(fe->wet.V);
+    fe->cg->build(fe->wet.data());
     if(p->A700==1)
     {
     F.N0 = new seastate_store(fp->imin,fp->jmin,fp->imax,fp->jmax,nbin,tile);
-    F.N0->build(fe->wet.V);
+    F.N0->build(fe->wet.data());
     }
 
     F.solv = new seastate_implicit(fp,fe);

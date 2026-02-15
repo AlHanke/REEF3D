@@ -61,10 +61,10 @@ bool solid_forcing_kept(const lexer *p, const fdm *a, long ncell)
     const size_t nb = size_t(ncell)*sizeof(double);
 
     return sfc.on && p->G1==0 && p->amr_patch==0 && sfc.valid && sfc.fin && sfc.owner==a && long(sfc.solid.size())==ncell
-        && memcmp(sfc.solid.data(),a->solid.V,nb)==0 && memcmp(sfc.topo.data(),a->topo.V,nb)==0
-        && memcmp(sfc.h1.data(),a->fbh1.V,nb)==0 && memcmp(sfc.h2.data(),a->fbh2.V,nb)==0
-        && memcmp(sfc.h3.data(),a->fbh3.V,nb)==0 && memcmp(sfc.h4.data(),a->fbh4.V,nb)==0
-        && memcmp(sfc.h5.data(),a->fbh5.V,nb)==0;
+        && memcmp(sfc.solid.data(),a->solid.data(),nb)==0 && memcmp(sfc.topo.data(),a->topo.data(),nb)==0
+        && memcmp(sfc.h1.data(),a->fbh1.data(),nb)==0 && memcmp(sfc.h2.data(),a->fbh2.data(),nb)==0
+        && memcmp(sfc.h3.data(),a->fbh3.data(),nb)==0 && memcmp(sfc.h4.data(),a->fbh4.data(),nb)==0
+        && memcmp(sfc.h5.data(),a->fbh5.data(),nb)==0;
 }
 }
 
@@ -108,16 +108,16 @@ void ghostcell::solid_forcing(lexer *p, fdm *a, double alpha, field& uvel, field
     const size_t nb = size_t(ncell)*sizeof(double);
 
     const bool same = cache && sfc.valid && sfc.owner==a && long(sfc.solid.size())==ncell
-                      && memcmp(sfc.solid.data(),a->solid.V,nb)==0 && memcmp(sfc.topo.data(),a->topo.V,nb)==0;
+                      && memcmp(sfc.solid.data(),a->solid.data(),nb)==0 && memcmp(sfc.topo.data(),a->topo.data(),nb)==0;
 
     // the Heaviside fields are still what the last call left, ghost cells included (no body or structure has
     // written into them since): nothing to write and no ghost cells to set. The ghost cells are an exchange
     // between the ranks: only where that is so on all of them (a bed that moves on one rank, a step that is
     // repeated from its start: the others would not take part)
     bool done = same && sfc.fin
-                && memcmp(sfc.h1.data(),a->fbh1.V,nb)==0 && memcmp(sfc.h2.data(),a->fbh2.V,nb)==0
-                && memcmp(sfc.h3.data(),a->fbh3.V,nb)==0 && memcmp(sfc.h4.data(),a->fbh4.V,nb)==0
-                && memcmp(sfc.h5.data(),a->fbh5.V,nb)==0;
+                && memcmp(sfc.h1.data(),a->fbh1.data(),nb)==0 && memcmp(sfc.h2.data(),a->fbh2.data(),nb)==0
+                && memcmp(sfc.h3.data(),a->fbh3.data(),nb)==0 && memcmp(sfc.h4.data(),a->fbh4.data(),nb)==0
+                && memcmp(sfc.h5.data(),a->fbh5.data(),nb)==0;
 
     if(cache && p->mpi_size>1)
     done = globalimax(done ? 0 : 1)==0;
@@ -131,13 +131,13 @@ void ghostcell::solid_forcing(lexer *p, fdm *a, double alpha, field& uvel, field
         if(done)
         {
             for(const int n : sfc.l1)
-            fx.V[n] += sfc.w1[n]*(0.0 - uvel.V[n])/adt;
+            fx.data()[n] += sfc.w1[n]*(0.0 - uvel.data()[n])/adt;
 
             for(const int n : sfc.l2)
-            fy.V[n] += sfc.w2[n]*(0.0 - vvel.V[n])/adt;
+            fy.data()[n] += sfc.w2[n]*(0.0 - vvel.data()[n])/adt;
 
             for(const int n : sfc.l3)
-            fz.V[n] += sfc.w3[n]*(0.0 - wvel.V[n])/adt;
+            fz.data()[n] += sfc.w3[n]*(0.0 - wvel.data()[n])/adt;
 
             return;
         }
@@ -159,13 +159,13 @@ void ghostcell::solid_forcing(lexer *p, fdm *a, double alpha, field& uvel, field
         a->fbh5(i,j,k) = sfc.h5[IJK];
 
         for(const int n : sfc.l1)
-        fx.V[n] += sfc.w1[n]*(0.0 - uvel.V[n])/adt;
+        fx.data()[n] += sfc.w1[n]*(0.0 - uvel.data()[n])/adt;
 
         for(const int n : sfc.l2)
-        fy.V[n] += sfc.w2[n]*(0.0 - vvel.V[n])/adt;
+        fy.data()[n] += sfc.w2[n]*(0.0 - vvel.data()[n])/adt;
 
         for(const int n : sfc.l3)
-        fz.V[n] += sfc.w3[n]*(0.0 - wvel.V[n])/adt;
+        fz.data()[n] += sfc.w3[n]*(0.0 - wvel.data()[n])/adt;
 
         start1(p,a->fbh1,10);
         start2(p,a->fbh2,11);
@@ -174,11 +174,11 @@ void ghostcell::solid_forcing(lexer *p, fdm *a, double alpha, field& uvel, field
 
         // the fields as they are now, for the comparison of the next call (their values in the
         // cells of the loops are those kept so far)
-        sfc.h1.assign(a->fbh1.V,a->fbh1.V+ncell);
-        sfc.h2.assign(a->fbh2.V,a->fbh2.V+ncell);
-        sfc.h3.assign(a->fbh3.V,a->fbh3.V+ncell);
-        sfc.h4.assign(a->fbh4.V,a->fbh4.V+ncell);
-        sfc.h5.assign(a->fbh5.V,a->fbh5.V+ncell);
+        sfc.h1.assign(a->fbh1.data(),a->fbh1.data()+ncell);
+        sfc.h2.assign(a->fbh2.data(),a->fbh2.data()+ncell);
+        sfc.h3.assign(a->fbh3.data(),a->fbh3.data()+ncell);
+        sfc.h4.assign(a->fbh4.data(),a->fbh4.data()+ncell);
+        sfc.h5.assign(a->fbh5.data(),a->fbh5.data()+ncell);
         sfc.fin = true;
         return;
     }
@@ -497,13 +497,13 @@ void ghostcell::solid_forcing(lexer *p, fdm *a, double alpha, field& uvel, field
 
     if(rec)
     {
-        sfc.h1.assign(a->fbh1.V,a->fbh1.V+ncell);
-        sfc.h2.assign(a->fbh2.V,a->fbh2.V+ncell);
-        sfc.h3.assign(a->fbh3.V,a->fbh3.V+ncell);
-        sfc.h4.assign(a->fbh4.V,a->fbh4.V+ncell);
-        sfc.h5.assign(a->fbh5.V,a->fbh5.V+ncell);
-        sfc.solid.assign(a->solid.V,a->solid.V+ncell);
-        sfc.topo.assign(a->topo.V,a->topo.V+ncell);
+        sfc.h1.assign(a->fbh1.data(),a->fbh1.data()+ncell);
+        sfc.h2.assign(a->fbh2.data(),a->fbh2.data()+ncell);
+        sfc.h3.assign(a->fbh3.data(),a->fbh3.data()+ncell);
+        sfc.h4.assign(a->fbh4.data(),a->fbh4.data()+ncell);
+        sfc.h5.assign(a->fbh5.data(),a->fbh5.data()+ncell);
+        sfc.solid.assign(a->solid.data(),a->solid.data()+ncell);
+        sfc.topo.assign(a->topo.data(),a->topo.data()+ncell);
 
         sfc.l1.clear(); sfc.l2.clear(); sfc.l3.clear();
 

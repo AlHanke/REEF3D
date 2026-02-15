@@ -273,7 +273,7 @@ void sixdof_obj::hull_volume(lexer *p, double wl, int a0, int a1, int b0, int b1
         const int ii = ic+a-1;
         const double vx = v*wx[a]*rx[ii-a0];
 
-        double *const D = &d.V[(ii-p->imin)*p->jmax + jc-1-p->jmin];
+        double *const D = &d.data()[(ii-p->imin)*p->jmax + jc-1-p->jmin];
 
         for(int c=m0; c<m1; ++c)
         D[c] += vx*wy[c]*ry[jc+c-1-b0];

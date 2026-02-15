@@ -148,7 +148,7 @@ void coral_sheet_fnpf::match(lexer *p, ghostcell *pgc)
     SLICELOOP4
     w_(i,j) = 0.0;
     for(const share &s : share_)
-        w_.V[s.ij] += s.w;
+        w_.data()[s.ij] += s.w;
     pgc->gcsl_start4(p,w_,1);
     if(!(area_.minCoeff() > 0.0))
         throw std::runtime_error("fluid_sheet: a facet of the shells is outside of the fluid domain");
@@ -159,7 +159,7 @@ void coral_sheet_fnpf::heights(lexer *p, fdm_fnpf *c, ghostcell *pgc, Eigen::Vec
 {
     z.setZero(area_.size());
     for(const share &s : share_)
-        z(s.f) += s.A*c->eta.V[s.ij];
+        z(s.f) += s.A*c->eta.data()[s.ij];
     MPI_Allreduce(MPI_IN_PLACE, z.data(), int(z.size()), MPI_DOUBLE, MPI_SUM, pgc->mpi_comm);
     MPI_Bcast(z.data(), int(z.size()), MPI_DOUBLE, 0, pgc->mpi_comm);
     z = z.cwiseQuotient(area_).array() + p->wd - case_.fluid_origin(2);
@@ -180,9 +180,9 @@ void coral_sheet_fnpf::pressures(const Eigen::VectorXd &a, const Eigen::VectorXd
 void coral_sheet_fnpf::save(lexer *p, fdm_fnpf *c, bool back)
 {
     const size_t n2 = size_t(p->imax)*size_t(p->jmax), n3 = n2*size_t(p->kmax+2);
-    const std::vector<std::pair<double*, size_t>> a = {{c->Fi, n3}, {c->eta.V, n2}, {c->Fifsf.V, n2}, {c->WL.V, n2}, {c->Fz.V, n2},
-        {c->Fx.V, n2}, {c->Fy.V, n2}, {c->Ex.V, n2}, {c->Ey.V, n2}, {c->Exu.V, n2}, {c->Eyu.V, n2}, {c->Exx.V, n2}, {c->Eyy.V, n2}, {c->K.V, n2},
-        {c->vb.V, n2}};
+    const std::vector<std::pair<double*, size_t>> a = {{c->Fi, n3}, {c->eta.data(), n2}, {c->Fifsf.data(), n2}, {c->WL.data(), n2}, {c->Fz.data(), n2},
+        {c->Fx.data(), n2}, {c->Fy.data(), n2}, {c->Ex.data(), n2}, {c->Ey.data(), n2}, {c->Exu.data(), n2}, {c->Eyu.data(), n2}, {c->Exx.data(), n2}, {c->Eyy.data(), n2}, {c->K.data(), n2},
+        {c->vb.data(), n2}};
     keep_.resize(a.size());
     for(size_t q=0; q<a.size(); ++q)
     {
@@ -195,13 +195,13 @@ void coral_sheet_fnpf::save(lexer *p, fdm_fnpf *c, bool back)
     }
     if(back)
     {
-        std::copy(keepi_.begin(), keepi_.end(), c->breaking.V);
-        std::copy(keepl_.begin(), keepl_.end(), c->breaklog.V);
+        std::copy(keepi_.begin(), keepi_.end(), c->breaking.data());
+        std::copy(keepl_.begin(), keepl_.end(), c->breaklog.data());
     }
     else
     {
-        keepi_.assign(c->breaking.V, c->breaking.V + n2);
-        keepl_.assign(c->breaklog.V, c->breaklog.V + n2);
+        keepi_.assign(c->breaking.data(), c->breaking.data() + n2);
+        keepl_.assign(c->breaklog.data(), c->breaklog.data() + n2);
     }
 }
 
@@ -248,7 +248,7 @@ bool coral_sheet_fnpf::ini(lexer *p, fdm_fnpf *c, ghostcell *pgc, bool restart)
         std::cout<<"CORAL: WARNING fluid_sheet without 'static' in coral.txt: the shells do not start in equilibrium"<<std::endl;
     // the free surface at the draft
     for(const share &s : share_)
-        c->eta.V[s.ij] -= s.w*pm(s.f)/(p->W1*std::fabs(p->W22));
+        c->eta.data()[s.ij] -= s.w*pm(s.f)/(p->W1*std::fabs(p->W22));
     Eigen::VectorXd z;
     heights(p, c, pgc, z);
     cp_.sheet_level(z);

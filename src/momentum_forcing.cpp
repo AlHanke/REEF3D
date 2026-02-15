@@ -94,9 +94,9 @@ void momentum_forcing::momentum_forcing_start(fdm* a, lexer* p, ghostcell *pgc, 
     
         // Forcing: zero everywhere, halos included (only the interior is applied to u/v/w below,
         // the forcing modules that spread into fx/fy/fz update the halos themselves)
-        std::fill(fx.V, fx.V + p->imax*p->jmax*p->kmax, 0.0);
-        std::fill(fy.V, fy.V + p->imax*p->jmax*p->kmax, 0.0);
-        std::fill(fz.V, fz.V + p->imax*p->jmax*p->kmax, 0.0);
+        std::fill(fx.data(), fx.data() + p->imax*p->jmax*p->kmax, 0.0);
+        std::fill(fy.data(), fy.data() + p->imax*p->jmax*p->kmax, 0.0);
+        std::fill(fz.data(), fz.data() + p->imax*p->jmax*p->kmax, 0.0);
         lap(0);
          
         // nothing forces (REEF3D_FORCING_QUIET=0: the loops as before): the forces stay 0, the
@@ -108,7 +108,7 @@ void momentum_forcing::momentum_forcing_start(fdm* a, lexer* p, ghostcell *pgc, 
         bool fdev = false;
 
         if(quiet_pre==STATIC)
-        if(idiff2_FS_device *hd = idiff2_FS_device::holding(u.V,v.V,w.V))
+        if(idiff2_FS_device *hd = idiff2_FS_device::holding(u.data(),v.data(),w.data()))
         {
         fdev = hd->force(p,a,scell,sweight,sgen);
 
@@ -220,11 +220,11 @@ void momentum_forcing::momentum_forcing_start(fdm* a, lexer* p, ghostcell *pgc, 
     // cells last, from the values that are still there
     // (new flags: the host sets them, from the velocities of the host)
     if(newflags)
-    if(idiff2_FS_device *hd = idiff2_FS_device::holding(u.V,v.V,w.V))
+    if(idiff2_FS_device *hd = idiff2_FS_device::holding(u.data(),v.data(),w.data()))
     if(hd->device_ghosts())
     hd->flush();
 
-    if((!idle && !fdev) || newflags || idiff2_FS_device::holding(u.V,v.V,w.V)==nullptr)
+    if((!idle && !fdev) || newflags || idiff2_FS_device::holding(u.data(),v.data(),w.data())==nullptr)
     {
     pgc->start1(p,u,gcval_u);
     pgc->start2(p,v,gcval_v);

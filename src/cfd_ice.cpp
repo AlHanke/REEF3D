@@ -58,8 +58,8 @@ cfd_ice::cfd_ice(lexer *p, fdm *a, ghostcell *pgc) : fnpf_ice(p,pgc,"CFD",p->N40
 {
     for(int n=0; n<p->imax*p->jmax; ++n)
     {
-    zs.V[n] = us.V[n] = vs.V[n] = pk.V[n] = tx.V[n] = ty.V[n] = 0.0;
-    ks.V[n] = -1;
+    zs.data()[n] = us.data()[n] = vs.data()[n] = pk.data()[n] = tx.data()[n] = ty.data()[n] = 0.0;
+    ks.data()[n] = -1;
     }
 
     tauwx = &tx;
@@ -87,7 +87,7 @@ void cfd_ice::ini(lexer *p, fdm *a, ghostcell *pgc)
 {
     // the depression of the surface under the floes, into the level set
     for(int n=0; n<p->imax*p->jmax; ++n)
-    zs.V[n] = 0.0;
+    zs.data()[n] = 0.0;
 
     // all columns take part (no wetting and drying in CFD)
     SLICEBASELOOP

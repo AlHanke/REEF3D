@@ -325,7 +325,7 @@ void nhflow_device_runner::check_step(lexer *p, fdm_nhf *d, ghostcell *pgc, nhfl
     dev->reduce(mx,dry,wlmin);
 
     std::vector<std::pair<std::string,double>> res;
-    dev->check(p,d,mf->stage_UH(d,0,0),mf->stage_UH(d,0,1),mf->stage_UH(d,0,2),mf->stage_WL(d,0).V,res);
+    dev->check(p,d,mf->stage_UH(d,0,0),mf->stage_UH(d,0,1),mf->stage_UH(d,0,2),mf->stage_WL(d,0).data(),res);
 
     if(p->mpirank==0)
     {

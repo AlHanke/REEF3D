@@ -354,7 +354,7 @@ bool nhflow_device::si_attach(lexer *p, fdm_nhf *d, ghostcell *pgc, nhflow_momen
 
     if(bits==64) put<double>(NA_VISC,v.data(),N); else put<float>(NA_VISC,v.data(),N);
 
-    if(bits==64) put<double>(NA_KS,d->ks.V,NS); else put<float>(NA_KS,d->ks.V,NS);
+    if(bits==64) put<double>(NA_KS,d->ks.data(),NS); else put<float>(NA_KS,d->ks.data(),NS);
     }
 
     // the tracers and the density (A 600, A 620)
@@ -390,8 +390,8 @@ void nhflow_device::si_push(lexer *p)
     put3(NA_SQY,si->Qy);
     put3(NA_STX,si->Tx);
     put3(NA_STY,si->Ty);
-    put2(NA_SQXS,si->qx.V);
-    put2(NA_SQYS,si->qy.V);
+    put2(NA_SQXS,si->qx.data());
+    put2(NA_SQYS,si->qy.data());
     }
 
     tr_push(p,sd);
@@ -1125,11 +1125,11 @@ void nhflow_device::si_solve(lexer *p)
     auto get2 = [&](int a, double *v){ if(bits==64) get<double>(a,v,NS); else get<float>(a,v,NS); };
     auto put2 = [&](int a, const double *v){ if(bits==64) put<double>(a,v,NS); else put<float>(a,v,NS); };
 
-    get2(NA_SAX,si->ax.V);
-    get2(NA_SAY,si->ay.V);
-    get_rhsw(si->rhsW.V,sd->depth.V);
-    get2(NA_SBD,si->bdiag.V);
-    get2(NA_SETI,si->etaI.V);
+    get2(NA_SAX,si->ax.data());
+    get2(NA_SAY,si->ay.data());
+    get_rhsw(si->rhsW.data(),sd->depth.data());
+    get2(NA_SBD,si->bdiag.data());
+    get2(NA_SETI,si->etaI.data());
 
     int wd = 0, it;
 
@@ -1145,7 +1145,7 @@ void nhflow_device::si_solve(lexer *p)
     siters += si->psi->iter;
     }
 
-    put2(NA_SETI,si->etaI.V);
+    put2(NA_SETI,si->etaI.data());
 
     ++ssolves;
     swd += it;
@@ -1418,15 +1418,15 @@ bool nhflow_device::si_gsolve(lexer *p, int itmax, int &dry, int &passes)
             if(!whost)
             {
             ps->wd_start(p);
-            get<float>(NA_SAX,si->ax.V,NS);
-            get<float>(NA_SAY,si->ay.V,NS);
-            get<float>(NA_SBD,si->bdiag.V,NS);
-            get_rhsw(si->rhsW.V,sd->depth.V);
+            get<float>(NA_SAX,si->ax.data(),NS);
+            get<float>(NA_SAY,si->ay.data(),NS);
+            get<float>(NA_SBD,si->bdiag.data(),NS);
+            get_rhsw(si->rhsW.data(),sd->depth.data());
             ps->wd_rows(p,si->rhsW,sd->depth,si->bdiag,0.0);
             whost = true;
             }
 
-            get<float>(NA_SETI,si->etaI.V,NS);
+            get<float>(NA_SETI,si->etaI.data(),NS);
             ps->wd_update(p,si->ax,si->ay,si->bdiag,si->etaI,sd->depth);
             ++sgwdhost;
 
@@ -1513,7 +1513,7 @@ int nhflow_device::si_wetdry(lexer *p, int itmax, int &dry)
         ps->wd_rows(p,si->rhsW,sd->depth,si->bdiag,pdry);
 
         for(long q=0; q<NS; ++q)
-        e0[q] = si->etaI.V[q];
+        e0[q] = si->etaI.data()[q];
 
         si_rmgsolve(p,ps->wd_rhs(),si->etaI,ps->wd_react());
 
@@ -1528,7 +1528,7 @@ int nhflow_device::si_wetdry(lexer *p, int itmax, int &dry)
             if(bad)
             {
             for(long q=0; q<NS; ++q)
-            si->etaI.V[q] = e0[q];
+            si->etaI.data()[q] = e0[q];
 
             pdry = 1.0e-6;
 
@@ -1743,9 +1743,9 @@ void nhflow_device::si_check(lexer *p, fdm_nhf *d, std::vector<std::pair<std::st
     cmp3("U",NA_U,d->U,p->knox,p->knoy);
     cmp3("V",NA_V,d->V,p->knox,p->knoy);
     cmp3("W",NA_W,d->W,p->knox,p->knoy);
-    cmp2("eta",NA_E0,d->eta.V,p->knox,p->knoy);
-    cmp2("WL",NA_WL,d->WL.V,p->knox,p->knoy);
-    cmp2("detadt",NA_DET,d->detadt.V,p->knox,p->knoy);
+    cmp2("eta",NA_E0,d->eta.data(),p->knox,p->knoy);
+    cmp2("WL",NA_WL,d->WL.data(),p->knox,p->knoy);
+    cmp2("detadt",NA_DET,d->detadt.data(),p->knox,p->knoy);
 
     {
     std::vector<double> v(NF);
@@ -1773,23 +1773,23 @@ void nhflow_device::si_check(lexer *p, fdm_nhf *d, std::vector<std::pair<std::st
     }
 
     // the intermediate arrays of the last pass
-    cmp2("Hx",NA_SHX,si->Hx.V,iu,p->knoy);
-    cmp2("Hy",NA_SHY,si->Hy.V,p->knox,jv);
-    cmp2("gmx",NA_SGMX,si->gmx.V,iu,p->knoy);
-    cmp2("gx0",NA_SGX0,si->gx0.V,iu,p->knoy);
-    cmp2("cx0",NA_SCX0,si->cx0.V,iu,p->knoy);
-    cmp2("alx",NA_SALX,si->alx.V,iu,p->knoy);
-    cmp2("ax",NA_SAX,si->ax.V,iu,p->knoy);
-    cmp2("ay",NA_SAY,si->ay.V,p->knox,jv);
-    cmp2("qxE",NA_SQXE,si->qxE.V,iu,p->knoy);
+    cmp2("Hx",NA_SHX,si->Hx.data(),iu,p->knoy);
+    cmp2("Hy",NA_SHY,si->Hy.data(),p->knox,jv);
+    cmp2("gmx",NA_SGMX,si->gmx.data(),iu,p->knoy);
+    cmp2("gx0",NA_SGX0,si->gx0.data(),iu,p->knoy);
+    cmp2("cx0",NA_SCX0,si->cx0.data(),iu,p->knoy);
+    cmp2("alx",NA_SALX,si->alx.data(),iu,p->knoy);
+    cmp2("ax",NA_SAX,si->ax.data(),iu,p->knoy);
+    cmp2("ay",NA_SAY,si->ay.data(),p->knox,jv);
+    cmp2("qxE",NA_SQXE,si->qxE.data(),iu,p->knoy);
     {
     // single precision: rhsW - depth on the device
     std::vector<double> rw(NS);
     for(long q=0; q<NS; ++q)
-    rw[q] = si->rhsW.V[q] - (bits==32 ? sd->depth.V[q] : 0.0);
+    rw[q] = si->rhsW.data()[q] - (bits==32 ? sd->depth.data()[q] : 0.0);
     cmp2("rhsW",NA_SRW,rw.data(),p->knox,p->knoy);
     }
-    cmp2("etaI",NA_SETI,si->etaI.V,p->knox,p->knoy);
+    cmp2("etaI",NA_SETI,si->etaI.data(),p->knox,p->knoy);
     cmp3s("UHD",NA_SUD,si->UHD,p->knox,p->knoy);
     cmp3s("QAx",NA_SQAX,si->QAx,iu,p->knoy);
     cmp3s("Rx",NA_SRX,si->Rx,iu,p->knoy);

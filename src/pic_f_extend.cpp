@@ -86,7 +86,7 @@ void pic_f::wall_velocity(lexer *p, fdm *a, ghostcell *pgc)
         field &e = c==0 ? static_cast<field&>(*uw) : (c==1 ? static_cast<field&>(*vw) : static_cast<field&>(*ww));
 
         for(const auto &q : val[c])
-        e.V[q.first] = q.second;
+        e.data()[q.first] = q.second;
 
         if(c==0)
         pgc->start1(p,e,10);
@@ -156,9 +156,9 @@ void pic_f::wall_ghost(lexer *p)
         for(int j=j0; j<j1; ++j)
         {
             if(bottom)
-            e.V[cell_index(p,i,j,-1)] = e.V[cell_index(p,i,j,0)];
+            e.data()[cell_index(p,i,j,-1)] = e.data()[cell_index(p,i,j,0)];
             if(top)
-            e.V[cell_index(p,i,j,p->knoz)] = e.V[cell_index(p,i,j,p->knoz-1)];
+            e.data()[cell_index(p,i,j,p->knoz)] = e.data()[cell_index(p,i,j,p->knoz-1)];
         }
     }
 
@@ -176,9 +176,9 @@ void pic_f::wall_ghost(lexer *p)
         for(int k=-fmarg; k<p->knoz+fmarg; ++k)
         {
             if(end_s)
-            e.V[cell_index(p,-1,j,k)] = e.V[cell_index(p,0,j,k)];
+            e.data()[cell_index(p,-1,j,k)] = e.data()[cell_index(p,0,j,k)];
             if(end_e)
-            e.V[cell_index(p,p->knox,j,k)] = e.V[cell_index(p,p->knox-1,j,k)];
+            e.data()[cell_index(p,p->knox,j,k)] = e.data()[cell_index(p,p->knox-1,j,k)];
         }
     }
 
@@ -195,9 +195,9 @@ void pic_f::wall_ghost(lexer *p)
         for(int k=-fmarg; k<p->knoz+fmarg; ++k)
         {
             if(side_s)
-            e.V[cell_index(p,i,-1,k)] = e.V[cell_index(p,i,0,k)];
+            e.data()[cell_index(p,i,-1,k)] = e.data()[cell_index(p,i,0,k)];
             if(side_e)
-            e.V[cell_index(p,i,p->knoy,k)] = e.V[cell_index(p,i,p->knoy-1,k)];
+            e.data()[cell_index(p,i,p->knoy,k)] = e.data()[cell_index(p,i,p->knoy-1,k)];
         }
     }
 }
@@ -233,7 +233,7 @@ void pic_f::extend(lexer *p, fdm *a, ghostcell *pgc, field &src, field &dst, int
     if(c==1 && p->j_dir==0)
     {
         for(int n=0; n<size; ++n)
-        dst.V[n] = 0.0;
+        dst.data()[n] = 0.0;
         return;
     }
 
@@ -250,12 +250,12 @@ void pic_f::extend(lexer *p, fdm *a, ghostcell *pgc, field &src, field &dst, int
         if(!alone)
         {
         for(int n=0; n<size; ++n)
-        km.V[n] = known[n] ? 1.0 : 0.0;
+        km.data()[n] = known[n] ? 1.0 : 0.0;
 
         pgc->gcparax(p,km,c+1);
 
         for(int n=0; n<size; ++n)
-        known[n] = km.V[n]>0.5 ? 1 : 0;
+        known[n] = km.data()[n]>0.5 ? 1 : 0;
         }
 
         if(c==0)
@@ -317,7 +317,7 @@ void pic_f::ext_known(lexer *p, fdm *a, field &src, field &dst, int c, bool zero
     const int di = c==0, dj = c==1, dk = c==2;
 
     if(&dst!=&src)
-    std::copy(src.V,src.V+size,dst.V);
+    std::copy(src.data(),src.data()+size,dst.data());
 
     // the faces closed by the solids and the bed (D 1 2, D 32) are 0 for the projection. The particles
     // take the velocity of the water there as in the air, extended from the open faces: interpolated
@@ -329,7 +329,7 @@ void pic_f::ext_known(lexer *p, fdm *a, field &src, field &dst, int c, bool zero
     // the steps between the neighbours in the arrays
     const int sx = p->jmax*p->kmax, sy = p->kmax, sz = 1;
     const int up = di*sx + dj*sy + dk*sz;
-    const double *phi = a->phi.V;
+    const double *phi = a->phi.data();
 
     // the known faces, with the margin (phi is known there); single phase: the cells in the water as
     // for the pressure (pic_gfm_water)
@@ -363,7 +363,7 @@ void pic_f::ext_known(lexer *p, fdm *a, field &src, field &dst, int c, bool zero
 
     // single phase: what the particles gave to the faces around the water (see below)
     if(zero && !carried[c].empty())
-    ext0.assign(dst.V,dst.V+size);
+    ext0.assign(dst.data(),dst.data()+size);
 
     layer[c].assign(size,0);
 }
@@ -375,7 +375,7 @@ void pic_f::ext_layer(lexer *p, field &dst, int c, int L, bool zero)
     const int jlo = p->j_dir==1 ? -fm : 0;
     const int jhi = p->j_dir==1 ? p->knoy+fm-1 : 0;
     const int sx = p->jmax*p->kmax, sy = p->kmax, sz = 1;
-    double *D = dst.V;
+    double *D = dst.data();
     std::vector<char> &known = kn1;
     std::vector<char> &next = kn2;
 
@@ -450,10 +450,10 @@ void pic_f::ext_carried(lexer *p, fdm *a, field &dst, int c, bool sol)
         continue;
 
         if(layer[c][f]==1)
-        dst.V[f] += excess[c].empty() ? 0.0 : excess[c][f];
+        dst.data()[f] += excess[c].empty() ? 0.0 : excess[c][f];
         else
         if(!walls || !solid_face_closed(p,a,i,j,k,di,dj,dk))
-        dst.V[f] = ext0[f];
+        dst.data()[f] = ext0[f];
     }
 }
 
@@ -466,6 +466,6 @@ void pic_f::ext_rest(lexer *p, field &dst, int c)
 
         for(int f=row; f<row+p->knoz; ++f)
         if(!kn1[f] && (carried[c].empty() || !carried[c][f]))
-        dst.V[f] = 0.0;
+        dst.data()[f] = 0.0;
     }
 }

@@ -300,31 +300,31 @@ void godunov_device::start(lexer *p, fdm *a, field &f, int ipol, field &U, field
     // the fields with their ghost cells, the flags of the loop; hold(): the velocities and the level
     // sets are those of the call before, and a transported field that is one of the velocities is
     // read where it is
-    const bool reuse = holding && held && ipol<=3 && hU==U.V && hV==V.V && hW==W.V;
+    const bool reuse = holding && held && ipol<=3 && hU==U.data() && hV==V.data() && hW==W.data();
 
     long oFf = oF;
-    if(f.V==U.V)
+    if(f.data()==U.data())
     oFf = oU;
-    else if(f.V==V.V && ydir)
+    else if(f.data()==V.data() && ydir)
     oFf = oV;
-    else if(f.V==W.V)
+    else if(f.data()==W.data())
     oFf = oW;
     else
-    dev->put(oF,f.V,ncell);
+    dev->put(oF,f.data(),ncell);
 
     if(!reuse)
     {
-    dev->put(oU,U.V,ncell);
+    dev->put(oU,U.data(),ncell);
     if(ydir)
-    dev->put(oV,V.V,ncell);
-    dev->put(oW,W.V,ncell);
+    dev->put(oV,V.data(),ncell);
+    dev->put(oW,W.data(),ncell);
     if(n56 || cons)
-    dev->put(oPHI,a->phi.V,ncell);
+    dev->put(oPHI,a->phi.data(),ncell);
     if(cons && cphi!=nullptr)
-    dev->put(oCPH,cphi->V,ncell);
+    dev->put(oCPH,cphi->data(),ncell);
 
     held = holding && ipol<=3;
-    hU = U.V; hV = V.V; hW = W.V;
+    hU = U.data(); hV = V.data(); hW = W.data();
     }
 
     // the bytes of the loop: written when its flags have changed (a moving body, the bed)

@@ -142,16 +142,16 @@ void CPM::volfrac_update(lexer *p, ghostcell *pgc, sediment_fdm *s, double *PX, 
             double wu = P.Hop[n]>0.0 ? 0.0 : w;
             
             // (the four fields have the same cells: one index)
-            const std::ptrdiff_t id = &cellSum(ki[qi],kj[qj],kk[qk]) - cellSum.V;
-            cellSum.V[id] += w;
+            const std::ptrdiff_t id = &cellSum(ki[qi],kj[qj],kk[qk]) - cellSum.data();
+            cellSum.data()[id] += w;
             
             // a parcel at rest adds nothing to the momentum (the sleeping grains of the bed)
             if(still)
             continue;
             
-            Us.V[id] += wu*PU[n];
-            Vs.V[id] += wu*PV[n];
-            Ws.V[id] += wu*PW[n];
+            Us.data()[id] += wu*PU[n];
+            Vs.data()[id] += wu*PV[n];
+            Ws.data()[id] += wu*PW[n];
             }
         }
     }

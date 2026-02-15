@@ -168,9 +168,9 @@ void sflow_device::ex_push(lexer *p,fdm2D *b)
 {
     for(long q=0;q<N;++q)
     {
-        set(NHA_WH,q,b->WH.V[q]);
-        set(XNA_W,q,b->W.V[q]);
-        set(NHA_P,q,b->press.V[q]/p->W1);
+        set(NHA_WH,q,b->WH.data()[q]);
+        set(XNA_W,q,b->W.data()[q]);
+        set(NHA_P,q,b->press.data()[q]/p->W1);
     }
 }
 

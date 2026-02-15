@@ -166,7 +166,7 @@ void idiff2_FS_device::explicit_flush()
     for(int c=0; c<3; ++c)
     if(d->dheld[c]!=nullptr)
     {
-        double *V = d->dheld[c]->V;
+        double *V = d->dheld[c]->data();
         d->dev->get_where(d->oDD[c],d->in[c].data(),d->ncell,V);
 
         for(long n=0; n<d->ncell; ++n)
@@ -200,19 +200,19 @@ bool idiff2_FS_device::apply(lexer *p, fdm *a, ghostcell *pgc, int c, field &D, 
 
     // the velocities where the last solve left them, if the kernel writes elsewhere
     long at[3] = {0,0,0};
-    const bool there = dkeep && mirror(p,u.V,v.V,w.V,dev->root(),at) && dev->view_base()+oRS<long(INT_MAX);
+    const bool there = dkeep && mirror(p,u.data(),v.data(),w.data(),dev->root(),at) && dev->view_base()+oRS<long(INT_MAX);
 
-    if(c==0 || !appsent || sU!=u.V || sV!=v.V || sW!=w.V)
+    if(c==0 || !appsent || sU!=u.data() || sV!=v.data() || sW!=w.data())
     {
     if(!there)
     {
-    dev->put(oU,u.V,ncell);
-    dev->put(oV,v.V,ncell);
-    dev->put(oW,w.V,ncell);
+    dev->put(oU,u.data(),ncell);
+    dev->put(oV,v.data(),ncell);
+    dev->put(oW,w.data(),ncell);
     }
-    dev->put(oVI,a->visc.V,ncell);
-    dev->put(oED,a->eddyv.V,ncell);
-    sU = u.V; sV = v.V; sW = w.V;
+    dev->put(oVI,a->visc.data(),ncell);
+    dev->put(oED,a->eddyv.data(),ncell);
+    sU = u.data(); sV = v.data(); sW = w.data();
     appsent = true;
     velown = -1;
     }
@@ -270,7 +270,7 @@ bool idiff2_FS_device::apply(lexer *p, fdm *a, ghostcell *pgc, int c, field &D, 
     }
 
     if(!dkeep)
-    dev->get_where(oXA[c],in[c].data(),ncell,D.V);
+    dev->get_where(oXA[c],in[c].data(),ncell,D.data());
 
     lap(aget);
 
@@ -292,19 +292,19 @@ bool idiff2_FS_device::apply(lexer *p, fdm *a, ghostcell *pgc, int c, field &D, 
 
 void idiff2_FS_device::diff_u(lexer *p, fdm *a, ghostcell *pgc, solver *psolv, field &diff, field &u_in, field &u, field &v, field &w, double alpha)
 {
-    if(diff.V!=u_in.V || !solve(p,a,pgc,0,diff,u,v,w,alpha))
+    if(diff.data()!=u_in.data() || !solve(p,a,pgc,0,diff,u,v,w,alpha))
     cpu->diff_u(p,a,pgc,psolv,diff,u_in,u,v,w,alpha);
 }
 
 void idiff2_FS_device::diff_v(lexer *p, fdm *a, ghostcell *pgc, solver *psolv, field &diff, field &v_in, field &u, field &v, field &w, double alpha)
 {
-    if(diff.V!=v_in.V || !solve(p,a,pgc,1,diff,u,v,w,alpha))
+    if(diff.data()!=v_in.data() || !solve(p,a,pgc,1,diff,u,v,w,alpha))
     cpu->diff_v(p,a,pgc,psolv,diff,v_in,u,v,w,alpha);
 }
 
 void idiff2_FS_device::diff_w(lexer *p, fdm *a, ghostcell *pgc, solver *psolv, field &diff, field &w_in, field &u, field &v, field &w, double alpha)
 {
-    if(diff.V!=w_in.V || !solve(p,a,pgc,2,diff,u,v,w,alpha))
+    if(diff.data()!=w_in.data() || !solve(p,a,pgc,2,diff,u,v,w,alpha))
     cpu->diff_w(p,a,pgc,psolv,diff,w_in,u,v,w,alpha);
 }
 
@@ -585,10 +585,10 @@ void idiff2_FS_device::refresh(lexer *p, fdm *a, int c)
     {
         const size_t nd = size_t(ncell)*sizeof(double);
 
-        if(long(ssol.size())!=ncell || memcmp(ssol.data(),a->solid.V,nd)!=0 || memcmp(stop.data(),a->topo.V,nd)!=0)
+        if(long(ssol.size())!=ncell || memcmp(ssol.data(),a->solid.data(),nd)!=0 || memcmp(stop.data(),a->topo.data(),nd)!=0)
         {
-        ssol.assign(a->solid.V,a->solid.V+ncell);
-        stop.assign(a->topo.V,a->topo.V+ncell);
+        ssol.assign(a->solid.data(),a->solid.data()+ncell);
+        stop.assign(a->topo.data(),a->topo.data()+ncell);
         ++solgen;
         }
     }
@@ -718,7 +718,7 @@ void idiff2_FS_device::predict_send(lexer *p, fdm *a, ghostcell *pgc, int c, fie
 
     if(F!=nullptr)
     {
-    dev->put(oFH,F->V,ncell);
+    dev->put(oFH,F->data(),ncell);
     fzero = false;
     }
 
@@ -736,16 +736,16 @@ void idiff2_FS_device::predict_send(lexer *p, fdm *a, ghostcell *pgc, int c, fie
 
     if(nr>0)
     {
-    dev->put_list(oX0,rest[c].data(),nr,out.V);
-    dev->put_list(oXA[c],rest[c].data(),nr,out.V);
-    dev->put_list(oXB[c],rest[c].data(),nr,out.V);
+    dev->put_list(oX0,rest[c].data(),nr,out.data());
+    dev->put_list(oXA[c],rest[c].data(),nr,out.data());
+    dev->put_list(oXB[c],rest[c].data(),nr,out.data());
     }
 
     rsent[c] = p->count;
     }
 
     if(D!=nullptr && dheld[c]!=D)
-    dev->put(oDD[c],D->V,ncell);
+    dev->put(oDD[c],D->data(),ncell);
 
     fsent[c] = true;
 
@@ -788,11 +788,11 @@ bool idiff2_FS_device::predict(lexer *p, fdm *a, ghostcell *pgc, int c, godunov_
 
     if(!sent)
     {
-    dev->put(oFH,F.V,ncell);
+    dev->put(oFH,F.data(),ncell);
     fzero = false;
 
     if(D!=nullptr && dheld[c]!=D)
-    dev->put(oDD[c],D->V,ncell);
+    dev->put(oDD[c],D->data(),ncell);
     }
 
     const double t1 = tm ? cfd_device_clock::now() : 0.0;
@@ -1120,11 +1120,11 @@ bool idiff2_FS_device::solve(lexer *p, fdm *a, ghostcell *pgc, int c, field &dif
     }
     else if(xdev)
     {
-    dev->get_list(oX0,pull[c].data(),long(pull[c].size()),diff.V);
+    dev->get_list(oX0,pull[c].data(),long(pull[c].size()),diff.data());
     lap(tget);
     ghost();
     lap(tgc);
-    dev->put_list(oX0,push[c].data(),long(push[c].size()),diff.V);
+    dev->put_list(oX0,push[c].data(),long(push[c].size()),diff.data());
     lap(tput);
     }
     else
@@ -1137,7 +1137,7 @@ bool idiff2_FS_device::solve(lexer *p, fdm *a, ghostcell *pgc, int c, field &dif
     // for this step, if they are these fields; else the copy of this scheme, sent once per step
     cfd_device *gv = nullptr;
     long gu=0, gvv=0, gw=0;
-    const bool shared = velshare && gpart!=nullptr && dev->root()!=dev && gpart->velocities(u.V,v.V,w.V,gv,gu,gvv,gw)
+    const bool shared = velshare && gpart!=nullptr && dev->root()!=dev && gpart->velocities(u.data(),v.data(),w.data(),gv,gu,gvv,gw)
                         && gv!=nullptr && gv->root()==dev->root()
                         && dev->view_base()+oDP[2]+ncell<long(INT_MAX) && gv->view_base()+gw+ncell<long(INT_MAX)
                         && dev->view_bytes()+3*ncell<long(INT_MAX);
@@ -1150,32 +1150,32 @@ bool idiff2_FS_device::solve(lexer *p, fdm *a, ghostcell *pgc, int c, field &dif
         said = true;
     }
 
-    if(!shared && (velown!=p->count || sU!=u.V || sV!=v.V || sW!=w.V))
+    if(!shared && (velown!=p->count || sU!=u.data() || sV!=v.data() || sW!=w.data()))
     {
-    dev->put(oU,u.V,ncell);
-    dev->put(oV,v.V,ncell);
-    dev->put(oW,w.V,ncell);
+    dev->put(oU,u.data(),ncell);
+    dev->put(oV,v.data(),ncell);
+    dev->put(oW,w.data(),ncell);
     velown = p->count;
     }
 
     // the viscosities: once per step
-    if(sentcount!=p->count || sU!=u.V || sV!=v.V || sW!=w.V)
+    if(sentcount!=p->count || sU!=u.data() || sV!=v.data() || sW!=w.data())
     {
-    dev->put(oVI,a->visc.V,ncell);
-    dev->put(oED,a->eddyv.V,ncell);
+    dev->put(oVI,a->visc.data(),ncell);
+    dev->put(oED,a->eddyv.data(),ncell);
     sentcount = p->count;
-    sU = u.V; sV = v.V; sW = w.V;
+    sU = u.data(); sV = v.data(); sW = w.data();
     }
 
     if(!xdev)
-    dev->put(oX0,diff.V,ncell);
+    dev->put(oX0,diff.data(),ncell);
 
     // the values the sweeps overwrite on the host, for the solver of the host if the sweeps fail
     if(!dgc)
     {
     keep.resize(pull[c].size());
     for(size_t n=0; n<pull[c].size(); ++n)
-    keep[n] = diff.V[pull[c][n]];
+    keep[n] = diff.data()[pull[c][n]];
     }
 
     cfd_host_par H;
@@ -1252,11 +1252,11 @@ bool idiff2_FS_device::solve(lexer *p, fdm *a, ghostcell *pgc, int c, field &dif
         }
 
         // the new iterate with the ghost cells of the host, for the next sweep
-        dev->get_list(oo,pull[c].data(),long(pull[c].size()),diff.V);
+        dev->get_list(oo,pull[c].data(),long(pull[c].size()),diff.data());
         lap(tput);
         ghost();
         lap(tgc);
-        dev->put_list(oo,push[c].data(),long(push[c].size()),diff.V);
+        dev->put_list(oo,push[c].data(),long(push[c].size()),diff.data());
         lap(tput);
 
         // the next sweep reads this iterate and writes the other array, never x0
@@ -1277,7 +1277,7 @@ bool idiff2_FS_device::solve(lexer *p, fdm *a, ghostcell *pgc, int c, field &dif
 
         if(!dgc)
         for(size_t n=0; n<pull[c].size(); ++n)
-        diff.V[pull[c][n]] = keep[n];
+        diff.data()[pull[c][n]] = keep[n];
 
         // x0 of predict(): the solver of the host needs it in all cells; a device that failed
         // returns no values, and the host makes the predictor no more
@@ -1288,7 +1288,7 @@ bool idiff2_FS_device::solve(lexer *p, fdm *a, ghostcell *pgc, int c, field &dif
 
             if(!devfail)
             {
-            dev->get_where(oX0,in[c].data(),ncell,diff.V);
+            dev->get_where(oX0,in[c].data(),ncell,diff.data());
 
             ghost();
             }
@@ -1301,19 +1301,19 @@ bool idiff2_FS_device::solve(lexer *p, fdm *a, ghostcell *pgc, int c, field &dif
     if(holdon)
     {
     if(!dgc)
-    dev->get_list(oi,pull[c].data(),long(pull[c].size()),diff.V);
+    dev->get_list(oi,pull[c].data(),long(pull[c].size()),diff.data());
     hgc[c] = dgc;
     hp = p;
     hpgc = pgc;
     hfp[c] = &diff;
     hoff[c] = oi;
-    hfld[c] = diff.V;
+    hfld[c] = diff.data();
     holder = this;
     }
 
     // the solution in the cells of the loop; the ghost cells as idiff2_FS sets them
     else
-    dev->get_where(oi,in[c].data(),ncell,diff.V);
+    dev->get_where(oi,in[c].data(),ncell,diff.data());
 
     lap(tget);
     if(!dgc)

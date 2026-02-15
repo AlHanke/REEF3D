@@ -985,11 +985,11 @@ void nhflow_device_mb::solve(lexer *p, ghostcell *pgc)
         const long ns = x->NS;
 
         auto get2 = [&](int a, double *v){ if(x->bits==64) x->get<double>(a,v,ns); else x->get<float>(a,v,ns); };
-        get2(NA_SAX,m->ax.V);
-        get2(NA_SAY,m->ay.V);
-        x->get_rhsw(m->rhsW.V,fd[n]->depth.V);
-        get2(NA_SBD,m->bdiag.V);
-        get2(NA_SETI,m->etaI.V);
+        get2(NA_SAX,m->ax.data());
+        get2(NA_SAY,m->ay.data());
+        x->get_rhsw(m->rhsW.data(),fd[n]->depth.data());
+        get2(NA_SBD,m->bdiag.data());
+        get2(NA_SETI,m->etaI.data());
     }
 
     amr->sipgc = pgc;
@@ -1013,14 +1013,14 @@ void nhflow_device_mb::solve(lexer *p, ghostcell *pgc)
     {
         nhflow_device *x = dev[n];
         const long ns = x->NS;
-        if(x->bits==64) x->put<double>(NA_SETI,sm[n]->etaI.V,ns); else x->put<float>(NA_SETI,sm[n]->etaI.V,ns);
+        if(x->bits==64) x->put<double>(NA_SETI,sm[n]->etaI.data(),ns); else x->put<float>(NA_SETI,sm[n]->etaI.data(),ns);
 
         // with patches the solve gives the coarse faces next to them the coefficients of the fine faces (reefamr::rsi_solve):
         // ax, ay as the CPU's
         if(lv_on())
         {
-        if(x->bits==64) x->put<double>(NA_SAX,sm[n]->ax.V,ns); else x->put<float>(NA_SAX,sm[n]->ax.V,ns);
-        if(x->bits==64) x->put<double>(NA_SAY,sm[n]->ay.V,ns); else x->put<float>(NA_SAY,sm[n]->ay.V,ns);
+        if(x->bits==64) x->put<double>(NA_SAX,sm[n]->ax.data(),ns); else x->put<float>(NA_SAX,sm[n]->ax.data(),ns);
+        if(x->bits==64) x->put<double>(NA_SAY,sm[n]->ay.data(),ns); else x->put<float>(NA_SAY,sm[n]->ay.data(),ns);
         }
     }
 
@@ -1610,8 +1610,8 @@ void nhflow_device_mb::host_bc(hostbc &h, int stage)
         // the columns from the device: the state, the wet flags, the sigma coordinates of the cells (sigma_update)
         for(int s : h.cols)
         {
-            d->WL.V[s] = rd(NA_WL,s);
-            d->eta.V[s] = rd(NA_E0,s);
+            d->WL.data()[s] = rd(NA_WL,s);
+            d->eta.data()[s] = rd(NA_E0,s);
             q->wet[s] = x->B[x->offB[NB_WET]+s];
 
             for(int k=0; k<K; ++k)
@@ -1623,7 +1623,7 @@ void nhflow_device_mb::host_bc(hostbc &h, int stage)
                 d->UH[n] = rd(NA_UH0,n);
                 d->VH[n] = rd(NA_VH0,n);
                 d->WH[n] = rd(NA_WH0,n);
-                q->ZSP[n] = q->ZP[k+q->marge]*d->WL.V[s] + d->bed.V[s];
+                q->ZSP[n] = q->ZP[k+q->marge]*d->WL.data()[s] + d->bed.data()[s];
             }
         }
 
@@ -1668,17 +1668,17 @@ void nhflow_device_mb::host_bc(hostbc &h, int stage)
         slice4 &wl = x->si->WLb;
         for(int s : h.cols)
         {
-        wl.V[s] = d->WL.V[s];
-        h.te[s] = d->eta.V[s];
+        wl.data()[s] = d->WL.data()[s];
+        h.te[s] = d->eta.data()[s];
         }
 
         c->pio->fsfinflow_nhflow(q,d,pgc,wl);
 
         for(int s : h.cols)
         {
-        wr(NA_SWLB,s,wl.V[s]);
-        wr(NA_SETB,s,d->eta.V[s]);
-        d->eta.V[s] = h.te[s];
+        wr(NA_SWLB,s,wl.data()[s]);
+        wr(NA_SETB,s,d->eta.data()[s]);
+        d->eta.data()[s] = h.te[s];
         }
     }
 

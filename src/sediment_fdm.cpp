@@ -40,12 +40,10 @@ sediment_fdm::sediment_fdm(lexer *p) : P(p),Q(p),
     
     for(int n=0; n<p->imax*p->jmax; ++n)
     {
-    rbe.V[n] = 1.0;
+    rbe.data()[n] = 1.0;
     ks_bed.V[n] = p->S21*p->S20;
     skin.V[n] = 1.0;
-    wsx.V[n] = 0.0;
-    rbf.V[n] = 1.0;
-    rbz.V[n] = 0.0;
+    rbf.data()[n] = 1.0;
     frx.V[n] = fry.V[n] = 0.0;
     }
 

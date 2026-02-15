@@ -167,8 +167,8 @@ void sflow_f::device_ini(lexer *p, fdm2D *b, ghostcell *pgc)
         std::vector<double> dx(size_t(p->imax*p->jmax),0.0), dy(size_t(p->imax*p->jmax),0.0);
         for(long q=0;q<long(p->imax*p->jmax);++q)
         {
-        dx[q] = fx.V[q];
-        dy[q] = fy.V[q];
+        dx[q] = fx.data()[q];
+        dy[q] = fy.data()[q];
         }
         pdev->set_walls(p,dx,dy);
     }
@@ -891,7 +891,7 @@ void sflow_f::device_hull_ini(lexer *p, fdm2D *b, ghostcell *pgc)
         pdev->hull_vel(p,b,w);
 
         p6dof->sflow_hull_shear(p,b,h.UH,h.VH);
-        pdev->hull_friction(h.w,s,h.UH.V,h.VH.V);
+        pdev->hull_friction(h.w,s,h.UH.data(),h.VH.data());
     };
 
     if(!pdev->semi_implicit())
@@ -912,7 +912,7 @@ void sflow_f::device_hull_ini(lexer *p, fdm2D *b, ghostcell *pgc)
 
         for(const sflow_device::win &w : h.w)
         {
-        pdev->hull_phi(b,w,h.s.V);
+        pdev->hull_phi(b,w,h.s.data());
 
             // eta = (phi - k zd)/(1 + k), phi = eta^n + e^n + d; the level of the ship pressure is not part of it
             for(int ii=w.i0; ii<w.i1; ++ii)
@@ -939,7 +939,7 @@ void sflow_f::device_hull_ini(lexer *p, fdm2D *b, ghostcell *pgc)
 
         if(p6dof->sflow_hull_cross_SI(p,b,pgc,h.dr,b->WL,b->UH,b->VH))
         for(const sflow_device::win &w : h.w)
-        pdev->hull_put_si(w,b->WL.V,b->UH.V,b->VH.V);
+        pdev->hull_put_si(w,b->WL.data(),b->UH.data(),b->VH.data());
     };
 }
 
@@ -972,7 +972,7 @@ void sflow_f::device_hull_level(lexer *p, fdm2D *b, bool first)
         h.WL(ii,jj) = h.sps(ii,jj) + h.e(ii,jj);
         }
 
-        pdev->hull_store(w,h.WL.V,h.k.V,h.s.V);
+        pdev->hull_store(w,h.WL.data(),h.k.data(),h.s.data());
         }
     }
 
@@ -986,7 +986,7 @@ void sflow_f::device_hull_level(lexer *p, fdm2D *b, bool first)
     h.WL(ii,jj) = h.s(ii,jj) - h.k(ii,jj)*h.zd(ii,jj)/(1.0 + h.k(ii,jj));
 
     for(const sflow_device::win &w : h.w)
-    pdev->hull_shift(w,h.WL.V);
+    pdev->hull_shift(w,h.WL.data());
 }
 
 // explicit step: the pressure head and the draft of the hulls on the water of b->eta (sflow_momentum_func::stage)
@@ -999,7 +999,7 @@ void sflow_f::device_hull_head(lexer *p, fdm2D *b, ghostcell *pgc)
     h.windows(p6dof);
 
     for(const sflow_device::win &w : h.w)
-    pdev->hull_head(w,b->pbh.V,b->lid->V);
+    pdev->hull_head(w,b->pbh.data(),b->lid->data());
 
     pdev->hull_head_end();
 }
@@ -1013,14 +1013,14 @@ void sflow_f::device_hull_stage(lexer *p, fdm2D *b, ghostcell *pgc, int s, int l
     return;
 
     for(const sflow_device::win &w : h.w)
-    pdev->hull_get(p,b,w,lv,h.WL.V,h.UH.V,h.VH.V);
+    pdev->hull_get(p,b,w,lv,h.WL.data(),h.UH.data(),h.VH.data());
 
     if(p->X402==3)
     {
     p6dof->sflow_hull_cross(p,b,pgc,h.WL,h.UH,h.VH,a,s,last);
 
     for(const sflow_device::win &w : h.w)
-    pdev->hull_put(w,lv,h.WL.V,h.UH.V,h.VH.V);
+    pdev->hull_put(w,lv,h.WL.data(),h.UH.data(),h.VH.data());
     }
 
     if(!last)
