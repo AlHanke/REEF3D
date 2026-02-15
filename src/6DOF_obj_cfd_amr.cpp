@@ -59,7 +59,7 @@ void amr_fb_range(const double *XP, int lo, int hi, double x0, double x1, int &s
 }
 }
 
-void sixdof_obj_cfd::ray_cast_amr(lexer *p, fdm *a, ghostcell *pgc, fieldint5 &io, fieldint5 &cl, fieldint5 &cr, int *box)
+void sixdof_obj_cfd::ray_cast_amr(lexer *p, fdm *a, ghostcell *pgc, fieldint4 &io, fieldint4 &cl, fieldint4 &cr, int *box)
 {
     sixdof_prof::scope ps_(sixdof_prof::ray_rest);
     sixdof_prof::cast();

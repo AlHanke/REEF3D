@@ -24,6 +24,7 @@ Architect: Hans Bihs
 #define SOLID_FORCING_CELLS_H_
 
 #include<vector>
+#include<cstddef>
 
 class lexer;
 class fdm;
