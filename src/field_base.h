@@ -57,7 +57,6 @@ public:
     }
 
     inline T& operator()(int ii, int jj, int kk) noexcept {return V[(ii-imin)*jkmax + (jj-jmin)*kmax + kk-kmin];};
-    inline T& operator[](int n) noexcept {return V[n];};
 
     // exchange the storage of two fields of the same size; swap twice to restore
     void swap_storage(field_base &o) noexcept {T *t=V; V=o.V; o.V=t;}
