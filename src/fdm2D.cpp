@@ -82,7 +82,6 @@ fdm2D::fdm2D(lexer *p)
             breaking(p),breaking_print(p),vb(p),cl(p),
             wet1(p),deep1(p),wet2(p),deep2(p),
             nodeval(p),
-            cmu(0.09),
             ks(p),spiral(p)
 {
     pbhon = (p->X10==3 && p->X402>=1) ? 1 : 0;
