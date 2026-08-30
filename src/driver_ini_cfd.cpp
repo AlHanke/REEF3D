@@ -55,7 +55,6 @@ void driver::driver_ini_cfd()
     p->count=0;
 
     p->cellnumtot=(long long)(pgc->globalsum(double(p->cellnum))+0.5);
-    p->pointnumtot=(long long)(pgc->globalsum(double(p->pointnum))+0.5);
 
     if(p->mpirank==0)
     cout<<"number of cells: "<<p->cellnumtot<<endl;

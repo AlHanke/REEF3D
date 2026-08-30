@@ -116,7 +116,7 @@ public:
 
 	int pointnum,cellnum,tpcellnum;
 	int cellnum1,cellnum2,cellnum3;
-    long long pointnumtot,cellnumtot;   // global sums: beyond INT_MAX on large grids (8.6e9 cells)
+    long long cellnumtot;   // global sums: beyond INT_MAX on large grids (8.6e9 cells)
     int N4,N4_row,N4_col;
     int N7,N7_row,N7_col;
 	int surf_tot;
