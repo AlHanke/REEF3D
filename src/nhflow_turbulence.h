@@ -44,9 +44,10 @@ class nhflow_turbulence
 {
 
 public:
+    virtual ~nhflow_turbulence() = default;
+
     // checkpoints (P 48, I 45): the arrays of the model (KIN, EPS, ...): fd(name, kind, double*), fi(.., int*)
     virtual void ckpt_fields(const std::function<void(const char*, char, double*)>&, const std::function<void(const char*, char, int*)>&) {}
-    virtual ~nhflow_turbulence() {}
     // NHFLOW on a device (N 60, nhflow_device.cpp): the arrays of a k-epsilon or k-omega model (k, epsilon / omega,
     // their values of the time level, WETN, the six extra stresses of QCR / EARSM), nullptr where the model has none
     virtual void device_arrays(double **kin, double **eps, double **kn, double **en, int **wetn, double **tq) {}

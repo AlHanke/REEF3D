@@ -35,6 +35,7 @@ class fsi
 {
 public:
     virtual ~fsi() = default;
+
     virtual void initialize(lexer*, fdm*, ghostcell*, turbulence*) {}
     virtual void forcing(lexer*, fdm*, ghostcell*, double /*alpha*/, field&, field&, field&, field&, field&, field&, bool /*last*/) {}
 };

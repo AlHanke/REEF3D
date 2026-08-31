@@ -60,6 +60,8 @@ struct nhflow_stage_obj
 class nhflow_stage_runner
 {
 public:
+    virtual ~nhflow_stage_runner() = default;
+
     virtual void step(lexer*, fdm_nhf*, ghostcell*, nhflow_momentum_func*, nhflow_stage_obj&) = 0;
     // the step of the turbulence model at the start of the time step (nhflow_momentum::device_turb)
     virtual bool turb_step(lexer*, fdm_nhf*, ghostcell*, solver*, solver*) {return false;}

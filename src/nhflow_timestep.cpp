@@ -50,10 +50,6 @@ double nhflow_timestep::limit_xy(lexer *p, double a, double b, double dx, double
     return (p->A510==2 ? 1.35 : 1.70)/(a/dx + b/dy);
 }
 
-nhflow_timestep::~nhflow_timestep()
-{
-}
-
 void nhflow_timestep::start(lexer *p, fdm_nhf *d, ghostcell *pgc)
 {
     if(pdev!=nullptr)

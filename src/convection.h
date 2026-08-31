@@ -36,7 +36,6 @@ class convection
 public:
     virtual ~convection() = default;
 
-
 virtual void start(lexer*,fdm*,field&,int,field&,field&,field&)=0;
 
     // N 59 (godunov, godunov_device): the level set of the density at the start of the update (nullptr:
