@@ -67,7 +67,7 @@ les_abl_stats::les_abl_stats(lexer *p, fdm *a, ghostcell *pgc) : nz(p->gknoz), n
     cout<<endl;
 
     char name[200];
-    sprintf(name,"./REEF3D_CFD_ABL/REEF3D-CFD-ABL-Timeseries.dat");
+    snprintf(name,sizeof(name),"./REEF3D_CFD_ABL/REEF3D-CFD-ABL-Timeseries.dat");
     output_folder_of(name);
     tout.open(name);
     tout<<"t \t ustar_wall \t tauw_x \t tauw_y \t U_bulk \t TKE_res_bulk"<<endl;
@@ -385,7 +385,7 @@ void les_abl_stats::write(lexer *p)
     ++nwrite;
 
     // instantaneous profile
-    sprintf(name,"./REEF3D_CFD_ABL/REEF3D-CFD-ABL-Profile-%06i.dat",nwrite);
+    snprintf(name,sizeof(name),"./REEF3D_CFD_ABL/REEF3D-CFD-ABL-Profile-%06i.dat",nwrite);
     output_folder_of(name);
     ofstream out(name);
     out<<"# t = "<<setprecision(8)<<p->simtime<<" s, ustar_wall = "<<ustar<<" m/s (plane averages over x and y)"<<endl;
@@ -406,7 +406,7 @@ void les_abl_stats::write(lexer *p)
 
     // time average
     const double r = 1.0/double(nsample_avg);
-    sprintf(name,"./REEF3D_CFD_ABL/REEF3D-CFD-ABL-Profile-Mean.dat");
+    snprintf(name,sizeof(name),"./REEF3D_CFD_ABL/REEF3D-CFD-ABL-Profile-Mean.dat");
     ofstream mout(name);
     mout<<"# time average of the plane averages from t = "<<setprecision(8)<<t_avg_first<<" s to "<<p->simtime<<" s, "<<nsample_avg<<" samples, ustar_wall = "<<ustar_sum*r<<" m/s"<<endl;
     mout<<"#";
@@ -431,7 +431,7 @@ void les_abl_stats::write(lexer *p)
 
     for(int h=0;h<nh;++h)
     {
-    sprintf(name,"./REEF3D_CFD_ABL/REEF3D-CFD-ABL-Spectrum-Mean-%i.dat",h+1);
+    snprintf(name,sizeof(name),"./REEF3D_CFD_ABL/REEF3D-CFD-ABL-Spectrum-Mean-%i.dat",h+1);
     ofstream sout(name);
     sout<<"# streamwise spectra at z = "<<setprecision(8)<<prof_sum[nq*kh[h]]*r<<" m (level "<<kh[h]<<"), mean over y and "<<nspec_avg<<" samples to t = "<<p->simtime<<" s; sum E dk = variance"<<endl;
     sout<<"# kx \t E_uu \t E_vv \t E_ww"<<endl;
