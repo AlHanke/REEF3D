@@ -24,7 +24,6 @@ Authors: Hans Bihs
 #include"lexer.h"
 #include"fdm.h"
 #include"solid_closed.h"
-#include"solid_aperture.h"
 
 // serial periodic directions (periodic = 1): the three ghost layers of a flag array, with the ghost cells of the
 // other directions, as ghostcell::gc_periodic does for fields.  The int exchanges (startintV, gcparaxintV, flagx)
@@ -72,25 +71,8 @@ void gc_flag_periodic(lexer *p, int *f)
 void ghostcell::solid_forcing_flag_update(lexer *p, fdm *a)
 {   
     // Update DF
-    LOOP
-    p->DF[IJK]=1;
-    
-    if(p->solidread>0)
-    LOOP
-    if(a->solid(i,j,k)<0.0)
-    p->DF[IJK]=-1;
-    
-    
-    if(p->toporead>0)
-    LOOP
-    if(a->topo(i,j,k)<0.0)
-    p->DF[IJK]=-1;
-    
-    if(p->X10>0)
-    LOOP
-    if(a->fb(i,j,k)<0.0)
-    p->DF[IJK]=-1;
-    
+    set_DF(p, a);
+
     // D 1 2: the solids and the bed are walls of the pressure projection with the open fractions of
     // the faces (solid_aperture.h).  A cell of a solid with an open face takes part in the flow: the
     // solid is its cells with all faces closed, and a face is a wall where it is closed (below).
@@ -102,22 +84,6 @@ void ghostcell::solid_forcing_flag_update(lexer *p, fdm *a)
 
     // (a bed that is not a bed of the direct forcing keeps its flags)
     auto other = [&](int ii, int jj, int kk) { return p->toporead>0 && p->topoforcing==0 && a->topo(ii,jj,kk)<0.0; };
-
-    if(walls)
-    {
-    solid_aperture_update(p,a,this);
-
-    LOOP
-    if(p->DF[IJK]<0 && !solid_cell_closed(p,a,i,j,k) && !(p->X10>0 && a->fb(i,j,k)<0.0) && !other(i,j,k))
-    p->DF[IJK]=1;
-    }
-
-    startintV(p,p->DF,1);
-
-    // a periodic face inside the rank (serial periodic direction): the image of the flags on the other side
-    // (the faces of DF1-3 on the periodic face read DF there; the implicit diffusion D 22 1 cuts the faces to
-    // the solid by DF1-3). Without it a solid at or across the face was a wall from one side only
-    gc_flag_periodic(p,p->DF);
 
     // a patch of the mesh refinement (no partition neighbours): the cells around it in the domain take the
     // flag from their own fields (filled from the next patch or the coarser level), as the direct forcing
@@ -148,7 +114,6 @@ void ghostcell::solid_forcing_flag_update(lexer *p, fdm *a)
         p->DF[IJK] = ((insolid && (!walls || other(i,j,k) || solid_cell_closed(p,a,i,j,k)))
                   || (p->X10>0 && a->fb(i,j,k)<0.0)) ? -1 : 1;
     });
-    
     
     // 1
     ULOOP
@@ -214,5 +179,4 @@ void ghostcell::solid_forcing_flag_update(lexer *p, fdm *a)
     gc_flag_periodic(p, p->DF1);
     gc_flag_periodic(p, p->DF2);
     gc_flag_periodic(p, p->DF3);
-
 }
