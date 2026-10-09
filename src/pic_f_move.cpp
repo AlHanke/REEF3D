@@ -309,12 +309,11 @@ double pic_f::facedarcy(lexer *p, fdm *a, int c, int i, int j, int k) const
 // (at the start of every step, the bed may move)
 void pic_f::solids(lexer *p, fdm *a)
 {
-    const int size = p->imax*p->jmax*p->kmax;
-    auto below = [&](const double *V) { return std::any_of(V,V+size,[](double v) { return v<0.0; }); };
+    auto below = [](const field &f) { return std::any_of(f.begin(),f.end(),[](double v) { return v<0.0; }); };
 
-    insolid = p->solidread>0 && below(a->solid.data());
-    intopo = below(a->topo.data());
-    porous = p->B200==1 && std::any_of(a->porosity.data(),a->porosity.data()+size,[](double v) { return v<1.0; });
+    insolid = p->solidread>0 && below(a->solid);
+    intopo = below(a->topo);
+    porous = p->B200==1 && std::any_of(a->porosity.begin(),a->porosity.end(),[](double v) { return v<1.0; });
 }
 
 // a solid at the position: a blocked cell (flag4 < 0: topography, solid, object of the grid;

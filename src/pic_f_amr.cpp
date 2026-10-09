@@ -39,6 +39,7 @@ Architect: Hans Bihs
 #include<cmath>
 #include<iostream>
 #include<mpi.h>
+#include<functional>
 
 // The particles on the grids of the mesh refinement: the driver of the step and the fields.
 // The particles themselves (ghosts, split, merge, from grid to grid): pic_f_amr_particles.cpp
@@ -294,15 +295,11 @@ void pic_f_amr::step_begin(lexer*, fdm*, ghostcell*)
 
     each([&](pic_f &f, lexer *p, fdm*, int g)
     {
-        const int size = p->imax*p->jmax*p->kmax;
-
         for(int c=0; c<3; ++c)
         if(c!=1 || p0->j_dir==1)
         {
-            const double *V = u(g,c).data();
-
-            for(int n=0; n<size; ++n)
-            f.conv[c][n] = V[n] - f.conv[c][n];
+            const field &V = u(g,c);
+            std::transform(V.begin(),V.end(),f.conv[c].begin(),f.conv[c].begin(),std::minus<>{});
         }
     });
 
@@ -338,10 +335,8 @@ void pic_f_amr::step_begin(lexer*, fdm*, ghostcell*)
 
     each([&](pic_f &f, lexer *p, fdm*, int)
     {
-        const int size = p->imax*p->jmax*p->kmax;
-
         for(int c=0; c<3; ++c)
-        std::copy(f.ext(c).data(),f.ext(c).data()+size,f.old(c).data());
+        std::copy(f.ext(c).begin(),f.ext(c).end(),f.old(c).begin());
     });
 }
 
@@ -598,7 +593,7 @@ void pic_f_amr::velocity(const vfield &src, const vfield &dst, bool walls)
             {
                 level(l,[&](pic_f&, lexer *p, fdm*, int g)
                 {
-                    std::fill(dst(g,c).data(),dst(g,c).data()+p->imax*p->jmax*p->kmax,0.0);
+                    std::fill(dst(g,c).begin(),dst(g,c).end(),0.0);
                 });
                 continue;
             }
@@ -956,14 +951,13 @@ void pic_f_amr::volume()
     {
         f.volume_density(p,a,pgc0,r[g+1]);
 
-        const int size = p->imax*p->jmax*p->kmax;
-        double *V[4] = {a->u.data(),a->v.data(),a->w.data(),a->press.data()};
+        field *V[4] = {&a->u,&a->v,&a->w,&a->press};
 
         for(int m=0; m<4; ++m)
-        save[m][g+1].assign(V[m],V[m]+size);
+        save[m][g+1].assign(V[m]->begin(),V[m]->end());
 
         for(int m=0; m<3; ++m)
-        std::fill(V[m],V[m]+size,0.0);
+        std::fill(V[m]->begin(),V[m]->end(),0.0);
     });
 
     const std::function<void()> src = [&]()
@@ -985,19 +979,17 @@ void pic_f_amr::volume()
 
     each([&](pic_f &f, lexer *p, fdm *a, int g)
     {
-        const int size = p->imax*p->jmax*p->kmax;
-        double *V[4] = {a->u.data(),a->v.data(),a->w.data(),a->press.data()};
+        field *V[4] = {&a->u,&a->v,&a->w,&a->press};
 
         for(int c=0; c<3; ++c)
         {
-            for(int n=0; n<size; ++n)
-            f.old(c).data()[n] = f1*V[c][n];
+            std::transform(V[c]->begin(),V[c]->end(),f.old(c).begin(),[f1](double v){return f1*v;});
 
             std::fill(f.carried[c].begin(),f.carried[c].end(),0);
         }
 
         for(int m=0; m<4; ++m)
-        std::copy(save[m][g+1].begin(),save[m][g+1].end(),V[m]);
+        std::copy(save[m][g+1].begin(),save[m][g+1].end(),V[m]->begin());
     });
 
     const vfield d = [this](int g, int c) -> field& { return F(g).old(c); };

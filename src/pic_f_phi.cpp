@@ -554,11 +554,6 @@ void pic_f::phi_rest(lexer *p, fdm *a, ghostcell *pgc, bool stage)
 
 void pic_f::phi_water(lexer *p, fdm *a)
 {
-    const int size = p->imax*p->jmax*p->kmax;
-
-    for(int n=0; n<size; ++n)
-    {
-    a->ro.data()[n] = p->W1;
-    a->visc.data()[n] = p->W2;
-    }
+    std::fill(a->ro.begin(),a->ro.end(),p->W1);
+    std::fill(a->visc.begin(),a->visc.end(),p->W2);
 }

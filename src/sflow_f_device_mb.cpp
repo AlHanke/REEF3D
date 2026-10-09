@@ -37,6 +37,7 @@ Architect: Hans Bihs
 #include<cmath>
 #include<chrono>
 #include<cstdlib>
+#include<algorithm>
 
 // SFLOW on a device (N 60) on a multi-block grid (G 50 1, DIVEMesh R 20 1): the native grid (block 0, with the ring of
 // cells around its faces with an interface) on pdev, every block 1.. on a device of its own (its lexer and fields of
@@ -190,11 +191,8 @@ void sflow_f::device_mb_ini(lexer *p, fdm2D *b, ghostcell *pgc)
                 pgc->gcsl_start1(pp,fx,1);
                 pgc->gcsl_start2(pp,fy,1);
                 std::vector<double> dx(size_t(pp->imax*pp->jmax),0.0), dy(size_t(pp->imax*pp->jmax),0.0);
-                for(long q=0; q<long(pp->imax*pp->jmax); ++q)
-                {
-                dx[q] = fx.data()[q];
-                dy[q] = fy.data()[q];
-                }
+                std::ranges::copy(fx,dx.begin());
+                std::ranges::copy(fy,dy.begin());
                 d->set_walls(pp,dx,dy);
             }
 

@@ -88,9 +88,9 @@ bool ghostcell::geometry_changed(lexer *p, fdm *a)
 
     if(keepon)
     {
-    ks.assign(a->solid.data(),a->solid.data()+size);
-    kt.assign(a->topo.data(),a->topo.data()+size);
-    kf.assign(a->fb.data(),a->fb.data()+size);
+    ks.assign(a->solid.begin(),a->solid.end());
+    kt.assign(a->topo.begin(),a->topo.end());
+    kf.assign(a->fb.begin(),a->fb.end());
     kowner = a;
     }
 

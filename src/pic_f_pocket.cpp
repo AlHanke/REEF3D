@@ -30,6 +30,7 @@ Architect: Hans Bihs
 #include"cell_index.h"
 #include<utility>
 #include<vector>
+#include<algorithm>
 
 // PIC single phase (F 81 1) with F 41 2: the closed air pockets. The air has no pressure in F 81 1, so the
 // air under a plunging jet or in a corner gave way like a vacuum: the cavity closed, and the wall
@@ -51,13 +52,7 @@ void pic_f::pocket_ini(lexer *p)
     ppid = new field4(p);
     ppa = new field4(p);
 
-    const int size = p->imax*p->jmax*p->kmax;
-
-    for(int n=0; n<size; ++n)
-    {
-    ppid->data()[n] = -2.0;
-    ppa->data()[n] = 0.0;
-    }
+    std::fill(ppid->begin(),ppid->end(),-2.0);
 
     pic_gfm_air_field(p,ppa);
 }
@@ -76,10 +71,7 @@ void pic_f::pockets(lexer *p, fdm *a, ghostcell *pgc)
     field4 &mk = *plab;
 
     // 1: a cell in the air, with a pressure (0 the atmosphere)
-    const int size = p->imax*p->jmax*p->kmax;
-
-    for(int n=0; n<size; ++n)
-    mk.data()[n] = ppid->data()[n]>=-1.0 ? 1.0 : 0.0;
+    std::transform(ppid->begin(),ppid->end(),mk.begin(),[](double id){return id>=-1.0 ? 1.0 : 0.0;});
 
     std::vector<std::pair<int,double>> val;
 

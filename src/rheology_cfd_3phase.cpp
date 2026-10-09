@@ -32,6 +32,7 @@ Author: Hans Bihs
 #include<cmath>
 #include<cstring>
 #include<algorithm>
+#include<functional>
 
 rheology_cfd_3phase *rheology_cfd_3phase::self = nullptr;
 
@@ -130,8 +131,7 @@ void rheology_cfd_3phase::bc(lexer *p, ghostcell *pgc, field &f)
 void rheology_cfd_3phase::smooth(lexer *p, ghostcell *pgc)
 {
     // two passes of (1/4 1/2 1/4) in each direction; a solid neighbour counts with the value of the cell
-    const int size = p->imax*p->jmax*p->kmax;
-    std::memcpy(alphas.data(),alpha.data(),sizeof(double)*size);
+    std::copy(alpha.begin(),alpha.end(),alphas.begin());
 
     for(int pass=0; pass<2; ++pass)
     for(int dir=0; dir<3; ++dir)
@@ -643,7 +643,6 @@ void rheology_cfd_3phase::start(lexer *p, fdm *a, ghostcell *pgc, solver *psolv)
     volume0 = ckstate[2];
     imbibed = ckstate[3];
 
-    const int size = p->imax*p->jmax*p->kmax;
     const int ndir = p->j_dir==1 ? 3 : 2;
     const int order3[3] = {0,1,2};
     const int order2[2] = {0,2};
@@ -669,23 +668,20 @@ void rheology_cfd_3phase::start(lexer *p, fdm *a, ghostcell *pgc, solver *psolv)
 
     // p_e and phi per unit volume of the mixture during the transport
     if(pore==2)
-    for(int n=0; n<size; ++n)
-    qpe.data()[n] = alpha.data()[n]*pe.data()[n];
+    std::transform(alpha.begin(),alpha.end(),pe.begin(),qpe.begin(),std::multiplies<>());
 
     if(dil)
-    for(int n=0; n<size; ++n)
-    qphi.data()[n] = alpha.data()[n]*phis.data()[n];
+    std::transform(alpha.begin(),alpha.end(),phis.begin(),qphi.begin(),std::multiplies<>());
 
     if(imb)
-    for(int n=0; n<size; ++n)
-    qsat.data()[n] = alpha.data()[n]*sat.data()[n];
+    std::transform(alpha.begin(),alpha.end(),sat.begin(),qsat.begin(),std::multiplies<>());
 
     clipsum = 0.0;
 
     // the indicator c of the divergence correction from the start of the step, for all sub-steps: with the sources of
     // the imbibition (div(u) != 0 in the water and the air) a cell that crossed alpha = 1/2 in a sub-step took a
     // share of the source and the slide volume changed (1e-3 in case 15)
-    std::memcpy(alpha0.data(),alpha.data(),sizeof(double)*size);
+    std::copy(alpha.begin(),alpha.end(),alpha0.begin());
 
     for(int s=0; s<nsub; ++s)
     {
@@ -973,7 +969,7 @@ void rheology_cfd_3phase::excess(lexer *p, fdm *a, ghostcell *pgc, solver *psolv
 
     // the solver needs the old values for the dilation below
     if(dil)
-    std::memcpy(flux.data(),pe.data(),sizeof(double)*p->imax*p->jmax*p->kmax);
+    std::copy(pe.begin(),pe.end(),flux.begin());
 
     psolv->start(p,a,pgc,pe,a->rhsvec,4);
 

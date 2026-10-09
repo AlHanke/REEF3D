@@ -164,12 +164,7 @@ void sflow_f::device_ini(lexer *p, fdm2D *b, ghostcell *pgc)
         fy(i,j) = 0.5*(b->depth(i,j+1)+b->depth(i,j));
         pgc->gcsl_start1(p,fx,1);
         pgc->gcsl_start2(p,fy,1);
-        std::vector<double> dx(size_t(p->imax*p->jmax),0.0), dy(size_t(p->imax*p->jmax),0.0);
-        for(long q=0;q<long(p->imax*p->jmax);++q)
-        {
-        dx[q] = fx.data()[q];
-        dy[q] = fy.data()[q];
-        }
+        std::vector<double> dx(fx.begin(),fx.end()), dy(fy.begin(),fy.end());
         pdev->set_walls(p,dx,dy);
     }
 

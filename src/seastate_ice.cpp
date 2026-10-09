@@ -30,13 +30,13 @@ Author: Hans Bihs
 #include"lexer.h"
 #include"ghostcell.h"
 #include<cmath>
+#include<algorithm>
+#include<functional>
 
 // ------------------------------------------------------------------------------------------ floes and spectra
 
 ice_waves::ice_waves(lexer *p, seastate_f *pwave, bool host_) : c(p),h(p),D(p),tx(p),ty(p),us(p),vs(p),pw(pwave),host(host_)
 {
-    for(int n=0; n<p->imax*p->jmax; ++n)
-    c.data()[n] = h.data()[n] = D.data()[n] = tx.data()[n] = ty.data()[n] = us.data()[n] = vs.data()[n] = 0.0;
 }
 
 double ice_waves::rate(double sig, double h, double D)
@@ -205,9 +205,6 @@ bool ice_waves::strain(lexer *p, double x, double y, double hi, double rhoi, dou
 seastate_ice::seastate_ice(lexer *p, ghostcell *pgc, seastate_f *pwave) : fnpf_ice(p,pgc,"SEASTATE",1,p->F60),
                                                                   thickness(p),pw(pwave),etai(p),pk(p)
 {
-    for(int n=0; n<p->imax*p->jmax; ++n)
-    thickness.data()[n] = etai.data()[n] = pk.data()[n] = 0.0;
-
     planar = 1;
 
     SLICEBASELOOP
@@ -262,8 +259,7 @@ void seastate_ice::fields(lexer *p)
 void seastate_ice::level(lexer *p)
 {
     // the surface at rest: the still water level with the depressions of the floes
-    for(int n=0; n<p->imax*p->jmax; ++n)
-    etai.data()[n] = -dtot.data()[n];
+    std::transform(dtot.begin(),dtot.end(),etai.begin(),std::negate<>{});
 }
 
 void seastate_ice::ini(lexer *p, ghostcell *pgc)

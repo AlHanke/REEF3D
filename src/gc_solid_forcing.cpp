@@ -174,11 +174,11 @@ void ghostcell::solid_forcing(lexer *p, fdm *a, double alpha, field& uvel, field
 
         // the fields as they are now, for the comparison of the next call (their values in the
         // cells of the loops are those kept so far)
-        sfc.h1.assign(a->fbh1.data(),a->fbh1.data()+ncell);
-        sfc.h2.assign(a->fbh2.data(),a->fbh2.data()+ncell);
-        sfc.h3.assign(a->fbh3.data(),a->fbh3.data()+ncell);
-        sfc.h4.assign(a->fbh4.data(),a->fbh4.data()+ncell);
-        sfc.h5.assign(a->fbh5.data(),a->fbh5.data()+ncell);
+        sfc.h1.assign(a->fbh1.begin(),a->fbh1.end());
+        sfc.h2.assign(a->fbh2.begin(),a->fbh2.end());
+        sfc.h3.assign(a->fbh3.begin(),a->fbh3.end());
+        sfc.h4.assign(a->fbh4.begin(),a->fbh4.end());
+        sfc.h5.assign(a->fbh5.begin(),a->fbh5.end());
         sfc.fin = true;
         return;
     }
@@ -497,13 +497,13 @@ void ghostcell::solid_forcing(lexer *p, fdm *a, double alpha, field& uvel, field
 
     if(rec)
     {
-        sfc.h1.assign(a->fbh1.data(),a->fbh1.data()+ncell);
-        sfc.h2.assign(a->fbh2.data(),a->fbh2.data()+ncell);
-        sfc.h3.assign(a->fbh3.data(),a->fbh3.data()+ncell);
-        sfc.h4.assign(a->fbh4.data(),a->fbh4.data()+ncell);
-        sfc.h5.assign(a->fbh5.data(),a->fbh5.data()+ncell);
-        sfc.solid.assign(a->solid.data(),a->solid.data()+ncell);
-        sfc.topo.assign(a->topo.data(),a->topo.data()+ncell);
+        sfc.h1.assign(a->fbh1.begin(),a->fbh1.end());
+        sfc.h2.assign(a->fbh2.begin(),a->fbh2.end());
+        sfc.h3.assign(a->fbh3.begin(),a->fbh3.end());
+        sfc.h4.assign(a->fbh4.begin(),a->fbh4.end());
+        sfc.h5.assign(a->fbh5.begin(),a->fbh5.end());
+        sfc.solid.assign(a->solid.begin(),a->solid.end());
+        sfc.topo.assign(a->topo.begin(),a->topo.end());
 
         sfc.l1.clear(); sfc.l2.clear(); sfc.l3.clear();
 

@@ -109,11 +109,6 @@ field& cfd_amr::stf(int g, int m)
     return rf(reg[0],g);
 }
 
-namespace
-{
-inline size_t asize(const lexer *q) { return (size_t)q->imax*q->jmax*q->kmax; }
-}
-
 // the state of the grids of level l at the start of their step
 void cfd_amr::save_old(int l)
 {
@@ -127,9 +122,8 @@ void cfd_amr::save_old(int l)
     {
         if(gts(g)==nullptr)
         continue;
-        const size_t n = asize(glex(g));
         for(int m=0; m<gts(g)->n; ++m)
-        std::copy(stf(g,m).data(),stf(g,m).data()+n,gts(g)->o[m]->data());
+        std::ranges::copy(stf(g,m),gts(g)->o[m]->begin());
     }
 }
 
@@ -170,13 +164,13 @@ void cfd_amr::interp(int l, double th, int only)
         const int nb = plane ? q0->imax : 1;
         const size_t st = plane ? (size_t)q0->jmax*q0->kmax : 0;
         const size_t q1 = plane ? (size_t)(0-q0->jmin)*q0->kmax : 0;
-        const size_t n = plane ? q0->kmax : asize(q0);
+        const size_t n = plane ? q0->kmax : gts(g)->o[0]->size();
         for(int m : fl)
         for(int b=0; b<nb; ++b)
         {
             const size_t a = q1 + b*st;
-            const double *o = gts(g)->o[m]->data()+a, *c = stf(g,m).data()+a;
-            double *t = gts(g)->t[m]->data()+a;
+            const double *o = gts(g)->o[m]->begin()+a, *c = stf(g,m).begin()+a;
+            double *t = gts(g)->t[m]->begin()+a;
             // the pressure of a step belongs to its middle: linear between the middles of the
             // steps (the start value at -1/2, the end value at 1/2), beyond the middle extrapolated;
             // in the first step the end value (the initial pressure is not that of a step).  The
@@ -190,14 +184,13 @@ void cfd_amr::interp(int l, double th, int only)
             const double w = (m!=tl_press) ? th : (press_step ? th+0.5 : 1.0);
             if(m==tl_press && l>=1 && w>1.0)
             {
-                const double *ph = stf(g,tl_phi).data()+a;
+                const double *ph = stf(g,tl_phi).begin()+a;
                 const double band = 3.0*interface_band(glex(g));
                 for(size_t q=0; q<n; ++q)
                 t[q] = o[q] + ((ph[q]<band) ? 1.0 : w)*(c[q]-o[q]);
                 continue;
             }
-            for(size_t q=0; q<n; ++q)
-            t[q] = o[q] + w*(c[q]-o[q]);
+            std::transform(o,o+n,c,t,[w](double ov, double cv){return ov + w*(cv-ov);});
         }
     }
 }
@@ -981,10 +974,8 @@ void cfd_amr::volume_correct(lexer *p, ghostcell *pgc)
         const double w = (target-V)/dV;
         for(int g=-1; g<(int)P.size(); ++g)
         {
-            field &f = gfd(g)->phi;
-            const size_t na = asize(glex(g));
-            for(size_t q=0; q<na; ++q)
-            f.data()[q] += w;
+            for(double &f : gfd(g)->phi)
+            f += w;
         }
     }
 

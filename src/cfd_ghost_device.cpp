@@ -27,6 +27,7 @@ Architect: Hans Bihs
 #include<array>
 #include<cmath>
 #include<map>
+#include<algorithm>
 
 static void cfd_item(std::vector<unsigned char> &v, long cell, int type)
 {
@@ -54,8 +55,6 @@ bool cfd_ghost_map::build(lexer *p, ghostcell *pgc, int c, int gcv)
     std::vector<face> f;
     std::vector<int> owner(size_t(ncell),-1);
     field4 x(p);
-
-    std::fill(x.data(),x.data()+ncell,0.0);
 
     for(int m=0; m<count; ++m)
     {
@@ -179,13 +178,14 @@ bool cfd_ghost_map::build(lexer *p, ghostcell *pgc, int c, int gcv)
     field4 y(p);
     unsigned long long r = 88172645463325252ull;
 
-    for(long m=0; m<ncell; ++m)
+    std::generate(x.begin(),x.end(),[&r]()
     {
     r ^= r<<13; r ^= r>>7; r ^= r<<17;
-    x.data()[m] = y.data()[m] = double(r>>12)/4503599627370496.0 - 0.5;
-    }
+    return double(r>>12)/4503599627370496.0 - 0.5;
+    });
+    std::copy(x.begin(),x.end(),y.begin());
 
-    std::vector<double> z(x.data(),x.data()+ncell);
+    std::vector<double> z(x.begin(),x.end());
 
     // without the edges between two sides (Y 40): the host sets those once the velocities are back
     const int y40 = p->Y40;
@@ -203,11 +203,8 @@ bool cfd_ghost_map::build(lexer *p, ghostcell *pgc, int c, int gcv)
     if((e.mask>>g)&1)
     z[size_t(e.q+(g+1)*e.s)] = e.w[g*3+2]*x.data()[e.q-2*e.s] + e.w[g*3+1]*x.data()[e.q-e.s] + e.w[g*3]*x.data()[e.q];
 
-    for(long m=0; m<ncell; ++m)
-    if(!(std::fabs(z[size_t(m)]-y.data()[m])<1.0e-10))
-    return false;
-
-    return true;
+    return std::equal(z.begin(),z.end(),y.begin(),y.end(),
+                      [](double zv, double yv){return std::fabs(zv-yv)<1.0e-10;});
 }
 
 bool cfd_wall_list::add(long cell, double den)

@@ -587,8 +587,8 @@ void idiff2_FS_device::refresh(lexer *p, fdm *a, int c)
 
         if(long(ssol.size())!=ncell || memcmp(ssol.data(),a->solid.data(),nd)!=0 || memcmp(stop.data(),a->topo.data(),nd)!=0)
         {
-        ssol.assign(a->solid.data(),a->solid.data()+ncell);
-        stop.assign(a->topo.data(),a->topo.data()+ncell);
+        ssol.assign(a->solid.begin(),a->solid.end());
+        stop.assign(a->topo.begin(),a->topo.end());
         ++solgen;
         }
     }

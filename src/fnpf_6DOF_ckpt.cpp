@@ -40,6 +40,7 @@ Author: Hans Bihs
 #include<cmath>
 #include<limits>
 #include<string>
+#include<algorithm>
 
 void fnpf_6DOF::grid_fields(fnpf_6DOF_grid *G, const ckpt_fd &fd, const ckpt_fi &fi)
 {
@@ -119,11 +120,7 @@ void fnpf_6DOF::amr_ckpt_grids(lexer *p, ghostcell *pgc)
     
     for(auto &G : gp)
     {
-        lexer *pp = G.p;
-        const double nan = std::numeric_limits<double>::quiet_NaN();
-        const int n = pp->imax*pp->jmax;
-        for(int q=0; q<n; ++q)
-        G.eta_ext->data()[q] = nan;
+        std::ranges::fill(*G.eta_ext,std::numeric_limits<double>::quiet_NaN());
     }
 }
 
@@ -318,10 +315,7 @@ bool fnpf_6DOF::ckpt_restore(lexer *p, ghostcell *pgc, const std::vector<double>
                 G.footcount = count;
             }
             
-            const int n = p->imax*p->jmax;
-            for(int q=0; q<n; ++q)
-            if(std::isnan(eta_ext.data()[q]))
-            eta_ext.data()[q] = 0.0;
+            std::replace_if(eta_ext.begin(),eta_ext.end(),[](double v){return std::isnan(v);},0.0);
         }
         
         ckpt_grids = false;

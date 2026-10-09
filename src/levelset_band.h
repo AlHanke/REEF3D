@@ -27,6 +27,7 @@ Architect: Hans Bihs
 #include<cmath>
 #include"lexer.h"
 #include"field.h"
+#include<algorithm>
 
 // F 48: the narrow band of the level set.  The mask of the cells of the array of f (the cells around
 // the grid included) whose level set is below w cells (of the smallest cell size of the grid), and
@@ -35,11 +36,9 @@ Architect: Hans Bihs
 // interface gets there.  work: a scratch array
 inline void levelset_band_mask(lexer *p, field &f, double w, std::vector<unsigned char> &band, std::vector<unsigned char> &work)
 {
-    const size_t nn = (size_t)p->imax*p->jmax*p->kmax;
-    band.resize(nn);
+    band.resize(f.size());
     const double bw = w*p->DXM;
-    for(size_t q=0; q<nn; ++q)
-    band[q] = std::fabs(f.data()[q])<bw ? 1 : 0;
+    std::ranges::transform(f,band.begin(),[bw](double v){return std::fabs(v)<bw ? 1 : 0;});
 
     const long sI = (long)p->jmax*p->kmax, sJ = p->kmax;
     const bool y = (p->j_dir==1);

@@ -29,6 +29,7 @@ Architect: Hans Bihs
 #include"field4.h"
 #include"ghostcell.h"
 #include<vector>
+#include<algorithm>
 
 bool turb_single(lexer *p)
 {
@@ -44,10 +45,9 @@ const unsigned char* turb_single_air(lexer *p, fdm *a, std::vector<unsigned char
     return nullptr;
 
     const double wl = pic_gfm_wet_level(p);
-    const size_t size = (size_t)p->imax*p->jmax*p->kmax;
-    m.resize(size);
-    for(size_t q=0; q<size; ++q)
-    m[q] = (a->phi.data()[q]<wl && (inside || p->flagsf4[q]>0)) ? 1 : 0;
+    m.resize(a->phi.size());
+    std::transform(a->phi.begin(),a->phi.end(),p->flagsf4,m.begin(),
+                   [wl,inside](double phi, int sf){return (unsigned char)((phi<wl && (inside || sf>0)) ? 1 : 0);});
 
     return m.data();
 }
@@ -95,8 +95,6 @@ void turb_single_extend(lexer *p, fdm *a, ghostcell *pgc, std::initializer_list<
     // from the neighbouring ranks, around a patch of the mesh refinement the water of its fill
     field4 mk(p);
     std::vector<int> air;
-    for(int n=0; n<p->imax*p->jmax*p->kmax; ++n)
-    mk.data()[n] = 0.0;
 
     const int e = p->amr_patch!=0 ? 1 : 0;
     for(int i=-e; i<p->knox+e; ++i)

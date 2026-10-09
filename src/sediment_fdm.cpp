@@ -22,6 +22,7 @@ Author: Hans Bihs
 
 #include"sediment_fdm.h"
 #include"lexer.h"
+#include<algorithm>
 
 sediment_fdm::sediment_fdm(lexer *p) : P(p),Q(p),
                                        bedzh(p),bedzh0(p),bedch(p),bedsole(p),
@@ -38,14 +39,12 @@ sediment_fdm::sediment_fdm(lexer *p) : P(p),Q(p),
     dk = p->S20;
     pmix = nullptr;
     
-    for(int n=0; n<p->imax*p->jmax; ++n)
-    {
-    rbe.data()[n] = 1.0;
-    ks_bed.V[n] = p->S21*p->S20;
-    skin.V[n] = 1.0;
-    rbf.data()[n] = 1.0;
-    frx.V[n] = fry.V[n] = 0.0;
-    }
+    std::fill(rbe.begin(), rbe.end(), 1.0);
+    std::fill(ks_bed.begin(), ks_bed.end(), p->S21*p->S20);
+    std::fill(skin.begin(), skin.end(), 1.0);
+    std::fill(rbf.begin(), rbf.end(), 1.0);
+    std::fill(frx.begin(), frx.end(), 0.0);
+    std::fill(fry.begin(), fry.end(), 0.0);
 
 }
 

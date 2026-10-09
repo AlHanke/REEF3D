@@ -228,12 +228,9 @@ void pic_f::air_velocity(lexer *p, fdm *a, ghostcell *pgc, field &u, field &v, f
 // phi >= 0 at the face (the mean of its two cells), extended linearly.
 void pic_f::extend(lexer *p, fdm *a, ghostcell *pgc, field &src, field &dst, int c, int layers, bool zero)
 {
-    const int size = p->imax*p->jmax*p->kmax;
-
     if(c==1 && p->j_dir==0)
     {
-        for(int n=0; n<size; ++n)
-        dst.data()[n] = 0.0;
+        std::fill(dst.begin(), dst.end(), 0.0);
         return;
     }
 
@@ -249,13 +246,11 @@ void pic_f::extend(lexer *p, fdm *a, ghostcell *pgc, field &src, field &dst, int
 
         if(!alone)
         {
-        for(int n=0; n<size; ++n)
-        km.data()[n] = known[n] ? 1.0 : 0.0;
+        std::transform(known.begin(),known.end(),km.begin(),[](char kn){return kn ? 1.0 : 0.0;});
 
         pgc->gcparax(p,km,c+1);
 
-        for(int n=0; n<size; ++n)
-        known[n] = km.data()[n]>0.5 ? 1 : 0;
+        std::transform(km.begin(),km.end(),known.begin(),[](double m){return char(m>0.5 ? 1 : 0);});
         }
 
         if(c==0)
@@ -317,7 +312,7 @@ void pic_f::ext_known(lexer *p, fdm *a, field &src, field &dst, int c, bool zero
     const int di = c==0, dj = c==1, dk = c==2;
 
     if(&dst!=&src)
-    std::copy(src.data(),src.data()+size,dst.data());
+    std::copy(src.begin(),src.end(),dst.begin());
 
     // the faces closed by the solids and the bed (D 1 2, D 32) are 0 for the projection. The particles
     // take the velocity of the water there as in the air, extended from the open faces: interpolated
@@ -363,7 +358,7 @@ void pic_f::ext_known(lexer *p, fdm *a, field &src, field &dst, int c, bool zero
 
     // single phase: what the particles gave to the faces around the water (see below)
     if(zero && !carried[c].empty())
-    ext0.assign(dst.data(),dst.data()+size);
+    ext0.assign(dst.begin(),dst.end());
 
     layer[c].assign(size,0);
 }

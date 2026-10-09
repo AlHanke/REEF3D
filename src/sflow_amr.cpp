@@ -58,6 +58,7 @@ Author: Hans Bihs
 #include"patchBC_void.h"
 #include"ioflow_amr_block.h"
 #include"geo_mesh.h"
+#include<algorithm>
 #include<cmath>
 #include<mpi.h>
 #include<iomanip>
@@ -368,7 +369,7 @@ void sflow_amr::ini(lexer *p, fdm2D *b, ghostcell *pgc)
 
     // shoreline: restricted water surface of the covered level-0 cells
     sfs0 = new slice4(p);
-    std::fill(sfs0->data(),sfs0->data()+(size_t)p->imax*p->jmax,NAN);
+    std::ranges::fill(*sfs0,NAN);
 
     // multi-block grid: blocks 1.. as level-0 patches, their initial state, the fill plans
     if(p->geo_mb>0)
@@ -763,16 +764,14 @@ void sflow_amr::regrid_static(ghostcell *pgc)
         sflow_amr_patch *c = SP(q);
         lexer *pp = c->pp;
         fdm2D *pb = c->b;
-        for(int ii=pp->imin; ii<pp->imin+pp->imax; ++ii)
-        for(int jj=pp->jmin; jj<pp->jmin+pp->jmax; ++jj)
-        {
-            pb->bed0(ii,jj) = pb->bed(ii,jj);
-            pb->topobed(ii,jj) = pb->bed(ii,jj);
-            pb->solidbed(ii,jj) = pb->bed(ii,jj);
-            pb->depth(ii,jj) = p->wd - pb->bed(ii,jj);
-            pb->ks(ii,jj) = p->B50;
-            pb->cl(ii,jj) = 0.0;
-        }
+
+        const slice4 &bed = pb->bed;
+        std::copy(bed.begin(), bed.end(), pb->bed0.begin());
+        std::copy(bed.begin(), bed.end(), pb->topobed.begin());
+        std::copy(bed.begin(), bed.end(), pb->solidbed.begin());
+        std::transform(bed.begin(), bed.end(), pb->depth.begin(), [wd=p->wd](double z){ return wd - z; });
+        std::fill(pb->ks.begin(), pb->ks.end(), p->B50);
+        std::fill(pb->cl.begin(), pb->cl.end(), 0.0);
 
         // wall ghost cells as sflow_eta::depth_update sets them at the end of every step (mirrored);
         // bed_at gives them the bed of the nearest level-0 cell instead.  A patch created at a regrid
@@ -2043,7 +2042,7 @@ void sflow_amr::sfc_stage(int l)
 void sflow_amr::sfc_reset(int l)
 {
     if(l==0)
-    std::fill(sfs0->data(),sfs0->data()+(size_t)p0->imax*p0->jmax,NAN);
+    std::ranges::fill(*sfs0,NAN);
 
     for(int n : lev[l])
     std::fill(SP(n)->sfc.begin(),SP(n)->sfc.end(),NAN);
@@ -2542,8 +2541,7 @@ void sflow_amr::fill_bulk(sflow_amr_patch &c, int n)
         gh G = grid(r.g);
         fdm2D *sb = G.b;
         const int m = r.n;
-        auto cp = [&](double *d, const double *s) { d += r.dq; s += r.sq; for(int k=0; k<m; ++k) d[k] = s[k]; };
-        auto ci = [&](int *d, const int *s) { d += r.dq; s += r.sq; for(int k=0; k<m; ++k) d[k] = s[k]; };
+        auto cp = [&](auto *d, const auto *s) { std::copy_n(s + r.sq, m, d + r.dq); };
 
         const double *const sw = sWL[r.g+1]->data();
         cp(dWL,sw);
@@ -2553,8 +2551,8 @@ void sflow_amr::fill_bulk(sflow_amr_patch &c, int n)
         cp(b->U.data(),sb->U.data());
         cp(b->V.data(),sb->V.data());
         cp(b->hp.data(),sw);
-        ci(pp->wet,G.q->wet);
-        ci(pp->deep,G.q->deep);
+        cp(pp->wet,G.q->wet);
+        cp(pp->deep,G.q->deep);
         cp(dWH,sWH[r.g+1]->data());
         cp(b->W.data(),sb->W.data());
         if(bous==1)
@@ -2564,8 +2562,7 @@ void sflow_amr::fill_bulk(sflow_amr_patch &c, int n)
         cp(b->MX.data(),sb->MX.data());
         cp(b->MY.data(),sb->MY.data());
         }
-        for(int k=0; k<m; ++k)
-        gsf[r.dq+k] = NAN;
+        std::fill_n(gsf + r.dq, m, NAN);
         cp(dsf,sfc_of(r.g));
     }
 }

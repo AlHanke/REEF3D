@@ -117,7 +117,7 @@ public:
         valid = true;
         owner = a;
 
-        phimade.assign(a->phi.data(),a->phi.data()+nc);
+        phimade.assign(a->phi.begin(),a->phi.end());
         madefor = a;
     }
 

@@ -297,7 +297,7 @@ void levelset_solid_extend(lexer *p, fdm *a, ghostcell *pgc, field &f, int gcval
 
             if(keepon)
             {
-            M.kept.assign(a->solid.data(),a->solid.data()+n);
+            M.kept.assign(a->solid.begin(),a->solid.end());
             M.owner = a;
             M.valid = true;
             }
@@ -379,7 +379,7 @@ void levelset_solid_extend(lexer *p, fdm *a, ghostcell *pgc, field &f, int gcval
         double *g = gf.data();
 
         if(edges || !narrow)
-        std::copy(f.data(),f.data()+n,g);
+        std::copy(f.begin(),f.end(),gf.begin());
 
         // lay 0: the fluid that sees the free surface; the cells to do (med): the other fluid, then
         // the solid.  Around a patch of the mesh refinement the fluid that does not see the free

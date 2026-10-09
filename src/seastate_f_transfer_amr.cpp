@@ -330,8 +330,8 @@ void seastate_f::patches_hs(int which, std::vector<double> &h)
 // the current of a grid out for the companion solution, true, and back, false
 void seastate_f::current_still(lexer *pp, fdm_seastate *f, std::vector<double> &c, bool out)
 {
-    double *a[6] = {f->U.data(),f->V.data(),f->dUdx.data(),f->dUdy.data(),f->dVdx.data(),f->dVdy.data()};
-    const size_t n = size_t(pp->imax)*pp->jmax;
+    slice *a[6] = {&f->U,&f->V,&f->dUdx,&f->dUdy,&f->dVdx,&f->dVdy};
+    const size_t n = f->U.size();
 
     if(out)
     c.resize(6*n);
@@ -339,11 +339,11 @@ void seastate_f::current_still(lexer *pp, fdm_seastate *f, std::vector<double> &
     for(int q=0; q<6; ++q)
         if(out)
         {
-        std::copy(a[q],a[q]+n,c.data()+q*n);
-        std::fill(a[q],a[q]+n,0.0);
+        std::copy(a[q]->begin(),a[q]->end(),c.begin()+q*n);
+        std::fill(a[q]->begin(),a[q]->end(),0.0);
         }
         else
-        std::copy(c.data()+q*n,c.data()+(q+1)*n,a[q]);
+        std::copy(c.begin()+q*n,c.begin()+(q+1)*n,a[q]->begin());
 }
 
 void seastate_f::second_begin(lexer *p, ghostcell *pgc, int which)

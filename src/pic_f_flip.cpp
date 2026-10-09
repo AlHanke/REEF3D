@@ -33,6 +33,7 @@ Architect: Hans Bihs
 #include"solid_closed.h"
 #include<algorithm>
 #include<vector>
+#include<functional>
 
 // Phase 2 (F 81 1, 2): the momentum of the water from the particles (F 81 2: the air Eulerian).
 // step_begin, before the momentum step: the particle velocities go to the velocity faces in
@@ -73,8 +74,6 @@ void pic_f::step_begin(lexer *p, fdm *a, ghostcell *pgc)
     std::vector<double> H;
     halo(p,pgc,H,true);
 
-    const int size = p->imax*p->jmax*p->kmax;
-
     for(int c=0; c<3; ++c)
     {
         if(c==1 && p->j_dir==0)
@@ -84,8 +83,7 @@ void pic_f::step_begin(lexer *p, fdm *a, ghostcell *pgc)
 
         p2g(p,a,c,H);
 
-        for(int n=0; n<size; ++n)
-        conv[c][n] = f.data()[n] - conv[c][n];
+        std::transform(f.begin(),f.end(),conv[c].begin(),conv[c].begin(),std::minus<>{});
 
         if(c==0)
         pgc->start1(p,f,10);
@@ -119,12 +117,9 @@ void pic_f::step_begin(lexer *p, fdm *a, ghostcell *pgc)
 
     wall_velocity(p,a,pgc);
 
-    for(int n=0; n<size; ++n)
-    {
-        uo->data()[n] = uw->data()[n];
-        vo->data()[n] = vw->data()[n];
-        wo->data()[n] = ww->data()[n];
-    }
+    std::copy(uw->begin(),uw->end(),uo->begin());
+    std::copy(vw->begin(),vw->end(),vo->begin());
+    std::copy(ww->begin(),ww->end(),wo->begin());
 }
 
 // component c of the velocity of the faces from the particles (conv: the velocity before)
@@ -143,7 +138,7 @@ void pic_f::p2g(lexer *p, fdm *a, int c, const std::vector<double> &H)
 
     excess[c].clear();
 
-    conv[c].assign(f.data(),f.data()+size);
+    conv[c].assign(f.begin(),f.end());
     clip[c].assign(limit ? size : 0,0.0);
 
     if(single)

@@ -26,6 +26,8 @@ Author: Hans Bihs
 #include"ghostcell.h"
 #include"met_forcing.h"
 #include<string>
+#include<algorithm>
+#include<functional>
 
 void nhflow_ice::check(lexer *p, ghostcell *pgc)
 {
@@ -52,9 +54,6 @@ void nhflow_ice::check(lexer *p, ghostcell *pgc)
 nhflow_ice::nhflow_ice(lexer *p, fdm_nhf *d, ghostcell *pgc) : fnpf_ice(p,pgc,"NHFLOW",(p->A534==1) ? 1 : ((p->A510==3) ? 3 : 2),p->wd),
                                                     dn(d),zeta(p),pk(p),pd(p),dst(p),tx(p),ty(p)
 {
-    for(int n=0; n<p->imax*p->jmax; ++n)
-    zeta.data()[n] = pk.data()[n] = pd.data()[n] = dst.data()[n] = tx.data()[n] = ty.data()[n] = 0.0;
-
     tauwx = &tx;
     tauwy = &ty;
 
@@ -109,11 +108,8 @@ void nhflow_ice::ini(lexer *p, fdm_nhf *d, ghostcell *pgc)
 {
     ini_floes(p,pgc,d->eta,50);
 
-    for(int n=0; n<p->imax*p->jmax; ++n)
-    {
-    dst.data()[n] = dtot.data()[n];
-    zeta.data()[n] = d->eta.data()[n] + dst.data()[n];
-    }
+    std::copy(dtot.begin(),dtot.end(),dst.begin());
+    std::transform(d->eta.begin(),d->eta.end(),dst.begin(),zeta.begin(),std::plus<>{});
 
     if(p->A534!=1)
     d->zeta = &zeta;
@@ -159,11 +155,8 @@ void nhflow_ice::stage(lexer *p, fdm_nhf *d, ghostcell *pgc, const double *UH, c
 
     pgc->gcsl_start4(p,pd,50);
 
-    for(int n=0; n<p->imax*p->jmax; ++n)
-    {
-    dst.data()[n] = dtot.data()[n];
-    zeta.data()[n] = d->eta.data()[n] + dst.data()[n];
-    }
+    std::copy(dtot.begin(),dtot.end(),dst.begin());
+    std::transform(d->eta.begin(),d->eta.end(),dst.begin(),zeta.begin(),std::plus<>{});
 }
 
 void nhflow_ice::source(lexer *p, fdm_nhf *d, int dir, double *F)
@@ -227,8 +220,7 @@ void nhflow_ice::step_SI(lexer *p, fdm_nhf *d, ghostcell *pgc, slice &level)
 
     const double w = planar ? 0.0 : (1.0 - p->A535)*p->dt;
 
-    for(int n=0; n<p->imax*p->jmax; ++n)
-    zeta.data()[n] = d->eta.data()[n];
+    std::copy(d->eta.begin(),d->eta.end(),zeta.begin());
 
     SLICELOOP4
     {

@@ -38,6 +38,7 @@ Architect: Hans Bihs
 #include<cmath>
 #include<cstdlib>
 #include<sstream>
+#include<algorithm>
 
 //  NHFLOW on a device (N 60): the hydrostatic semi-implicit step (A 510 12/13, A 520 0) of nhflow_momentum_SI in the
 //  form of the blocks (tp2: step_single without the second-order time levels of one grid, which the multi-block grids run;
@@ -1512,8 +1513,7 @@ int nhflow_device::si_wetdry(lexer *p, int itmax, int &dry)
     {
         ps->wd_rows(p,si->rhsW,sd->depth,si->bdiag,pdry);
 
-        for(long q=0; q<NS; ++q)
-        e0[q] = si->etaI.data()[q];
+        std::ranges::copy(si->etaI,e0.begin());
 
         si_rmgsolve(p,ps->wd_rhs(),si->etaI,ps->wd_react());
 
@@ -1527,8 +1527,7 @@ int nhflow_device::si_wetdry(lexer *p, int itmax, int &dry)
 
             if(bad)
             {
-            for(long q=0; q<NS; ++q)
-            si->etaI.data()[q] = e0[q];
+            std::ranges::copy(e0,si->etaI.begin());
 
             pdry = 1.0e-6;
 

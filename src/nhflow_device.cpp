@@ -1070,14 +1070,14 @@ nhflow_device::nhflow_device(lexer *p, fdm_nhf *d, ghostcell *pgc, ioflow *pfl, 
 
     std::vector<double> v;
 
-    v.assign(d->depth.data(),d->depth.data()+NS);
+    v.assign(d->depth.begin(),d->depth.end());
     if(bits==64) put<double>(NA_DEP,v.data(),NS); else put<float>(NA_DEP,v.data(),NS);
-    v.assign(d->dfx.data(),d->dfx.data()+NS);
+    v.assign(d->dfx.begin(),d->dfx.end());
     if(bits==64) put<double>(NA_DFX,v.data(),NS); else put<float>(NA_DFX,v.data(),NS);
-    v.assign(d->dfy.data(),d->dfy.data()+NS);
+    v.assign(d->dfy.begin(),d->dfy.end());
     if(bits==64) put<double>(NA_DFY,v.data(),NS); else put<float>(NA_DFY,v.data(),NS);
     if(bits==64) put<double>(NA_DFYD,v.data(),NS); else put<float>(NA_DFYD,v.data(),NS);
-    v.assign(d->dfx.data(),d->dfx.data()+NS);
+    v.assign(d->dfx.begin(),d->dfx.end());
     if(bits==64) put<double>(NA_DFXD,v.data(),NS); else put<float>(NA_DFXD,v.data(),NS);
 
     auto put1 = [&](int a, double *x, long nx)
@@ -1099,7 +1099,7 @@ nhflow_device::nhflow_device(lexer *p, fdm_nhf *d, ghostcell *pgc, ioflow *pfl, 
     // the slopes of the depth in every column: those of d (sigma_update) are 0 in the dry columns of the moment,
     // a column that wets later needs its own (nhflow_gradient::sx, sy of the depth, A 524 2)
     {
-    std::vector<double> bx(d->Bx.data(),d->Bx.data()+NS), by(d->By.data(),d->By.data()+NS);
+    std::vector<double> bx(d->Bx.begin(),d->Bx.end()), by(d->By.begin(),d->By.end());
     nhflow_gradient gr(p);
 
     for(i=0; i<p->knox; ++i)
@@ -1137,9 +1137,9 @@ nhflow_device::nhflow_device(lexer *p, fdm_nhf *d, ghostcell *pgc, ioflow *pfl, 
 
     // the bed (the zone targets, the cliffs of A 541)
     {
-    std::vector<double> v(d->bed.data(),d->bed.data()+NS);
+    std::vector<double> v(d->bed.begin(),d->bed.end());
     put1(NA_BED,v.data(),NS);
-    v.assign(d->ks.data(),d->ks.data()+NS);
+    v.assign(d->ks.begin(),d->ks.end());
     put1(NA_KS,v.data(),NS);
     }
 
@@ -1474,8 +1474,7 @@ nhflow_device::nhflow_device(lexer *p, fdm_nhf *d, ghostcell *pgc, ioflow *pfl, 
     if(fcon)
     {
         std::vector<double> fc(NS,0.0);
-        for(long q=0; q<NS; ++q)
-        fc[q] = pd->met->Fc.data()[q];
+        std::ranges::copy(pd->met->Fc,fc.begin());
 
         if(bits==64) put<double>(NA_FC,fc.data(),NS); else put<float>(NA_FC,fc.data(),NS);
     }
@@ -1822,7 +1821,7 @@ bool nhflow_device::probe(lexer *p, ghostcell *pgc, int g, std::string &err)
 
     if(g==NG_FXU || g==NG_FYV)
     {
-    esave.assign(pd->eta.data(),pd->eta.data()+NS);
+    esave.assign(pd->eta.begin(),pd->eta.end());
     for(long q=0; q<NS; ++q)
     pd->eta.data()[q] = 1.0e-3*double(1 + q%97);
     }
@@ -1933,7 +1932,7 @@ bool nhflow_device::probe(lexer *p, ghostcell *pgc, int g, std::string &err)
     }
 
     if(!esave.empty())
-    std::copy(esave.begin(),esave.end(),pd->eta.data());
+    std::copy(esave.begin(),esave.end(),pd->eta.begin());
 
     if(bad>0)
     {

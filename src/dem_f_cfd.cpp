@@ -30,6 +30,7 @@ Author: Hans Bihs
 #include"field4a.h"
 #include"levelset_solid_extend.h"
 #include<mpi.h>
+#include<algorithm>
 
 // ---------------------------------------------------------------------------------------------
 // fluid data at the particles: velocity, density, viscosity, voidage at the centroid,
@@ -90,8 +91,7 @@ void dem_f::bodies_cfd(lexer *p, fdm *a, ghostcell *pgc)
 
     const double far = 10.0*dxs;
 
-    for(int q=0; q<p->imax*p->jmax*p->kmax; ++q)
-    a->fb.data()[q] = far;
+    std::fill(a->fb.begin(),a->fb.end(),far);
 
     int i0,i1,j0,j1,k0,k1;
 
@@ -414,10 +414,9 @@ void dem_f::forcing_cfd(lexer *p, fdm *a, ghostcell *pgc, int iter, double alpha
     // single phase: the velocity at the start of the step, for internal_cfd
     if(iter==0 && coupling>=2 && &rho!=&a->ro)
     {
-        const int size = p->imax*p->jmax*p->kmax;
-        un[0].assign(a->u.data(),a->u.data()+size);
-        un[1].assign(a->v.data(),a->v.data()+size);
-        un[2].assign(a->w.data(),a->w.data()+size);
+        un[0].assign(a->u.begin(),a->u.end());
+        un[1].assign(a->v.begin(),a->v.end());
+        un[2].assign(a->w.begin(),a->w.end());
     }
 
     // resolved: direct forcing of the rigid body velocity inside the particle

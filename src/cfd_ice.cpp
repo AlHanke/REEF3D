@@ -25,6 +25,7 @@ Author: Hans Bihs
 #include"fdm.h"
 #include"ghostcell.h"
 #include<string>
+#include<algorithm>
 
 void cfd_ice::check(lexer *p, ghostcell *pgc)
 {
@@ -56,11 +57,7 @@ void cfd_ice::check(lexer *p, ghostcell *pgc)
 cfd_ice::cfd_ice(lexer *p, fdm *a, ghostcell *pgc) : fnpf_ice(p,pgc,"CFD",p->N40==5 ? 1 : ((p->N40==2 || p->N40==22) ? 2 : 3),p->F60),
                                               zs(p),us(p),vs(p),ks(p),pk(p),tx(p),ty(p)
 {
-    for(int n=0; n<p->imax*p->jmax; ++n)
-    {
-    zs.data()[n] = us.data()[n] = vs.data()[n] = pk.data()[n] = tx.data()[n] = ty.data()[n] = 0.0;
-    ks.data()[n] = -1;
-    }
+    std::fill(ks.begin(),ks.end(),-1);
 
     tauwx = &tx;
     tauwy = &ty;
@@ -86,8 +83,7 @@ void cfd_ice::surface_velocity(lexer *p, int ii, int jj, double &u, double &v)
 void cfd_ice::ini(lexer *p, fdm *a, ghostcell *pgc)
 {
     // the depression of the surface under the floes, into the level set
-    for(int n=0; n<p->imax*p->jmax; ++n)
-    zs.data()[n] = 0.0;
+    std::fill(zs.begin(),zs.end(),0.0);
 
     // all columns take part (no wetting and drying in CFD)
     SLICEBASELOOP

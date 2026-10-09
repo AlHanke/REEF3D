@@ -94,9 +94,9 @@ void momentum_forcing::momentum_forcing_start(fdm* a, lexer* p, ghostcell *pgc, 
     
         // Forcing: zero everywhere, halos included (only the interior is applied to u/v/w below,
         // the forcing modules that spread into fx/fy/fz update the halos themselves)
-        std::fill(fx.data(), fx.data() + p->imax*p->jmax*p->kmax, 0.0);
-        std::fill(fy.data(), fy.data() + p->imax*p->jmax*p->kmax, 0.0);
-        std::fill(fz.data(), fz.data() + p->imax*p->jmax*p->kmax, 0.0);
+        std::ranges::fill(fx, 0.0);
+        std::ranges::fill(fy, 0.0);
+        std::ranges::fill(fz, 0.0);
         lap(0);
          
         // nothing forces (REEF3D_FORCING_QUIET=0: the loops as before): the forces stay 0, the

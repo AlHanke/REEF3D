@@ -180,9 +180,9 @@ void coral_sheet_fnpf::pressures(const Eigen::VectorXd &a, const Eigen::VectorXd
 void coral_sheet_fnpf::save(lexer *p, fdm_fnpf *c, bool back)
 {
     const size_t n2 = size_t(p->imax)*size_t(p->jmax), n3 = n2*size_t(p->kmax+2);
-    const std::vector<std::pair<double*, size_t>> a = {{c->Fi, n3}, {c->eta.data(), n2}, {c->Fifsf.data(), n2}, {c->WL.data(), n2}, {c->Fz.data(), n2},
-        {c->Fx.data(), n2}, {c->Fy.data(), n2}, {c->Ex.data(), n2}, {c->Ey.data(), n2}, {c->Exu.data(), n2}, {c->Eyu.data(), n2}, {c->Exx.data(), n2}, {c->Eyy.data(), n2}, {c->K.data(), n2},
-        {c->vb.data(), n2}};
+    const std::vector<std::pair<double*, size_t>> a = {{c->Fi, n3}, {c->eta.data(), c->eta.size()}, {c->Fifsf.data(), c->Fifsf.size()}, {c->WL.data(), c->WL.size()}, {c->Fz.data(), c->Fz.size()},
+        {c->Fx.data(), c->Fx.size()}, {c->Fy.data(), c->Fy.size()}, {c->Ex.data(), c->Ex.size()}, {c->Ey.data(), c->Ey.size()}, {c->Exu.data(), c->Exu.size()}, {c->Eyu.data(), c->Eyu.size()}, {c->Exx.data(), c->Exx.size()}, {c->Eyy.data(), c->Eyy.size()}, {c->K.data(), c->K.size()},
+        {c->vb.data(), c->vb.size()}};
     keep_.resize(a.size());
     for(size_t q=0; q<a.size(); ++q)
     {
@@ -195,13 +195,13 @@ void coral_sheet_fnpf::save(lexer *p, fdm_fnpf *c, bool back)
     }
     if(back)
     {
-        std::copy(keepi_.begin(), keepi_.end(), c->breaking.data());
-        std::copy(keepl_.begin(), keepl_.end(), c->breaklog.data());
+        std::copy(keepi_.begin(), keepi_.end(), c->breaking.begin());
+        std::copy(keepl_.begin(), keepl_.end(), c->breaklog.begin());
     }
     else
     {
-        keepi_.assign(c->breaking.data(), c->breaking.data() + n2);
-        keepl_.assign(c->breaklog.data(), c->breaklog.data() + n2);
+        keepi_.assign(c->breaking.begin(), c->breaking.end());
+        keepl_.assign(c->breaklog.begin(), c->breaklog.end());
     }
 }
 

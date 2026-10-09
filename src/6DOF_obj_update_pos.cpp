@@ -53,7 +53,7 @@ void sixdof_obj_cfd::update_trimesh_3D(lexer *p, fdm *a, ghostcell *pgc, bool fi
     // run time at every stage (a fixed cage in a current); the level set is the same to the bit.
     if(fb_unchanged(p,a,pgc))
     {
-        std::copy(fbc_v.begin(),fbc_v.end(),a->fb.data());
+        std::copy(fbc_v.begin(),fbc_v.end(),a->fb.begin());
         return;
     }
 
@@ -72,7 +72,7 @@ bool sixdof_obj_cfd::fb_unchanged(lexer *p, fdm *a, ghostcell *pgc)
 {
     sixdof_prof::scope ps_(sixdof_prof::check);
     const int n = amr_tricount();
-    int same = (fbc_a==a && (int)fbc_v.size()==p->imax*p->jmax*p->kmax && (int)fbc_tri.size()==9*n) ? 1 : 0;
+    int same = (fbc_a==a && fbc_v.size()==a->fb.size() && (int)fbc_tri.size()==9*n) ? 1 : 0;
     
     // G 42 (CFD mesh refinement): the level set of the last cast is kept until a vertex has moved
     // more than G 42 times the cell size of this grid since that cast, as on the patches
@@ -114,7 +114,7 @@ void sixdof_obj_cfd::fb_store(lexer *p, fdm *a)
         fbc_tri[c++] = t[q][e];
     }
     
-    fbc_v.assign(a->fb.data(), a->fb.data() + p->imax*p->jmax*p->kmax);
+    fbc_v.assign(a->fb.begin(), a->fb.end());
     fbc_a = a;
 }
 

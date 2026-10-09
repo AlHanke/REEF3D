@@ -365,12 +365,9 @@ bool fnpf_device::zones_ini(lexer *p, ghostcell *pgc, ioflow *pflow, std::string
 
     for(int m=0; m<2; ++m)
     {
-        for(long q=0; q<NS; ++q)
-        {
-        z0->data()[q] = 0.0;
-        z1->data()[q] = 1.0;
-        z2.data()[q] = 2.0;
-        }
+        std::ranges::fill(*z0,0.0);
+        std::ranges::fill(*z1,1.0);
+        std::ranges::fill(z2,2.0);
 
         if(m==0)
         {
@@ -2246,9 +2243,6 @@ void fnpf_device::coast_floor(lexer *p)
 
     slice4 f(p);
 
-    for(long q=0; q<NS; ++q)
-    f.data()[q] = 0.0;
-
     pfs->coast_floor(p,cc,pgcc,f);
 
     for(long q=0; q<NS; ++q)
@@ -2264,12 +2258,12 @@ void fnpf_device::set_fsf(lexer *p, fnpf_fsf *f)
     we = new slice4(p);
     wf = new slice4(p);
 
-    for(long q=0; q<NS; ++q)
-    we->data()[q] = wf->data()[q] = 0.0;
+    std::ranges::fill(*we,0.0);
+    std::ranges::fill(*wf,0.0);
 
     pfs->wd_bed(p,cc,*we,*wf);
-    bxr.assign(we->data(),we->data()+NS);
-    byr.assign(wf->data(),wf->data()+NS);
+    bxr.assign(we->begin(),we->end());
+    byr.assign(wf->begin(),wf->end());
 
     wd_mask(p,false);
     }

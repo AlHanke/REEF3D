@@ -51,6 +51,7 @@ Author: Hans Bihs
 #include"patchBC_codes.h"
 #include<sys/stat.h>
 #include<sys/types.h>
+#include<algorithm>
 
 // free outfall (F 50 2/3 with the level F 62 at or below the bed of the boundary cell): the discharge per width over
 // the brink from a cell of depth h and velocity u towards the edge, and its derivative with the depth. Subcritical:
@@ -3874,8 +3875,7 @@ void sflow_momentum_SI::ship_level(lexer *p, fdm2D *b, ghostcell *pgc)
     if(b->ice!=nullptr)
     {
     if(!ship)
-    for(int n=0; n<p->imax*p->jmax; ++n)
-    sps.data()[n] = 0.0;
+    std::fill(sps.begin(),sps.end(),0.0);
 
     b->ice->step_SI(p,b,pgc,sps);
     ship = true;

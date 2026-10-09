@@ -74,6 +74,7 @@ Architect: Hans Bihs
 #include"ghostcell.h"
 #include"slice.h"
 #include<cmath>
+#include<algorithm>
 
 // The face corrections (d->MRCX, MRCY, MRGX, MRGY) belong to the faces i+1/2, j+1/2 of the cells, F of the cell in front of the
 // first one to the wall at the lower end. At a wall the correction is 0 and changes its sign behind it, then the Rhie-Chow
@@ -146,8 +147,7 @@ namespace nhflow_bodyflux
         if(d->ETAH==nullptr)
         p->Darray(d->ETAH,n2);
         
-        for(int q=0; q<n2; ++q)
-        d->ETAH[q] = E.data()[q];
+        std::copy(E.begin(),E.end(),d->ETAH);
     }
     
     // the correction of the faces by the gradient of this level, a = alpha dt of the stage, after the forcing (it sets

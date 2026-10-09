@@ -61,6 +61,7 @@ Author: Hans Bihs
 #include"sflow_device.h"
 #include"hydro_couple.h"
 #include"coral/reef3d/coral_reef3d.h"
+#include<algorithm>
 
 using namespace std;
 
@@ -261,8 +262,7 @@ reefrun_ckpt& sflow_f::ckpt(lexer *p, fdm2D *b, ghostcell *pgc)
             const double rg = p->W1*fabs(p->W22);
             const double *pr = p6dof->ckpt_slice();
             
-            for(int n=0; n<p->imax*p->jmax; ++n)
-            b->pbh.data()[n] = pr[n]/rg;
+            std::transform(pr,pr+b->pbh.size(),b->pbh.begin(),[rg](double v){return v/rg;});
             }
         }
 

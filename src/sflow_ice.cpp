@@ -26,6 +26,8 @@ Author: Hans Bihs
 #include"ghostcell.h"
 #include"met_forcing.h"
 #include<string>
+#include<algorithm>
+#include<functional>
 
 void sflow_ice::check(lexer *p, ghostcell *pgc)
 {
@@ -52,9 +54,6 @@ void sflow_ice::check(lexer *p, ghostcell *pgc)
 sflow_ice::sflow_ice(lexer *p, fdm2D *b, ghostcell *pgc) : fnpf_ice(p,pgc,"SFLOW",(p->A226==1) ? 1 : ((p->A210==3) ? 3 : 2),p->wd),
                                                     bs(b),etas(p),pk(p),pd(p),tx(p),ty(p)
 {
-    for(int n=0; n<p->imax*p->jmax; ++n)
-    etas.data()[n] = pk.data()[n] = pd.data()[n] = tx.data()[n] = ty.data()[n] = 0.0;
-
     tauwx = &tx;
     tauwy = &ty;
 
@@ -109,8 +108,7 @@ void sflow_ice::ini(lexer *p, fdm2D *b, ghostcell *pgc)
     {
     b->pbhon = 1;
 
-    for(int n=0; n<p->imax*p->jmax; ++n)
-    b->pbh.data()[n] = -dtot.data()[n];
+    std::transform(dtot.begin(),dtot.end(),b->pbh.begin(),std::negate<>{});
     }
 }
 
@@ -151,8 +149,7 @@ void sflow_ice::stage(lexer *p, fdm2D *b, ghostcell *pgc, slice &UH, slice &VH)
 
     pgc->gcsl_start4(p,pd,50);
 
-    for(int n=0; n<p->imax*p->jmax; ++n)
-    b->pbh.data()[n] = -dtot.data()[n];
+    std::transform(dtot.begin(),dtot.end(),b->pbh.begin(),std::negate<>{});
 }
 
 void sflow_ice::source(lexer *p, fdm2D *b, slice &WL, int dir, slice &F)
@@ -188,8 +185,7 @@ void sflow_ice::step_SI(lexer *p, fdm2D *b, ghostcell *pgc, slice &level)
 
     const double w = planar ? 0.0 : (1.0 - p->A227)*p->dt;
 
-    for(int n=0; n<p->imax*p->jmax; ++n)
-    etas.data()[n] = b->eta.data()[n];
+    std::copy(b->eta.begin(),b->eta.end(),etas.begin());
 
     SLICELOOP4
     {

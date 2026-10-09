@@ -410,8 +410,6 @@ bool seastate_amr::device(seastate_device *dev, int from, bool qc, std::string &
     fp->flagslice4[size_t(s/F.W-fp->imin)*fp->jmax + (s%F.W-fp->jmin)] = 10;
 
     fdm_seastate *fe = F.e = new fdm_seastate(fp);
-    const size_t nsl = size_t(fp->imax)*fp->jmax;
-    std::fill(fe->wet.data(),fe->wet.data()+nsl,0);
     for(int s=0; s<n; ++s)
     fe->wet(s/F.W,s%F.W) = 1;
     fe->grid = L0.e->grid;
