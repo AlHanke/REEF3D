@@ -77,16 +77,16 @@ void sediment_f::drained_slope_nhflow(lexer *p, fdm_nhf *d, ghostcell *pgc)
 
         double low = 1.0e20;
 
-        if(p->DFBED[Im1J]>0 && SLIDE_NB(-1,0))
+        if(s->DFBED[Im1J]>0 && SLIDE_NB(-1,0))
         low = MIN(low, surface(i-1,j));
 
-        if(p->DFBED[Ip1J]>0 && SLIDE_NB(1,0))
+        if(s->DFBED[Ip1J]>0 && SLIDE_NB(1,0))
         low = MIN(low, surface(i+1,j));
 
-        if(p->DFBED[IJm1]>0 && SLIDE_NB(0,-1))
+        if(s->DFBED[IJm1]>0 && SLIDE_NB(0,-1))
         low = MIN(low, surface(i,j-1));
 
-        if(p->DFBED[IJp1]>0 && SLIDE_NB(0,1))
+        if(s->DFBED[IJp1]>0 && SLIDE_NB(0,1))
         low = MIN(low, surface(i,j+1));
 
         if(s->bedzh(i,j)>low)

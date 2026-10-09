@@ -361,7 +361,7 @@ void sediment_exner::qb_clear(lexer *p, sediment_fdm *s)
     // in cells that stopped being sediment cells were read as upwind neighbours (and, with a
     // multi-fraction bed, summed nf times per step)
     SLICEBASELOOP
-    if(p->flagslice4[IJ]<0 || p->DFBED[IJ]<0)
+    if(p->flagslice4[IJ]<0 || s->DFBED[IJ]<0)
     s->qb(i,j) = 0.0;
 }
 
@@ -478,7 +478,7 @@ void sediment_exner::dry_deposit(lexer *p, sediment_fdm *s)
     }
     
     SLICEBASELOOP
-    if(p->flagslice4[IJ]<0 || p->DFBED[IJ]<0)
+    if(p->flagslice4[IJ]<0 || s->DFBED[IJ]<0)
     s->dryd(i,j) = 0.0;
 }
 
