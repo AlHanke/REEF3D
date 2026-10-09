@@ -1919,9 +1919,9 @@ fnpf_device::fnpf_device(lexer *p, fdm_fnpf *c, ghostcell *pgc, ioflow *pflow, s
     {
     ddweno_f_nug wn(p);
     const int kn[2] = {nx,ny};
-    double ****qf[2] = {wn.qfx,wn.qfy};
-    double ***cf[2] = {wn.cfx,wn.cfy};
-    double ****isf[2] = {wn.isfx,wn.isfy};
+    weno_nug_func::qf_t *qf[2] = {wn.qfx,wn.qfy};
+    weno_nug_func::cf_t *cf[2] = {wn.cfx,wn.cfy};
+    weno_nug_func::isf_t *isf[2] = {wn.isfx,wn.isfy};
     const double *DP[2] = {p->DXP,p->DYP};
     const double *DN[2] = {p->DXN,p->DYN};
     const int at[2] = {FA_TX,FA_TY};

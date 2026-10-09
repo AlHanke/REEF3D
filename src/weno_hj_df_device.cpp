@@ -133,9 +133,9 @@ void weno_hj_df_device::build(lexer *p)
     dev->build(o,nb);
 
     double *DP[3] = {p->DXP, p->DYP, p->DZP};
-    double ****QF[3] = {qfx, qfy, qfz};
-    double ***CF[3] = {cfx, cfy, cfz};
-    double ****IS[3] = {isfx, isfy, isfz};
+    weno_nug_func::qf_t *QF[3] = {qfx, qfy, qfz};
+    weno_nug_func::cf_t *CF[3] = {cfx, cfy, cfz};
+    weno_nug_func::isf_t *IS[3] = {isfx, isfy, isfz};
 
     for(int d=0; d<3; ++d)
     {
