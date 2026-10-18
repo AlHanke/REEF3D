@@ -368,9 +368,9 @@ bool weno_hj_df_device::ls_stages(lexer *p, fdm *a, ghostcell *pgc, field &ls, f
 
     // the flags of the loop, the mask of F 48; the lists of the shells follow the flags
     // (with the flags of the last call: they are there already)
-    if(long(kflag.size())!=ncell || memcmp(kflag.data(),p->flag4,size_t(ncell)*sizeof(int))!=0)
+    if(long(kflag.size())!=ncell || memcmp(kflag.data(),p->flag4.data(),size_t(ncell)*sizeof(int))!=0)
     {
-    kflag.assign(p->flag4,p->flag4+ncell);
+    kflag.assign(p->flag4.data(),p->flag4.data()+ncell);
     ++kgen;
 
     unsigned char *fb = dev->bytes();

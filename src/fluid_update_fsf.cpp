@@ -62,7 +62,7 @@ void fluid_update_fsf::start(lexer *p, fdm* a, ghostcell* pgc, field &u, field &
 
     R.columns([&](int ic, int jc, long q)
     {
-        const int *fl = p->flag4 + q;
+        const int *fl = p->flag4.data() + q;
         const int *sf = p->flagsf4 + q;
         const double *por = a->porosity.data() + q;
         const double *dzn = p->DZN + marge;

@@ -643,9 +643,9 @@ bool idiff2_FS_device::pgrad_send(lexer *p, fdm *a, ghostcell *pgc, int c, const
 
     // the flags of the cells: once per step, with component 0
     const size_t nb = size_t(ncell)*sizeof(int);
-    if(long(sf4.size())!=ncell || ((c==0 || pgcount!=p->count) && memcmp(sf4.data(),p->flag4,nb)!=0))
+    if(long(sf4.size())!=ncell || ((c==0 || pgcount!=p->count) && memcmp(sf4.data(),p->flag4.data(),nb)!=0))
     {
-    sf4.assign(p->flag4,p->flag4+ncell);
+    sf4.assign(p->flag4.data(),p->flag4.data()+ncell);
     allhas[0] = allhas[1] = allhas[2] = -1;
     }
 

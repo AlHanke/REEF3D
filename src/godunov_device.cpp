@@ -328,7 +328,7 @@ void godunov_device::start(lexer *p, fdm *a, field &f, int ipol, field &U, field
     }
 
     // the bytes of the loop: written when its flags have changed (a moving body, the bed)
-    const int *flag = (ipol==1) ? p->flag1 : ((ipol==2) ? p->flag2 : ((ipol==3) ? p->flag3 : p->flag4));
+    const int *flag = (ipol==1) ? p->flag1 : ((ipol==2) ? p->flag2 : ((ipol==3) ? p->flag3 : p->flag4.data()));
     std::vector<int> &sf = sfl[ipol-1];
 
     if(long(sf.size())!=ncell || memcmp(sf.data(),flag,size_t(ncell)*sizeof(int))!=0)

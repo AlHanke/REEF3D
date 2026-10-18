@@ -273,7 +273,7 @@ void iowave::p_relax(lexer *p, fdm *a, ghostcell *pgc, field& press)
         const double *ro = &a->ro(i,j,0);
         const double *zp = p->ZP + marge;
         k = 0;
-        const int *fl = p->flag4 + IJK;
+        const int *fl = p->flag4.data() + IJK;
         
             for(int kc=0; kc<p->knoz; ++kc)
             if(fl[kc]>0)
@@ -311,7 +311,7 @@ void iowave::phi_relax(lexer *p, ghostcell *pgc, field& f)
         const double *zp = p->ZP + marge;
         double *fc = &f(i,j,0);
         k = 0;
-        const int *fl = p->flag4 + IJK;
+        const int *fl = p->flag4.data() + IJK;
         
         for(int kc=0; kc<p->knoz; ++kc)
         if(fl[kc]>0)

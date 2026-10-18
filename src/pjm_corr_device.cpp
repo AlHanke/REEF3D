@@ -326,7 +326,7 @@ bool pjm_corr_device::build(lexer *p, fdm *a)
 // 2 y+, 3 y-, 4 z+, 5 z-. false with the reason printed: a grid the kernels do not cover
 bool pjm_corr_device::masks(lexer *p, fdm *a)
 {
-    const int *fl[4] = {p->flag4, p->flag1, p->flag2, p->flag3};
+    const int *fl[4] = {p->flag4.data(), p->flag1, p->flag2, p->flag3};
 
     for(int m=0; m<4; ++m)
     {
@@ -528,7 +528,7 @@ bool pjm_corr_device::rows(lexer *p, fdm *a, ghostcell *pgc, field &u, field &v,
     return false;
 
     // the bytes again when a flag changed
-    const int *fl[4] = {p->flag4, p->flag1, p->flag2, p->flag3};
+    const int *fl[4] = {p->flag4.data(), p->flag1, p->flag2, p->flag3};
     bool same = (long(sf[0].size())==ncell);
 
     for(int m=0; m<4 && same; ++m)
