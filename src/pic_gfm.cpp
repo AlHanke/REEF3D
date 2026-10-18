@@ -167,7 +167,7 @@ void pic_gfm_matrix(lexer *p, fdm *a)
     for(int j=0; j<p->knoy; ++j)
     for(int k=0; k<p->knoz; ++k)
     {
-        if(p->flag4[cell_index(p,i,j,k)]<=0)    // the cells of LOOP (PCHECK)
+        if(p->flag4(i,j,k)<=0)    // the cells of LOOP (PCHECK)
         continue;
 
         const double f0 = a->phi(i,j,k);
@@ -197,7 +197,7 @@ void pic_gfm_matrix(lexer *p, fdm *a)
 
             // (across a periodic side as between two cells: with the row left as it is there the pressure had
             // no surface, but the correction of the velocities had, and the first step blew up)
-            if((p->flag4[cell_index(p,ni,nj,nk)]<0 && !pic_gfm_fluid(p,ni,nj,nk)) || *coef[s]==0.0)
+            if((p->flag4(ni,nj,nk)<0 && !pic_gfm_fluid(p,ni,nj,nk)) || *coef[s]==0.0)
             continue;
 
             const double f1 = a->phi(ni,nj,nk);
