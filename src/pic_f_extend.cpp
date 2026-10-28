@@ -156,9 +156,9 @@ void pic_f::wall_ghost(lexer *p)
         for(int j=j0; j<j1; ++j)
         {
             if(bottom)
-            e.data()[cell_index(p,i,j,-1)] = e.data()[cell_index(p,i,j,0)];
+            e(i,j,-1) = e(i,j,0);
             if(top)
-            e.data()[cell_index(p,i,j,p->knoz)] = e.data()[cell_index(p,i,j,p->knoz-1)];
+            e(i,j,p->knoz) = e(i,j,p->knoz-1);
         }
     }
 
@@ -176,9 +176,9 @@ void pic_f::wall_ghost(lexer *p)
         for(int k=-fmarg; k<p->knoz+fmarg; ++k)
         {
             if(end_s)
-            e.data()[cell_index(p,-1,j,k)] = e.data()[cell_index(p,0,j,k)];
+            e(-1,j,k) = e(0,j,k);
             if(end_e)
-            e.data()[cell_index(p,p->knox,j,k)] = e.data()[cell_index(p,p->knox-1,j,k)];
+            e(p->knox,j,k) = e(p->knox-1,j,k);
         }
     }
 
@@ -195,9 +195,9 @@ void pic_f::wall_ghost(lexer *p)
         for(int k=-fmarg; k<p->knoz+fmarg; ++k)
         {
             if(side_s)
-            e.data()[cell_index(p,i,-1,k)] = e.data()[cell_index(p,i,0,k)];
+            e(i,-1,k) = e(i,0,k);
             if(side_e)
-            e.data()[cell_index(p,i,p->knoy,k)] = e.data()[cell_index(p,i,p->knoy-1,k)];
+            e(i,p->knoy,k) = e(i,p->knoy-1,k);
         }
     }
 }

@@ -332,7 +332,7 @@ void pic_f::column_momentum(lexer *p, fdm *a, ghostcell *pgc)
             if(d!=0.0)
             for(int k=0; k<p->knoz; ++k)
             if(flag[cell_index(p,i,j,k)]>0)
-            e.data()[cell_index(p,i,j,k)] += d*column_weight(p,a,i,j,k,di,dj);
+            e(i,j,k) += d*column_weight(p,a,i,j,k,di,dj);
         }
 
         if(c==0)

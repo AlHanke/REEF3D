@@ -146,7 +146,7 @@ void seastate_f::transfer_ini(lexer *p, ghostcell *pgc)
             if(in)
             for(int a=std::max(i-2,p->imin); a<=std::min(i+2,p->imin+p->imax-1); ++a)
             for(int b=std::max(j-2,p->jmin); b<=std::min(j+2,p->jmin+p->jmax-1); ++b)
-            if(e->wet.data()[(a-p->imin)*p->jmax + (b-p->jmin)]>0)
+            if(e->wet(a,b)>0)
             mask[size_t(a-p->imin)*p->jmax + (b-p->jmin)] = 1;
         }
 

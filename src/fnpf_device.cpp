@@ -797,7 +797,7 @@ void fnpf_device::inflow_host(lexer *p, int Eo, int Fo)
     if(pfl->fnpf_edge_gauges())
     ILOOP
     JLOOP
-    e.data()[IJ] = vald(Eo,IJ);
+    e(i,j) = vald(Eo,IJ);
 
     pfl->inflow_fnpf(p,cc,pgcc,cc->Fi,cc->Uin,f,e);
 

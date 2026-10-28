@@ -323,7 +323,7 @@ void pic_f_amr::step_begin(lexer*, fdm*, ghostcell*)
             {
                 double &x = f.excess[c][cell_index(p,i,j,k)];
                 x *= 0.5;
-                f.ext(c).data()[cell_index(p,i,j,k)] -= x;
+                f.ext(c)(i,j,k) -= x;
             }
         }
     });
@@ -908,7 +908,7 @@ void pic_f_amr::column_momentum()
                 if(d!=0.0)
                 for(int k=0; k<p->knoz; ++k)
                 if(flag[cell_index(p,i,j,k)]>0)
-                e.data()[cell_index(p,i,j,k)] += d*f.column_weight(p,a,i,j,k,c==0,c==1);
+                e(i,j,k) += d*f.column_weight(p,a,i,j,k,c==0,c==1);
             }
         });
     }
