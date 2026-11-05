@@ -478,7 +478,7 @@ void idiff2_FS_device::build(lexer *p, fdm *a, ghostcell *pgc)
 // idiff2_FS::assemble_u, _v, _w; D 22 2: that the surface of a solid or the bed cuts, as diff_forced); the lists of the cells that go back and forth
 void idiff2_FS_device::masks(lexer *p, fdm *a, int c)
 {
-    int *fl = (c==0) ? p->flag1 : ((c==1) ? p->flag2 : p->flag3);
+    int *fl = (c==0) ? p->flag1.data() : ((c==1) ? p->flag2.data() : p->flag3.data());
     int *DF = (c==0) ? p->DF1 : ((c==1) ? p->DF2 : p->DF3);
 
     std::vector<unsigned char> &m = mask[c];
@@ -576,7 +576,7 @@ void idiff2_FS_device::masks(lexer *p, fdm *a, int c)
 // the flags they come from have changed (a moving body, the bed; the flags DF after the first step)
 void idiff2_FS_device::refresh(lexer *p, fdm *a, int c)
 {
-    const int *fl = (c==0) ? p->flag1 : ((c==1) ? p->flag2 : p->flag3);
+    const int *fl = (c==0) ? p->flag1.data() : ((c==1) ? p->flag2.data() : p->flag3.data());
     const int *DF = (c==0) ? p->DF1 : ((c==1) ? p->DF2 : p->DF3);
     const size_t nb = size_t(ncell)*sizeof(int);
 

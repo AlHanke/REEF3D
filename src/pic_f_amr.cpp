@@ -893,7 +893,7 @@ void pic_f_amr::column_momentum()
 
         each([&](pic_f &f, lexer *p, fdm *a, int g)
         {
-            const int *flag = c==0 ? p->flag1 : p->flag2;
+            const int *flag = c==0 ? p->flag1.data() : p->flag2.data();
             field &e = f.ext(c);
 
             for(int i=0; i<p->knox; ++i)

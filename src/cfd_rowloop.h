@@ -43,7 +43,7 @@ struct cfd_rows
         sj = p->kmax;
         si = long(p->jmax)*p->kmax;
         q0 = -long(p->imin)*si - long(p->jmin)*sj - p->kmin;
-        flag = (c==0) ? p->flag1 : ((c==1) ? p->flag2 : ((c==2) ? p->flag3 : p->flag4.data()));
+        flag = (c==0) ? p->flag1.data() : ((c==1) ? p->flag2.data() : ((c==2) ? p->flag3.data() : p->flag4.data()));
     }
 
     // body(i,j,q): the column i, j, whose first cell is the cell q of the arrays

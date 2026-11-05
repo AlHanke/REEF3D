@@ -121,7 +121,7 @@ void momentum_sink::spread(lexer *p, fdm *a, const std::vector<double> &xq, cons
     const int n[3] = {p->knox,p->knoy,p->knoz};
 
     field *ext[3] = {&a->Fext,&a->Gext,&a->Hext};
-    int *flag[3] = {p->flag1,p->flag2,p->flag3};
+    int *flag[3] = {p->flag1.data(),p->flag2.data(),p->flag3.data()};
     const int di[3] = {1,0,0}, dj[3] = {0,1,0}, dk[3] = {0,0,1};
     double *XN[3] = {p->XN,p->YN,p->ZN}, *XP[3] = {p->XP,p->YP,p->ZP};
     double *DN[3] = {p->DXN,p->DYN,p->DZN};

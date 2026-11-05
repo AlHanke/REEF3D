@@ -133,7 +133,7 @@ void pic_f::p2g(lexer *p, fdm *a, int c, const std::vector<double> &H)
     std::vector<double> vlo(limit ? size : 0,1.0e20), vhi(limit ? size : 0,-1.0e20);
 
     field &f = c==0 ? static_cast<field&>(a->u) : (c==1 ? static_cast<field&>(a->v) : static_cast<field&>(a->w));
-    const int *flag = c==0 ? p->flag1 : (c==1 ? p->flag2 : p->flag3);
+    const int *flag = c==0 ? p->flag1.data() : (c==1 ? p->flag2.data() : p->flag3.data());
     const int di = c==0, dj = c==1, dk = c==2;
 
     excess[c].clear();
@@ -289,7 +289,7 @@ void pic_f::column_momentum(lexer *p, fdm *a, ghostcell *pgc)
         continue;
 
         field &e = c==0 ? static_cast<field&>(*uw) : static_cast<field&>(*vw);
-        const int *flag = c==0 ? p->flag1 : p->flag2;
+        const int *flag = c==0 ? p->flag1.data() : p->flag2.data();
         const int di = c==0, dj = c==1;
 
         // the columns of faces (column_share)
@@ -451,7 +451,7 @@ void pic_f::column_sum(lexer *p, fdm *a, int c, const std::function<void(int,int
     field &e = ext(c);
     field &o = old(c);
     field &fbh = c==0 ? static_cast<field&>(a->fbh1) : static_cast<field&>(a->fbh2);
-    const int *flag = c==0 ? p->flag1 : p->flag2;
+    const int *flag = c==0 ? p->flag1.data() : p->flag2.data();
     const int di = c==0, dj = c==1;
 
     for(int i=(patch ? -di : 0); i<p->knox; ++i)
