@@ -159,6 +159,42 @@ bool reefamr::rsi_leaf(int g, int ii, int jj)
     return !covered(l+1,2*I,ychild(J));
 }
 
+// the active cells: the cells of all levels that no finer patch covers (level 0 included), whatever their flags, all
+// ranks.  Collective
+long reefamr::active_cells()
+{
+    long n=0;
+
+    // level 0 (the native grid without its block ring cells)
+    {
+        lexer *q = glex(-1);
+
+        for(int ii=0; ii<q->knox; ++ii)
+        for(int jj=0; jj<q->knoy; ++jj)
+        {
+            if(nblk>0 && nring[lij(q,ii,jj)]==1)
+            continue;
+
+            if(maxlev<1 || !covered(1,2*(ii+O0i),ychild(jj+O0j)))
+            ++n;
+        }
+    }
+
+    // the level-0 blocks and the patches: their interior cells
+    for(int l=0; l<=maxlev && l<(int)lev.size(); ++l)
+    for(int id : lev[l])
+    {
+        reefamr_patch *c = P[id];
+
+        for(int ii=0; ii<c->nx; ++ii)
+        for(int jj=0; jj<c->ny; ++jj)
+        if(l>=maxlev || !covered(l+1,2*(ii+c->I0),ychild(jj+c->J0)))
+        ++n;
+    }
+
+    return (long)pgc0->globalsum(double(n));
+}
+
 const vector<int>& reefamr::rsi_grids()
 {
     if(rsi_layout!=regrids || rsg.empty())

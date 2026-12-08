@@ -911,6 +911,7 @@ public:
     void rsi_solve(lexer*, ghostcell*, int itmax, rsi_result&);
     bool rsi_own(int g, int ii, int jj);                    // a cell of grid g that the grid holds
     bool rsi_leaf(int g, int ii, int jj);                   // ... and no finer patch covers
+    long active_cells();                                    // cells of all levels no finer patch covers, all ranks (collective)
     const vector<int>& rsi_grids();                         // the grids of the system (-1, blocks, patches by level)
     // a field of every grid (F(g) -> slice&): the covered cells take the mean of their children, the cells around
     // the grids the values of the cells they stand for or the linear interpolation of the coarser level

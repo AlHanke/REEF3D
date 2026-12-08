@@ -386,7 +386,7 @@ void sflow_amr::ini(lexer *p, fdm2D *b, ghostcell *pgc)
     if(p->mpirank==0)
     {
         if(reefckpt_open(logout,"./REEF3D_SFLOW_AMR/REEF3D_SFLOW_AMR_log.dat",p->I45))   // I 45: continued
-        logout<<"# count \t simtime \t dt \t patches \t cells \t mass \t rel. mass change"<<endl;
+        logout<<"# count \t simtime \t dt \t patches \t active cells \t mass \t rel. mass change"<<endl;
     }
 
     // initial hierarchy: every pass can add one level.  The initial state of the fine cells: as the level-0
@@ -406,9 +406,11 @@ void sflow_amr::ini(lexer *p, fdm2D *b, ghostcell *pgc)
 
     m0 = mass(p,b,pgc);
 
+    const long cells_active = active_cells();
+
     if(p->mpirank==0 && maxlev>=1)
     {
-        cout<<"SFLOW AMR: "<<maxlev<<" level(s), "<<patches_total<<" patch(es), "<<cells_total<<" refined cells";
+        cout<<"SFLOW AMR: "<<maxlev<<" level(s), "<<patches_total<<" patch(es), "<<cells_total<<" refined cells, "<<cells_active<<" active cells";
         if(regrid_int>0 && sub==0)
         cout<<", regrid every "<<regrid_int<<" steps";
         if(regrid_int>0 && sub==1)
@@ -3452,12 +3454,14 @@ void sflow_amr::print(lexer *p, fdm2D *b, ghostcell *pgc)
     if(p->P51>0)
     gauges(p,b,pgc);
 
+    const long cells_active = ((p->count%p->P12==0 || doprint) ? active_cells() : 0);
+
     if(p->mpirank==0 && (p->count%p->P12==0 || doprint))
-    logout<<p->count<<" \t "<<setprecision(10)<<p->simtime<<" \t "<<p->dt<<" \t "<<patches_total<<" \t "<<cells_total<<" \t "
+    logout<<p->count<<" \t "<<setprecision(10)<<p->simtime<<" \t "<<p->dt<<" \t "<<patches_total<<" \t "<<cells_active<<" \t "
           <<setprecision(15)<<m<<" \t "<<setprecision(6)<<(m-m0)/(fabs(m0)>1.0e-20?m0:1.0)<<endl;
 
     if(p->mpirank==0 && doprint)
-    cout<<"SFLOW AMR: "<<patches_total<<" patches, "<<cells_total<<" cells; time in patch stages "<<setprecision(4)<<tm[1]<<" s, fill "<<tm[0]<<" s, restriction "<<tm[3]<<" s, regrid "<<tm[4]<<" s";
+    cout<<"SFLOW AMR: "<<patches_total<<" patches, "<<cells_active<<" active cells; time in patch stages "<<setprecision(4)<<tm[1]<<" s, fill "<<tm[0]<<" s, restriction "<<tm[3]<<" s, regrid "<<tm[4]<<" s";
     if(p->mpirank==0 && doprint && shipmode>0)
     cout<<", body "<<tm[8]<<" s";
     if(p->mpirank==0 && doprint && bous==1)
@@ -3709,24 +3713,24 @@ void sflow_amr::write_grid(lexer *p, lexer *q, fdm2D *f, int o, int nx, int ny, 
         return z;
     };
 
-    ofstream out(name);
-    out<<"<?xml version=\"1.0\"?>\n";
-    out<<"<VTKFile type=\"StructuredGrid\" version=\"0.1\" byte_order=\"LittleEndian\">\n";
-    out<<"<StructuredGrid WholeExtent=\"0 "<<nx<<" 0 "<<ny<<" 0 0\">\n";
-    out<<"<FieldData><DataArray type=\"Float64\" Name=\"TimeValue\" NumberOfTuples=\"1\">"<<std::setprecision(15)<<p->simtime<<"</DataArray>";
-    out<<"<DataArray type=\"Int32\" Name=\"level\" NumberOfTuples=\"1\">"<<lv<<"</DataArray></FieldData>\n";
-    out<<"<Piece Extent=\"0 "<<nx<<" 0 "<<ny<<" 0 0\">\n<CellData Scalars=\"eta\">\n";
+    // raw appended binary (UInt32 block headers, little endian): each array is registered with
+    // its XML tag and its bytes, the offsets follow from the sizes
+    std::vector<std::string> tags;
+    std::vector<std::vector<char>> blobs;
+    auto add = [&](const std::string &tag, const void *data, size_t nbytes)
+    {
+        tags.push_back(tag);
+        blobs.emplace_back((const char*)data,(const char*)data+nbytes);
+    };
 
     auto field = [&](const char *nm, slice &s, double shift)
     {
-        out<<"<DataArray type=\"Float64\" Name=\""<<nm<<"\" format=\"ascii\">\n";
+        std::vector<double> v;
+        v.reserve((size_t)nx*ny);
         for(int jj=oy; jj<oy+ny; ++jj)
-        {
-            for(int ii=o; ii<o+nx; ++ii)
-            out<<setprecision(17)<<s(ii,jj)+shift<<" ";
-            out<<"\n";
-        }
-        out<<"</DataArray>\n";
+        for(int ii=o; ii<o+nx; ++ii)
+        v.push_back(s(ii,jj)+shift);
+        add(std::string("<DataArray type=\"Float64\" Name=\"")+nm+"\" format=\"appended\" offset=\"",v.data(),v.size()*sizeof(double));
     };
     field("eta",f->eta,0.0);
     field("elevation",f->eta,p->wd);
@@ -3737,38 +3741,67 @@ void sflow_amr::write_grid(lexer *p, lexer *q, fdm2D *f, int o, int nx, int ny, 
     field("press",f->press,0.0);
     field("w",f->W,0.0);
 
-    out<<"<DataArray type=\"Int32\" Name=\"wetdry\" format=\"ascii\">\n";
-    for(int jj=oy; jj<oy+ny; ++jj)
     {
+        std::vector<int32_t> v;
+        for(int jj=oy; jj<oy+ny; ++jj)
         for(int ii=o; ii<o+nx; ++ii)
-        out<<q->wet[lij(q,ii,jj)]<<" ";
-        out<<"\n";
+        v.push_back(q->wet[lij(q,ii,jj)]);
+        add("<DataArray type=\"Int32\" Name=\"wetdry\" format=\"appended\" offset=\"",v.data(),v.size()*sizeof(int32_t));
     }
-    out<<"</DataArray>\n";
 
     // 32: vtkDataSetAttributes::HIDDENCELL
-    out<<"<DataArray type=\"UInt8\" Name=\"vtkGhostType\" format=\"ascii\">\n";
-    for(int jj=oy; jj<oy+ny; ++jj)
     {
+        std::vector<uint8_t> v;
+        for(int jj=oy; jj<oy+ny; ++jj)
         for(int ii=o; ii<o+nx; ++ii)
         {
             const bool hide = (q==p && nblk>0 && nring[lij(q,ii,jj)]==1)
                            || (lv<maxlev && covered(lv+1,2*(ii-o+I0),ychild(jj-oy+J0)));
-            out<<(hide?32:0)<<" ";
+            v.push_back(hide?32:0);
         }
-        out<<"\n";
+        add("<DataArray type=\"UInt8\" Name=\"vtkGhostType\" format=\"appended\" offset=\"",v.data(),v.size());
     }
-    out<<"</DataArray>\n</CellData>\n";
+    const size_t ncell = blobs.size();
 
-    out<<"<Points>\n<DataArray type=\"Float64\" NumberOfComponents=\"3\" format=\"ascii\">\n";
-    for(int d=0; d<=ny; ++d)
-    for(int a=0; a<=nx; ++a)
     {
-        const double x = cv ? q->XN2D[q->nij(o+a,oy+d)] : q->XN[o+a+m];
-        const double y = cv ? q->YN2D[q->nij(o+a,oy+d)] : q->YN[oy+d+m];
-        out<<setprecision(12)<<x<<" "<<y<<" "<<zs(a,d)<<"\n";
+        std::vector<double> v;
+        v.reserve((size_t)(nx+1)*(ny+1)*3);
+        for(int d=0; d<=ny; ++d)
+        for(int a=0; a<=nx; ++a)
+        {
+            v.push_back(cv ? q->XN2D[q->nij(o+a,oy+d)] : q->XN[o+a+m]);
+            v.push_back(cv ? q->YN2D[q->nij(o+a,oy+d)] : q->YN[oy+d+m]);
+            v.push_back(zs(a,d));
+        }
+        add("<DataArray type=\"Float64\" NumberOfComponents=\"3\" format=\"appended\" offset=\"",v.data(),v.size()*sizeof(double));
     }
-    out<<"</DataArray>\n</Points>\n</Piece>\n</StructuredGrid>\n</VTKFile>\n";
+
+    std::vector<size_t> off(blobs.size());
+    size_t acc=0;
+    for(size_t k=0; k<blobs.size(); ++k)
+    {
+        off[k]=acc;
+        acc+=sizeof(uint32_t)+blobs[k].size();
+    }
+
+    ofstream out(name,std::ios::binary);
+    out<<"<?xml version=\"1.0\"?>\n";
+    out<<"<VTKFile type=\"StructuredGrid\" version=\"1.0\" byte_order=\"LittleEndian\" header_type=\"UInt32\">\n";
+    out<<"<StructuredGrid WholeExtent=\"0 "<<nx<<" 0 "<<ny<<" 0 0\">\n";
+    out<<"<FieldData><DataArray type=\"Float64\" Name=\"TimeValue\" NumberOfTuples=\"1\" format=\"ascii\">"<<std::setprecision(15)<<p->simtime<<"</DataArray>";
+    out<<"<DataArray type=\"Int32\" Name=\"level\" NumberOfTuples=\"1\" format=\"ascii\">"<<lv<<"</DataArray></FieldData>\n";
+    out<<"<Piece Extent=\"0 "<<nx<<" 0 "<<ny<<" 0 0\">\n<CellData Scalars=\"eta\">\n";
+    for(size_t k=0; k<ncell; ++k)
+    out<<tags[k]<<off[k]<<"\"/>\n";
+    out<<"</CellData>\n<Points>\n"<<tags[ncell]<<off[ncell]<<"\"/>\n</Points>\n</Piece>\n</StructuredGrid>\n";
+    out<<"<AppendedData encoding=\"raw\">\n_";
+    for(size_t k=0; k<blobs.size(); ++k)
+    {
+        const uint32_t nb=(uint32_t)blobs[k].size();
+        out.write((const char*)&nb,sizeof(nb));
+        out.write(blobs[k].data(),blobs[k].size());
+    }
+    out<<"\n</AppendedData>\n</VTKFile>\n";
     out.close();
 }
 
