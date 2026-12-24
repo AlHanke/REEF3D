@@ -24,6 +24,7 @@ Author: Hans Bihs
 #include"lexer.h"
 #include"fdm_nhf.h"
 #include"ghostcell.h"
+#include"cell_index.h"
 
 void iowave::nhflow_active_beach(lexer *p, fdm_nhf *d, ghostcell *pgc, double *U, double *V, double *W, double *UH, double *VH, double *WH)
 {
@@ -166,26 +167,26 @@ void iowave::nhflow_active_beach(lexer *p, fdm_nhf *d, ghostcell *pgc, double *U
                    Uc=0.0;
                }
                
-                V[(i-p->imin+1*aa)*p->jmax*p->kmax + (j-p->jmin+1*bb)*p->kmax + k-p->kmin] = Uc*fy;
-                V[(i-p->imin+2*aa)*p->jmax*p->kmax + (j-p->jmin+2*bb)*p->kmax + k-p->kmin] = Uc*fy;
-                V[(i-p->imin+3*aa)*p->jmax*p->kmax + (j-p->jmin+3*bb)*p->kmax + k-p->kmin] = Uc*fy;
+                V[cijk(p,i+1*aa,j+1*bb,k)] = Uc*fy;
+                V[cijk(p,i+2*aa,j+2*bb,k)] = Uc*fy;
+                V[cijk(p,i+3*aa,j+3*bb,k)] = Uc*fy;
                 
-                VH[(i-p->imin+1*aa)*p->jmax*p->kmax + (j-p->jmin+1*bb)*p->kmax + k-p->kmin] = (d->eta(i,j)+d->depth(i,j))*Uc*fy;
-                VH[(i-p->imin+2*aa)*p->jmax*p->kmax + (j-p->jmin+2*bb)*p->kmax + k-p->kmin] = (d->eta(i,j)+d->depth(i,j))*Uc*fy;
-                VH[(i-p->imin+3*aa)*p->jmax*p->kmax + (j-p->jmin+3*bb)*p->kmax + k-p->kmin] = (d->eta(i,j)+d->depth(i,j))*Uc*fy;
+                VH[cijk(p,i+1*aa,j+1*bb,k)] = (d->eta(i,j)+d->depth(i,j))*Uc*fy;
+                VH[cijk(p,i+2*aa,j+2*bb,k)] = (d->eta(i,j)+d->depth(i,j))*Uc*fy;
+                VH[cijk(p,i+3*aa,j+3*bb,k)] = (d->eta(i,j)+d->depth(i,j))*Uc*fy;
 				
 			}
             
             if(p->wet[IJ]==0)
 			KLOOP 
 			{
-             V[(i-p->imin+1*aa)*p->jmax*p->kmax + (j-p->jmin+1*bb)*p->kmax + k-p->kmin] = 0.0;
-             V[(i-p->imin+2*aa)*p->jmax*p->kmax + (j-p->jmin+2*bb)*p->kmax + k-p->kmin] = 0.0;
-             V[(i-p->imin+3*aa)*p->jmax*p->kmax + (j-p->jmin+3*bb)*p->kmax + k-p->kmin] = 0.0;
+             V[cijk(p,i+1*aa,j+1*bb,k)] = 0.0;
+             V[cijk(p,i+2*aa,j+2*bb,k)] = 0.0;
+             V[cijk(p,i+3*aa,j+3*bb,k)] = 0.0;
              
-             VH[(i-p->imin+1*aa)*p->jmax*p->kmax + (j-p->jmin+1*bb)*p->kmax + k-p->kmin] = 0.0;
-             VH[(i-p->imin+2*aa)*p->jmax*p->kmax + (j-p->jmin+2*bb)*p->kmax + k-p->kmin] = 0.0;
-             VH[(i-p->imin+3*aa)*p->jmax*p->kmax + (j-p->jmin+3*bb)*p->kmax + k-p->kmin] = 0.0;
+             VH[cijk(p,i+1*aa,j+1*bb,k)] = 0.0;
+             VH[cijk(p,i+2*aa,j+2*bb,k)] = 0.0;
+             VH[cijk(p,i+3*aa,j+3*bb,k)] = 0.0;
             }
 		}
 		
@@ -229,7 +230,7 @@ void iowave::nhflow_active_beach(lexer *p, fdm_nhf *d, ghostcell *pgc, double *U
     if(p->gcslout[n][3]!=4 || nhf_active_edge || p->wet[IJ]==0)
     continue;
     
-    const int qf = (i-p->imin)*p->jmax + (j-p->jmin);
+    const int qf = lij(p,i,j);
     const double len = p->LEN1[qf];
     const double nx = len>0.0 ? p->SX1[qf]/len : 1.0, ny = len>0.0 ? p->SY1[qf]/len : 0.0;
     

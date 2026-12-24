@@ -27,6 +27,7 @@ Author: Hans Bihs
 #include"nhflow_amr_fill.h"
 #include"ks_map.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"bc_zone.h"
 #include"fdm_nhf.h"
 #include"ghostcell.h"
@@ -73,8 +74,6 @@ using namespace nhflow_amr_detail;
 
 namespace
 {
-typedef reefamr_comms_off comms_off;
-
 inline double mmod(double a, double b)
 {
     if(a*b<=0.0)
@@ -702,7 +701,7 @@ void nhflow_amr::build_lexer3D(nhflow_amr_patch &c)
 
         for(int kk=pp->kmin; kk<pp->kmin+pp->kmax; ++kk)
         {
-            const int q = cidx(pp,ii,jj,kk);
+            const int q = cijk(pp,ii,jj,kk);
             const bool in = f && kk>=0 && kk<pp->knoz;
             pp->flag4[q] = in ? WATER_FLAG : -10;
             pp->flag1[q] = pp->flag4[q];
@@ -723,7 +722,7 @@ void nhflow_amr::build_lexer3D(nhflow_amr_patch &c)
 
         if(f)
         for(int kk=0; kk<=pp->knoz; ++kk)
-        pp->flag7[fidx(pp,ii,jj,kk)] = WATER_FLAG;
+        pp->flag7[fijk(pp,ii,jj,kk)] = WATER_FLAG;
 
         if(f && ii>=0 && ii<pp->knox && jj>=0 && jj<pp->knoy)
         ++nfluid;
@@ -799,13 +798,13 @@ void nhflow_amr::open_lists(nhflow_amr_patch &c, bool in, bool out, bool jm, boo
         if(in && fluid(i0,jj) && !fluid(i0-1,jj))
         {
             pp->gcin[a][0]=i0; pp->gcin[a][1]=jj; pp->gcin[a][2]=kk; pp->gcin[a][3]=1; pp->gcin[a][4]=1; pp->gcin[a][5]=0;
-            pp->IO[cidx(pp,i0-1,jj,kk)] = 1;
+            pp->IO[cijk(pp,i0-1,jj,kk)] = 1;
             ++a;
         }
         if(out && fluid(i1,jj) && !fluid(i1+1,jj))
         {
             pp->gcout[b][0]=i1; pp->gcout[b][1]=jj; pp->gcout[b][2]=kk; pp->gcout[b][3]=4; pp->gcout[b][4]=2; pp->gcout[b][5]=0;
-            pp->IO[cidx(pp,i1+1,jj,kk)] = 2;
+            pp->IO[cijk(pp,i1+1,jj,kk)] = 2;
             ++b;
         }
     }
@@ -815,13 +814,13 @@ void nhflow_amr::open_lists(nhflow_amr_patch &c, bool in, bool out, bool jm, boo
         if(jm && fluid(ii,j0) && !fluid(ii,j0-1))
         {
             pp->gcout[b][0]=ii; pp->gcout[b][1]=j0; pp->gcout[b][2]=kk; pp->gcout[b][3]=3; pp->gcout[b][4]=2; pp->gcout[b][5]=0;
-            pp->IO[cidx(pp,ii,j0-1,kk)] = 2;
+            pp->IO[cijk(pp,ii,j0-1,kk)] = 2;
             ++b;
         }
         if(jp && fluid(ii,j1) && !fluid(ii,j1+1))
         {
             pp->gcout[b][0]=ii; pp->gcout[b][1]=j1; pp->gcout[b][2]=kk; pp->gcout[b][3]=2; pp->gcout[b][4]=2; pp->gcout[b][5]=0;
-            pp->IO[cidx(pp,ii,j1+1,kk)] = 2;
+            pp->IO[cijk(pp,ii,j1+1,kk)] = 2;
             ++b;
         }
     }
@@ -1085,9 +1084,9 @@ void nhflow_amr::patch_objects(reefamr_patch *q, ghostcell *pgc)
         for(int kk=pp->kmin; kk<pp->kmin+pp->kmax; ++kk)
         if(pp->flag4(ii,jj,kk)>0)
         {
-            d->POR[cidx(pp,ii,jj,kk)] = 1.0;
-            d->RO[cidx(pp,ii,jj,kk)] = pp->W1;
-            d->VISC[cidx(pp,ii,jj,kk)] = pp->W2;
+            d->POR[cijk(pp,ii,jj,kk)] = 1.0;
+            d->RO[cijk(pp,ii,jj,kk)] = pp->W1;
+            d->VISC[cijk(pp,ii,jj,kk)] = pp->W2;
         }
         pgc->start5Vfull(pp,d->POR,1);
         pgc->start4V(pp,d->RO,1);
@@ -1304,7 +1303,7 @@ void nhflow_amr::dry_cell(lexer *pp, fdm_nhf *d, slice &WL, double *UH, double *
     WL(ii,jj) = pp->A544;
     for(int kk=0; kk<pp->knoz; ++kk)
     {
-        const int n = cidx(pp,ii,jj,kk);
+        const int n = cijk(pp,ii,jj,kk);
         d->U[n] = d->V[n] = d->W[n] = 0.0;
         UH[n] = VH[n] = WH[n] = 0.0;
     }
@@ -1524,7 +1523,7 @@ double nhflow_amr::pq3w(const double *f, lexer *q, int ic, int jc, int kk, bool 
     {
         const double c = w[(di+2)*5+(dj+2)];
         if(c!=0.0)
-        r += c*f[cl ? cidx(q,ic+di,jc+dj,kk) : fidx(q,ic+di,jc+dj,kk)];
+        r += c*f[cl ? cijk(q,ic+di,jc+dj,kk) : fijk(q,ic+di,jc+dj,kk)];
     }
     return r;
 }
@@ -1560,7 +1559,7 @@ void nhflow_amr::pcol(int g, int ic, int jc, int ox, int oy, const double *src, 
     const double *s[25];
     double ww[25];
     int nw=0;
-    const int n0 = fidx(q,ic,jc,0);
+    const int n0 = fijk(q,ic,jc,0);
     for(int di=-2; di<=2; ++di)
     for(int dj=-2; dj<=2; ++dj)
     {
@@ -1649,13 +1648,13 @@ void nhflow_amr::fill_out(ghostcell *pgc)
                      v[0] = d->eta(f.si,f.sj);
                      for(int k=0; k<K; ++k)
                      {
-                         const int n = cidx(q,f.si,f.sj,k);
+                         const int n = cijk(q,f.si,f.sj,k);
                          v[1+k] = d->U[n];
                          v[1+K+k] = d->V[n];
                          v[1+2*K+k] = d->W[n];
                      }
                      for(int k=0; k<=K; ++k)
-                     v[1+3*K+k] = d->P[fidx(q,f.si,f.sj,k)];
+                     v[1+3*K+k] = d->P[fijk(q,f.si,f.sj,k)];
                  },
                  [&](reefamr_patch *q, int id, const reefamr_fill &f, const double *w)
                  {
@@ -1667,13 +1666,13 @@ void nhflow_amr::fill_out(ghostcell *pgc)
                      d->eta(f.di,f.dj) = w[0];
                      for(int k=0; k<K; ++k)
                      {
-                         const int n = cidx(pp,f.di,f.dj,k);
+                         const int n = cijk(pp,f.di,f.dj,k);
                          d->U[n] = w[1+k];
                          d->V[n] = w[1+K+k];
                          d->W[n] = w[1+2*K+k];
                      }
                      for(int k=0; k<=K; ++k)
-                     d->P[fidx(pp,f.di,f.dj,k)] = w[1+3*K+k];
+                     d->P[fijk(pp,f.di,f.dj,k)] = w[1+3*K+k];
                  });
     }
 }
@@ -1707,13 +1706,13 @@ void nhflow_amr::fill_stage(ghostcell *pgc, int l, int s)
                          v[2] = q->deep[lij(q,f.si,f.sj)];
                          for(int k=0; k<K; ++k)
                          {
-                             const int n = cidx(q,f.si,f.sj,k);
+                             const int n = cijk(q,f.si,f.sj,k);
                              v[3+k] = d->U[n];
                              v[3+K+k] = d->V[n];
                              v[3+2*K+k] = d->W[n];
                          }
                          for(int k=0; k<=K; ++k)
-                         v[3+3*K+k] = d->P[fidx(q,f.si,f.sj,k)];
+                         v[3+3*K+k] = d->P[fijk(q,f.si,f.sj,k)];
                      }
                      else
                      {
@@ -1780,7 +1779,7 @@ void nhflow_amr::fill_stage(ghostcell *pgc, int l, int s)
 
                  for(int k=0; k<K; ++k)
                  {
-                     const int n = cidx(pp,ii,jj,k);
+                     const int n = cijk(pp,ii,jj,k);
                      d->U[n] = w[3+k];
                      d->V[n] = w[3+K+k];
                      d->W[n] = w[3+2*K+k];
@@ -1789,7 +1788,7 @@ void nhflow_amr::fill_stage(ghostcell *pgc, int l, int s)
                      S.WH[n] = wl*w[3+2*K+k];
                  }
                  for(int k=0; k<=K; ++k)
-                 d->P[fidx(pp,ii,jj,k)] = w[3+3*K+k];
+                 d->P[fijk(pp,ii,jj,k)] = w[3+3*K+k];
 
                  if(brk)
                  c->vbfill[lij(pp,ii,jj)] = w[nb];
@@ -1905,7 +1904,7 @@ void nhflow_amr::prolong_patch(ghostcell *pgc, int l)
                    v[t0+1] = q->wet[lij(q,ic,jc)];
                    for(int kc=0; kc<Kc; ++kc)
                    {
-                       const int nc = cidx(q,ic,jc,kc);
+                       const int nc = cijk(q,ic,jc,kc);
                        v[t0+2+3*kc] = dc->UH[nc];
                        v[t0+3+3*kc] = dc->VH[nc];
                        v[t0+4+3*kc] = dc->WH[nc];
@@ -1935,7 +1934,7 @@ void nhflow_amr::prolong_patch(ghostcell *pgc, int l)
 
                        for(int kk=0; kk<K; ++kk)
                        {
-                           const int n = cidx(pp,ii,jj,kk);
+                           const int n = cijk(pp,ii,jj,kk);
                            d->U[n] = w[2+kk];
                            d->V[n] = w[2+K+kk];
                            d->W[n] = w[2+2*K+kk];
@@ -1945,7 +1944,7 @@ void nhflow_amr::prolong_patch(ghostcell *pgc, int l)
                        }
 
                        for(int kk=0; kk<=K; ++kk)
-                       d->P[fidx(pp,ii,jj,kk)] = w[2+3*K+kk];
+                       d->P[fijk(pp,ii,jj,kk)] = w[2+3*K+kk];
                    }
 
                    // conservative: the 2x2 block keeps the water level and, layer by layer, the momentum
@@ -2000,7 +1999,7 @@ void nhflow_amr::prolong_patch(ghostcell *pgc, int l)
                                    d->WL(ii,jj) = MAX(e + d->depth(ii,jj),pp->A544);
                                    for(int kk=0; kk<K; ++kk)
                                    {
-                                       const int n = cidx(pp,ii,jj,kk);
+                                       const int n = cijk(pp,ii,jj,kk);
                                        d->U[n] = d->V[n] = d->W[n] = 0.0;
                                        d->UH[n] = d->VH[n] = d->WH[n] = 0.0;
                                    }
@@ -2032,7 +2031,7 @@ void nhflow_amr::prolong_patch(ghostcell *pgc, int l)
                        for(int b=0; b<=sy; ++b)
                        {
                            const double wb = cw[a+2*b]/double(fz);
-                           const int n = cidx(pp,i0+a,j0+b,kk);
+                           const int n = cijk(pp,i0+a,j0+b,kk);
                            um += wb*d->UH[n];
                            vm += wb*d->VH[n];
                            hm += wb*d->WH[n];
@@ -2041,7 +2040,7 @@ void nhflow_amr::prolong_patch(ghostcell *pgc, int l)
                        for(int a=0; a<2; ++a)
                        for(int b=0; b<=sy; ++b)
                        {
-                           const int n = cidx(pp,i0+a,j0+b,kk);
+                           const int n = cijk(pp,i0+a,j0+b,kk);
                            const double wl = d->WL(i0+a,j0+b);
                            d->UH[n] += v[t0+2+3*kc] - um;
                            d->VH[n] += v[t0+3+3*kc] - vm;
@@ -2141,7 +2140,7 @@ void nhflow_amr::ini_boxes(int l)
                        d->WL(ii,jj) = MAX(e + d->depth(ii,jj), pp->A544);
                        for(int kk=0; kk<K; ++kk)
                        {
-                           const int n = cidx(pp,ii,jj,kk);
+                           const int n = cijk(pp,ii,jj,kk);
                            d->UH[n] = d->WL(ii,jj)*d->U[n];
                            d->VH[n] = d->WL(ii,jj)*d->V[n];
                            d->WH[n] = d->WL(ii,jj)*d->W[n];
@@ -2214,17 +2213,17 @@ void nhflow_amr::restrict_momentum(int s, bool withP)
                                  double w[4];
                                  cw4(pp,i0,j0,w);
                                  for(int kf=fz*kk; kf<fz*kk+fz; ++kf)
-                                 r += (sy==0 ? w[0]*f[cidx(pp,i0,j0,kf)]+w[1]*f[cidx(pp,i0+1,j0,kf)] : w[0]*f[cidx(pp,i0,j0,kf)]+w[1]*f[cidx(pp,i0+1,j0,kf)]+w[2]*f[cidx(pp,i0,j0+1,kf)]+w[3]*f[cidx(pp,i0+1,j0+1,kf)]);
+                                 r += (sy==0 ? w[0]*f[cijk(pp,i0,j0,kf)]+w[1]*f[cijk(pp,i0+1,j0,kf)] : w[0]*f[cijk(pp,i0,j0,kf)]+w[1]*f[cijk(pp,i0+1,j0,kf)]+w[2]*f[cijk(pp,i0,j0+1,kf)]+w[3]*f[cijk(pp,i0+1,j0+1,kf)]);
                                  return r/double(fz);
                              }
                              if(sy==0)      // 2D grid: the 2x1 children
                              {
                                  for(int kf=fz*kk; kf<fz*kk+fz; ++kf)
-                                 r += f[cidx(pp,i0,j0,kf)]+f[cidx(pp,i0+1,j0,kf)];
+                                 r += f[cijk(pp,i0,j0,kf)]+f[cijk(pp,i0+1,j0,kf)];
                                  return 0.5*r/double(fz);
                              }
                              for(int kf=fz*kk; kf<fz*kk+fz; ++kf)
-                             r += f[cidx(pp,i0,j0,kf)]+f[cidx(pp,i0+1,j0,kf)]+f[cidx(pp,i0,j0+1,kf)]+f[cidx(pp,i0+1,j0+1,kf)];
+                             r += f[cijk(pp,i0,j0,kf)]+f[cijk(pp,i0+1,j0,kf)]+f[cijk(pp,i0,j0+1,kf)]+f[cijk(pp,i0+1,j0+1,kf)];
                              return 0.25*r/double(fz);
                          };
                          v[3*kk] = avg(F.UH);
@@ -2241,7 +2240,7 @@ void nhflow_amr::restrict_momentum(int s, bool withP)
                      const double wlvl = fabs(wl)>p0->A544 ? wl : 1.0e20;
                      for(int kk=0; kk<K; ++kk)
                      {
-                         const int n = cidx(q,B.ic,B.jc,kk);
+                         const int n = cijk(q,B.ic,B.jc,kk);
                          C.UH[n] = v[3*kk];
                          C.VH[n] = v[3*kk+1];
                          C.WH[n] = v[3*kk+2];
@@ -2381,7 +2380,7 @@ void nhflow_amr::regrid_state(ghostcell *pgc, vector<reefamr_patch*> &oldP)
                         v[4] = od->detadt(io,jo);
                         for(int kk=0; kk<K; ++kk)
                         {
-                            const int m = cidx(op,io,jo,kk);
+                            const int m = cijk(op,io,jo,kk);
                             v[5+6*kk] = od->U[m];
                             v[6+6*kk] = od->V[m];
                             v[7+6*kk] = od->W[m];
@@ -2390,7 +2389,7 @@ void nhflow_amr::regrid_state(ghostcell *pgc, vector<reefamr_patch*> &oldP)
                             v[10+6*kk] = od->WH[m];
                         }
                         for(int kk=0; kk<=K; ++kk)
-                        v[5+6*K+kk] = od->P[fidx(op,io,jo,kk)];
+                        v[5+6*K+kk] = od->P[fijk(op,io,jo,kk)];
                         v[5+6*K+K+1] = od->bed(io,jo);
                         if(nh>0)
                         {
@@ -2415,7 +2414,7 @@ void nhflow_amr::regrid_state(ghostcell *pgc, vector<reefamr_patch*> &oldP)
                         d->detadt(ii,jj) = v[4];
                         for(int kk=0; kk<K; ++kk)
                         {
-                            const int n = cidx(pp,ii,jj,kk);
+                            const int n = cijk(pp,ii,jj,kk);
                             d->U[n] = v[5+6*kk];
                             d->V[n] = v[6+6*kk];
                             d->W[n] = v[7+6*kk];
@@ -2424,7 +2423,7 @@ void nhflow_amr::regrid_state(ghostcell *pgc, vector<reefamr_patch*> &oldP)
                             d->WH[n] = v[10+6*kk];
                         }
                         for(int kk=0; kk<=K; ++kk)
-                        d->P[fidx(pp,ii,jj,kk)] = v[5+6*K+kk];
+                        d->P[fijk(pp,ii,jj,kk)] = v[5+6*K+kk];
                         // S 10: the bed of the old patch (it evolved), the depth with it
                         if(pp->S10==1)
                         {
@@ -2555,14 +2554,14 @@ void nhflow_amr::flux_hook(lexer *p, fdm_nhf *d, int id, int ipol, double *Fx, d
         for(int r=0; r<c.ny; ++r)
         for(int k=0; k<K; ++k)
         {
-            c.rec[ipol][0][r*K+k] = Fx[cidx(p,il,EY+r,k)];
-            c.rec[ipol][1][r*K+k] = Fx[cidx(p,ih,EY+r,k)];
+            c.rec[ipol][0][r*K+k] = Fx[cijk(p,il,EY+r,k)];
+            c.rec[ipol][1][r*K+k] = Fx[cijk(p,ih,EY+r,k)];
         }
         for(int r=0; r<c.nx; ++r)
         for(int k=0; k<K; ++k)
         {
-            c.rec[ipol][2][r*K+k] = Fy[cidx(p,EXT+r,jl,k)];
-            c.rec[ipol][3][r*K+k] = Fy[cidx(p,EXT+r,jh,k)];
+            c.rec[ipol][2][r*K+k] = Fy[cijk(p,EXT+r,jl,k)];
+            c.rec[ipol][3][r*K+k] = Fy[cijk(p,EXT+r,jh,k)];
         }
 
         if(ipol==4)
@@ -2616,7 +2615,7 @@ void nhflow_amr::flux_hook(lexer *p, fdm_nhf *d, int id, int ipol, double *Fx, d
             }
             double *cr = &cregL[id][(4*n+ipol-1)*K];
             for(int k=0; k<K; ++k)
-            cr[k] += wdt*((m.dir==0) ? Fx[cidx(p,m.fi,m.fj,k)] : Fy[cidx(p,m.fi,m.fj,k)]);
+            cr[k] += wdt*((m.dir==0) ? Fx[cijk(p,m.fi,m.fj,k)] : Fy[cijk(p,m.fi,m.fj,k)]);
         }
 
         for(size_t n=0; n<rmatch[id].size(); ++n)
@@ -2632,7 +2631,7 @@ void nhflow_amr::flux_hook(lexer *p, fdm_nhf *d, int id, int ipol, double *Fx, d
             }
             double *cr = &cregR[id][(4*n+ipol-1)*K];
             for(int k=0; k<K; ++k)
-            cr[k] += wdt*((m.dir==0) ? Fx[cidx(p,m.fi,m.fj,k)] : Fy[cidx(p,m.fi,m.fj,k)]);
+            cr[k] += wdt*((m.dir==0) ? Fx[cijk(p,m.fi,m.fj,k)] : Fy[cijk(p,m.fi,m.fj,k)]);
         }
         return;
     }
@@ -2661,9 +2660,9 @@ void nhflow_amr::flux_hook(lexer *p, fdm_nhf *d, int id, int ipol, double *Fx, d
             if(m.sgn<0)
             val = -val;
             if(m.dir==0)
-            Fx[cidx(p,m.fi,m.fj,k)] = val;
+            Fx[cijk(p,m.fi,m.fj,k)] = val;
             else
-            Fy[cidx(p,m.fi,m.fj,k)] = val;
+            Fy[cijk(p,m.fi,m.fj,k)] = val;
         }
 
         if(ipol==4)
@@ -2687,9 +2686,9 @@ void nhflow_amr::flux_hook(lexer *p, fdm_nhf *d, int id, int ipol, double *Fx, d
         {
             const double val = (m.sgn<0) ? -v[(ipol-1)*K+k] : v[(ipol-1)*K+k];
             if(m.dir==0)
-            Fx[cidx(p,m.fi,m.fj,k)] = val;
+            Fx[cijk(p,m.fi,m.fj,k)] = val;
             else
-            Fy[cidx(p,m.fi,m.fj,k)] = val;
+            Fy[cijk(p,m.fi,m.fj,k)] = val;
         }
 
         if(ipol==4)
@@ -3068,7 +3067,7 @@ void nhflow_amr::hull_cover(lexer *p, ghostcell *pgc)
     {
         bool near = false;
         for(int k=0; k<q->knoz; ++k)
-        if(d0->FB[cidx(q,i,j,k)]<band)
+        if(d0->FB[cijk(q,i,j,k)]<band)
         near = true;
         if(!near)
         continue;
@@ -3348,20 +3347,20 @@ double nhflow_amr::dt_local_max(int m)
             if(m>=1 && m<=3)
             for(int kk=0; kk<pp->knoz; ++kk)
             {
-                const int n = cidx(pp,ii,jj,kk);
+                const int n = cijk(pp,ii,jj,kk);
                 const double v = m==1 ? d->U[n] : (m==2 ? d->V[n] : d->W[n]);
                 r = MAX(r,fabs(v));
             }
 
             if(m==4)
             for(int kk=0; kk<=pp->knoz; ++kk)
-            r = MAX(r,fabs(d->omegaF[fidx(pp,ii,jj,kk)]));
+            r = MAX(r,fabs(d->omegaF[fijk(pp,ii,jj,kk)]));
 
             // the horizontal speed of a cell (curvilinear grids)
             if(m==5)
             for(int kk=0; kk<pp->knoz; ++kk)
             {
-                const int n = cidx(pp,ii,jj,kk);
+                const int n = cijk(pp,ii,jj,kk);
                 r = MAX(r,sqrt(d->U[n]*d->U[n] + d->V[n]*d->V[n]));
             }
         }

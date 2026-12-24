@@ -32,6 +32,7 @@ Architect: Hans Bihs
 #include"ghostcell.h"
 #include"ioflow.h"
 #include"sflow_momentum_SI.h"
+#include"cell_index.h"
 #include<iostream>
 #include<map>
 #include<cmath>
@@ -95,8 +96,6 @@ struct sflow_f::device_mb
 
 namespace
 {
-inline long dq_of(const lexer *q, int i, int j) { return long(i-q->imin)*q->jmax + (j-q->jmin); }
-
 double mb_now()
 {
     return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -218,7 +217,7 @@ void sflow_f::device_mb_ini(lexer *p, fdm2D *b, ghostcell *pgc)
         const int di = d->dev_i(i);
         if(di<-3 || di>d->grid_nx()+2)
         return -1;
-        return dq_of(lex(g),i,j) - d->hq(0);
+        return lij(lex(g),i,j) - d->hq(0);
     };
     long lost = 0, ndep = 0;
     double dmax = 0.0;
@@ -267,7 +266,7 @@ void sflow_f::device_mb_ini(lexer *p, fdm2D *b, ghostcell *pgc)
         // the still water depth of the cell around the grid and of the cell it copies (the beds of their nodes)
         {
             fdm2D *bt = g<0 ? b : M.blk[kof[g]].b, *bs = gs<0 ? b : M.blk[kof[gs]].b;
-            const double dd = fabs(bt->depth.data()[dq_of(lex(g),di,dj)] - bs->depth.data()[dq_of(lex(gs),si,sj)]);
+            const double dd = fabs(bt->depth.data()[lij(lex(g),di,dj)] - bs->depth.data()[lij(lex(gs),si,sj)]);
             if(dd>1.0e-6)
             {
                 ++ndep;
@@ -574,7 +573,7 @@ void sflow_f::device_mb_pull(lexer *p, fdm2D *b, ghostcell *pgc)
         for(int ii=0; ii<p->knox; ++ii)
         for(int jj=0; jj<p->knoy; ++jj)
         {
-            const long q = dq_of(p,ii,jj);
+            const long q = lij(p,ii,jj);
             if(ii<ie && p->flagslice1[q]>0 && (M.isring[q] || M.isring[q+nj]))
             b->P.data()[q] = (W[q]==1 && W[q+nj]==1) ? 0.5*(U[q] + U[q+nj]) : 0.0;
             if(jj<je && p->flagslice2[q]>0 && (M.isring[q] || M.isring[q+1]))

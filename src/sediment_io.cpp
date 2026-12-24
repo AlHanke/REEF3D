@@ -318,7 +318,7 @@ void sediment_f::inflow_PQ(lexer *p)
             }
 
             sediment_curv::normal(p,dir,fi,fj,nx,ny,len);
-            const double un = (p->wet[(ii-p->imin)*p->jmax + (jj-p->jmin)]==0) ? 0.0 : s->ub(ii,jj)*nx + s->vb(ii,jj)*ny;
+            const double un = (p->wet[lij(p,ii,jj)]==0) ? 0.0 : s->ub(ii,jj)*nx + s->vb(ii,jj)*ny;
 
             if(dir==1)
             s->P(fi,fj) = un;

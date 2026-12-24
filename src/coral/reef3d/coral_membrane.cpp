@@ -27,6 +27,7 @@ Architect: Hans Bihs
 #include"slice.h"
 #include"coral/reef3d/coral_iqn_ils.h"
 #include"nhflow_thinbody.h"
+#include"cell_index.h"
 #include<mpi.h>
 #include<sys/stat.h>
 #include<fstream>
@@ -1041,7 +1042,7 @@ void coral_membrane::floor_geometry(lexer *p)
             if(l1<-1.0e-10 || l2<-1.0e-10 || l1+l2>1.0+1.0e-10)
             continue;
             
-            const int q = (i-p->imin)*p->jmax + (j-p->jmin);
+            const int q = lij(p,i,j);
             zf_[q] = a(2) + l1*(b(2)-a(2)) + l2*(e(2)-a(2));
             
             // slope of the triangle plane: dl1/dx = (e1-a1)/det, dl1/dy = -(e0-a0)/det, dl2/dx = -(b1-a1)/det, dl2/dy = (b0-a0)/det
@@ -1053,7 +1054,7 @@ void coral_membrane::floor_geometry(lexer *p)
 
 double coral_membrane::zfloor(lexer *p, int ii, int jj) const
 {
-    return (moving() || sloped()) ? zf_[(ii-p->imin)*p->jmax + (jj-p->jmin)] : prm.zb;
+    return (moving() || sloped()) ? zf_[lij(p,ii,jj)] : prm.zb;
 }
 
 double coral_membrane::Abag(lexer *p) const
@@ -1343,7 +1344,7 @@ void coral_membrane::static_pressure_nhflow(lexer *p, fdm_nhf *d, ghostcell *pgc
         for(int ii=-1; ii<=p->knox; ++ii)
         for(int jj=(p->j_dir==1?-1:0); jj<=(p->j_dir==1?p->knoy:0); ++jj)
         {
-            double &e = etab_[(ii-p->imin)*p->jmax + (jj-p->jmin)];
+            double &e = etab_[lij(p,ii,jj)];
             e += r*(d->eta(ii,jj) - e);
         }
         
@@ -1367,8 +1368,8 @@ void coral_membrane::static_pressure_nhflow(lexer *p, fdm_nhf *d, ghostcell *pgc
         
         if(moving() || sloped())
         {
-            zfx = zfx_[(i-p->imin)*p->jmax + (j-p->jmin)];
-            zfy = zfy_[(i-p->imin)*p->jmax + (j-p->jmin)];
+            zfx = zfx_[lij(p,i,j)];
+            zfy = zfy_[lij(p,i,j)];
         }
         
         double A, Ax, Ay, fx, fy, fz;
@@ -1397,7 +1398,7 @@ void coral_membrane::static_pressure_nhflow(lexer *p, fdm_nhf *d, ghostcell *pgc
                 // head, S = (eta_avg - eta_ref,avg)/dh_avg; amplitude from the current head dh.
                 // The discrete (grid-dependent) ramp across the wall layer is matched as in 1, but neither the
                 // amplitude nor the shape feeds back on the local free surface.
-                auto EV = [&](int ii, int jj) {return etab_[(ii-p->imin)*p->jmax + (jj-p->jmin)];};
+                auto EV = [&](int ii, int jj) {return etab_[lij(p,ii,jj)];};
                 const double sc = fabs(dhb)>1.0e-8 ? 1.0/dhb : 0.0;
                 
                 double S  = (EV(i,j) - erefb)*sc;

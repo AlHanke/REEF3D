@@ -23,6 +23,7 @@ Author: Hans Bihs
 #include"boundarycheck.h"
 #include"lexer.h"
 #include"fdm.h"
+#include"cell_index.h"
 
 boundarycheck::boundarycheck()
 {
@@ -42,13 +43,13 @@ int boundarycheck::boundcheck(lexer *p,  int ii, int jj, int kk, int margin)
     check=1;
 
     if(check==1)
-    if(p->flag4[(ii-p->imin-margin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin]<0)
-    if(p->flag4[(ii-p->imin+margin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin]<0)
-    if(p->flag4[(ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin-margin)*p->kmax + kk-p->kmin]<0)
-    if(p->flag4[(ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin+margin)*p->kmax + kk-p->kmin]<0)
-    if(p->flag4[(ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin-margin]<0)
-    if(p->flag4[(ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin+margin]<0)
-    if(p->flag4[(ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin]<0)
+    if(p->flag4[cijk(p,ii-margin,jj,kk)]<0)
+    if(p->flag4[cijk(p,ii+margin,jj,kk)]<0)
+    if(p->flag4[cijk(p,ii,jj-margin,kk)]<0)
+    if(p->flag4[cijk(p,ii,jj+margin,kk)]<0)
+    if(p->flag4[cijk(p,ii,jj,kk-margin)]<0)
+    if(p->flag4[cijk(p,ii,jj,kk+margin)]<0)
+    if(p->flag4[cijk(p,ii,jj,kk)]<0)
     check=0;
 
     return check;
@@ -63,11 +64,11 @@ int boundarycheck::boundcheck_ik(lexer *p, int ii, int jj, int kk, int margin)
     check=1;
 
     if(check==1)
-    if(p->flag4[(ii-p->imin-margin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin]<0)
-    if(p->flag4[(ii-p->imin+margin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin]<0)
-    if(p->flag4[(ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin-margin]<0)
-    if(p->flag4[(ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin+margin]<0)
-    if(p->flag4[(ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin]<0)
+    if(p->flag4[cijk(p,ii-margin,jj,kk)]<0)
+    if(p->flag4[cijk(p,ii+margin,jj,kk)]<0)
+    if(p->flag4[cijk(p,ii,jj,kk-margin)]<0)
+    if(p->flag4[cijk(p,ii,jj,kk+margin)]<0)
+    if(p->flag4[cijk(p,ii,jj,kk)]<0)
     check=0;
 
     return check;
@@ -76,7 +77,6 @@ int boundarycheck::boundcheck_ik(lexer *p, int ii, int jj, int kk, int margin)
 int boundarycheck::ij_boundcheck(lexer *p, int ii, int jj, int margin)
 {
     check=0;
-    int c;
 
     if(ii>=0 && ii<p->knox)
     if(jj>=0 && jj<p->knoy)
@@ -86,8 +86,8 @@ int boundarycheck::ij_boundcheck(lexer *p, int ii, int jj, int margin)
     {
     check=0;
 	
-    for(c=0; c<p->knoz; ++c)
-    if(p->flag4[(ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + c-p->kmin]>0 || p->flag5[IJK]<0)
+    for(int kk=0; kk<p->knoz; ++kk)
+    if(p->flag4[cijk(p,ii,jj,kk)]>0 || p->flag5[IJK]<0)
     check=1;
     }
 
@@ -97,7 +97,6 @@ int boundarycheck::ij_boundcheck(lexer *p, int ii, int jj, int margin)
 int boundarycheck::ij_boundcheck_topo(lexer *p, int ii, int jj, int margin)
 {
     check=0;
-    int c;
 
     if(ii>=0 && ii<p->knox)
     if(jj>=0 && jj<p->knoy)
@@ -107,8 +106,8 @@ int boundarycheck::ij_boundcheck_topo(lexer *p, int ii, int jj, int margin)
     {
     check=0;
 	
-    for(c=0; c<p->knoz; ++c)
-    if(p->flag4[(ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + c-p->kmin]>SOLID_FLAG || p->flag5[IJK]<0)
+    for(int kk=0; kk<p->knoz; ++kk)
+    if(p->flag4[cijk(p,ii,jj,kk)]>SOLID_FLAG || p->flag5[IJK]<0)
     check=1;
     }
 

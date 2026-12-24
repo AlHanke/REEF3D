@@ -27,6 +27,7 @@ Architect: Hans Bihs
 #include"fdm2D.h"
 #include"ghostcell.h"
 #include"reefckpt.h"
+#include"cell_index.h"
 #include<algorithm>
 #include<cmath>
 #include<iomanip>
@@ -72,12 +73,12 @@ void hydro_sflow::stop(lexer *p, ghostcell *pgc, const string &msg) const
 
 double hydro_sflow::xc(lexer *p, int ii, int jj) const
 {
-    return p->geo_curv==1 ? p->XC2D[(ii-p->imin)*p->jmax + (jj-p->jmin)] : p->XP[ii+p->marge];
+    return p->geo_curv==1 ? p->XC2D[lij(p,ii,jj)] : p->XP[ii+p->marge];
 }
 
 double hydro_sflow::yc(lexer *p, int ii, int jj) const
 {
-    return p->geo_curv==1 ? p->YC2D[(ii-p->imin)*p->jmax + (jj-p->jmin)] : p->YP[jj+p->marge];
+    return p->geo_curv==1 ? p->YC2D[lij(p,ii,jj)] : p->YP[jj+p->marge];
 }
 
 bool hydro_sflow::read_series(const string &file, vector<double> &t, vector<double> &v)

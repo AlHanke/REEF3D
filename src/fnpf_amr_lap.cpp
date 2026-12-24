@@ -23,6 +23,7 @@ Architect: Hans Bihs
 #include"fnpf_amr.h"
 #include"reef3d_mpmd.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm_fnpf.h"
 #include"ghostcell.h"
 #include"slice4.h"
@@ -60,8 +61,6 @@ Architect: Hans Bihs
 
 namespace
 {
-typedef reefamr_comms_off comms_off;
-
 // float coefficients of the V-cycles of the preconditioner: reefmg_core wants the exact fine
 // operator for its own Krylov solver and residual(); the FAC sweep only calls vcycle(), so this
 // one is never used
@@ -132,7 +131,7 @@ void fnpf_amr::lap_rows()
         for(int jj=0; jj<q->knoy; ++jj)
         for(int kk=0; kk<q->knoz; ++kk)
         if(q->flag4(ii,jj,kk)>0)
-        row[fidx(q,ii,jj,kk)] = n++;
+        row[fijk(q,ii,jj,kk)] = n++;
     };
 
     // (X 36, a window without level 0: level 0 keeps its numbering of the layout)
@@ -194,7 +193,7 @@ void fnpf_amr::lap_rows()
 
             for(int kk=0; kk<q->knoz; ++kk)
             {
-                const int qq = fidx(q,ii,jj,kk);
+                const int qq = fijk(q,ii,jj,kk);
                 const int r = row[qq];
                 if(r<0)
                 continue;
@@ -368,7 +367,7 @@ void fnpf_amr::lap_prepare(ghostcell *pgc)
         for(int kk=0; kk<p0->knoz; ++kk)
         {
             const long lq = L.idx(ii,jj,kk);
-            const int r = rowmap0[fidx(p0,ii,jj,kk)];
+            const int r = rowmap0[fijk(p0,ii,jj,kk)];
             if(r<0)
             {
                 lap_coef(mg0,L,lq,1.0,0.0,0.0,0.0,0.0,0.0,0.0);
@@ -414,7 +413,7 @@ void fnpf_amr::lap_prepare(ghostcell *pgc)
         for(int kk=0; kk<pp->knoz; ++kk)
         {
             const long lq = L.idx(ii-EXT,jj-EY,kk);
-            const int r = c->row[fidx(pp,ii,jj,kk)];
+            const int r = c->row[fijk(pp,ii,jj,kk)];
             if(r<0)
             {
                 lap_coef(c->mg,L,lq,1.0,0.0,0.0,0.0,0.0,0.0,0.0);
@@ -563,9 +562,9 @@ void fnpf_amr::lap_apply(int kx, int ky, bool d1)
         if(!M.xcol.empty() && !L.leaf.empty())
         for(const matrix_diag::colcoupling &X : M.xcol)
         {
-            const int qq = fidx(q,X.i,X.j,X.k);
+            const int qq = fijk(q,X.i,X.j,X.k);
             if(L.leaf[qq])
-            y[qq] += X.v*x[fidx(q,X.i,X.j,X.kc)];
+            y[qq] += X.v*x[fijk(q,X.i,X.j,X.kc)];
         }
 
         for(int qq : L.cq)
@@ -688,7 +687,7 @@ void fnpf_amr::lap_local(int id, int kr, int kz)
         if(L.act[lq]==0)
         continue;
 
-        const int qq = fidx(pp,ii,jj,kk);
+        const int qq = fijk(pp,ii,jj,kk);
         const int rw = c->row[qq];
         const double az = M.p[rw]*z[qq] + M.n[rw]*z[qq+sI] + M.s[rw]*z[qq-sI] + M.w[rw]*z[qq+sJ] + M.e[rw]*z[qq-sJ]
                         + M.t[rw]*z[qq+1] + M.b[rw]*z[qq-1];
@@ -706,7 +705,7 @@ void fnpf_amr::lap_local(int id, int kr, int kz)
     {
         const long lq = L.idx(ii-EXT,jj-EY,kk);
         if(L.act[lq])
-        z[fidx(pp,ii,jj,kk)] += L.u[lq];
+        z[fijk(pp,ii,jj,kk)] += L.u[lq];
     }
 }
 
@@ -753,7 +752,7 @@ void fnpf_amr::lap_prec(int kr, int kz)
         // (the columns jj of one ii are contiguous: one fill per ii)
         for(int ii=EXT-1; ii<=EXT+P[g]->nx; ++ii)
         {
-            const int a = fidx(q,ii,EY-1,q->kmin);
+            const int a = fijk(q,ii,EY-1,q->kmin);
             std::fill(z+a,z+a+(P[g]->ny+2)*q->kmaxF,0.0);
         }
 
@@ -801,7 +800,7 @@ void fnpf_amr::lap_prec(int kr, int kz)
         if(sy==0)
         for(int ii=q->imin; ii<q->imin+q->imax; ++ii)
         {
-            const int a = fidx(q,ii,EY-1,q->kmin);
+            const int a = fijk(q,ii,EY-1,q->kmin);
             std::copy(lvec(id,kz)+a,lvec(id,kz)+a+(P[id]->ny+2)*q->kmaxF,lvec(id,NPRE)+a);
         }
         else
@@ -824,7 +823,7 @@ void fnpf_amr::lap_prec(int kr, int kz)
         {
             const long lq = L.idx(ii,jj,kk);
             if(L.act[lq])
-            L.f[lq] = r[fidx(p0,ii,jj,kk)];
+            L.f[lq] = r[fijk(p0,ii,jj,kk)];
         }
 
         lap_l0solve();
@@ -834,7 +833,7 @@ void fnpf_amr::lap_prec(int kr, int kz)
         for(int kk=0; kk<p0->knoz; ++kk)
         {
             const long lq = L.idx(ii,jj,kk);
-            z[fidx(p0,ii,jj,kk)] = L.act[lq] ? L.u[lq] : 0.0;
+            z[fijk(p0,ii,jj,kk)] = L.act[lq] ? L.u[lq] : 0.0;
         }
 
         if(p0->mpi_size>1)
@@ -857,7 +856,7 @@ void fnpf_amr::lap_prec(int kr, int kz)
             if(sy==0)
             for(int ii=q->imin; ii<q->imin+q->imax; ++ii)
             {
-                const int a = fidx(q,ii,EY-1,q->kmin), n = (P[id]->ny+2)*q->kmaxF;
+                const int a = fijk(q,ii,EY-1,q->kmin), n = (P[id]->ny+2)*q->kmaxF;
                 for(int m=a; m<a+n; ++m)
                 d[m] = z[m] - d[m];
             }
@@ -891,7 +890,7 @@ void fnpf_amr::lap_prec(int kr, int kz)
             for(int jj=EY; jj<EY+c->ny; ++jj)
             for(int kk=0; kk<=pp->knoz; ++kk)
             {
-                const int qq = fidx(pp,ii,jj,kk);
+                const int qq = fijk(pp,ii,jj,kk);
                 z[qq] += t[qq];
             }
         }

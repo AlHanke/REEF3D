@@ -26,6 +26,7 @@ Author: Hans Bihs
 #include"ghostcell.h"
 #include"solver2D.h"
 #include"sflow_curv.h"
+#include"cell_index.h"
 #include<algorithm>
 
 #define HWL (WL(i,j)>p->A244?WL(i,j):1.0e20)
@@ -842,7 +843,7 @@ void sflow_boussinesq::operators_curv(lexer *p, fdm2D *b, ghostcell *pgc)
 // outermost ghost layers), e2 = e1 turned by 90 deg; on a Cartesian grid (1,0) and (0,1)
 void sflow_boussinesq::basis(lexer *p, int ii, int jj, double &ex, double &ey)
 {
-    const int q = (ii-p->imin)*p->jmax + (jj-p->jmin);
+    const int q = lij(p,ii,jj);
     const int qe = (ii+1<p->imin+p->imax) ? q+p->jmax : q;
     const int qw = (ii-1>=p->imin) ? q-p->jmax : q;
     const double dx = p->XC2D[qe] - p->XC2D[qw];

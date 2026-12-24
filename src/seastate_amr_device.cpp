@@ -31,6 +31,7 @@ Architect: Hans Bihs
 #include"sliceint4.h"
 #include"lexer.h"
 #include"ghostcell.h"
+#include"cell_index.h"
 #include<algorithm>
 #include<atomic>
 #include<cmath>
@@ -173,7 +174,7 @@ bool seastate_amr::device(seastate_device *dev, int from, bool qc, std::string &
     // the cells, in the order of the convergence test (transport_amr: level 0, then parameters)
     std::vector<std::vector<int>> slot(P.size()+1);
     auto gp = [&](int g) {return g<0 ? p0 : P[g]->pp;};
-    auto at = [&](int g, int ci, int cj) {lexer *q = gp(g); return size_t(ci-q->imin)*q->jmax + (cj-q->jmin);};
+    auto at = [&](int g, int ci, int cj) {lexer *q = gp(g); return size_t(lij(q,ci,cj));};
     auto slot_at = [&](int g, int ci, int cj) {return slot[size_t(g+1)][at(g,ci,cj)];};
 
     slot[0].assign(size_t(p->imax)*p->jmax,-1);

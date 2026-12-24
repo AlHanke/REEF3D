@@ -28,6 +28,7 @@ Architect: Hans Bihs
 #include"geo_mesh.h"
 #include"geo_raycast.h"
 #include"geo_grid_solids.h"
+#include"cell_index.h"
 #include<cmath>
 #include<iostream>
 #include<limits>
@@ -198,7 +199,7 @@ void cfd_amr::geom_setup(lexer *p)
         vector<double> v(n,0.0);
         for(int i=0; i<p->knox; ++i)
         for(int j=0; j<p->knoy; ++j)
-        v[(size_t)(i+p->origin_i)*p->gknoy + (j+p->origin_j)] = p->geobed[(i-p->imin)*p->jmax + (j-p->jmin)];
+        v[(size_t)(i+p->origin_i)*p->gknoy + (j+p->origin_j)] = p->geobed[lij(p,i,j)];
         gbed0.assign(n,0.0);
         MPI_Allreduce(v.data(),gbed0.data(),(int)n,MPI_DOUBLE,MPI_SUM,reef3d_comm());
     }
@@ -256,8 +257,6 @@ void cfd_amr::grid_geometry(lexer *pp, fdm *fa, cfd_amr_patch *c)
     const double band = double(geo_band)*h;
     const double band2 = band*band;
 
-    auto cq = [&](int i, int j, int k) { return (i-pp->imin)*pp->jmax*pp->kmax + (j-pp->jmin)*pp->kmax + k-pp->kmin; };
-
     // a triangle in a plane of the domain boundary
     const double eps = 1.0e-6*h;
     auto on_boundary = [&](const double *tx, const double *ty, const double *tz)
@@ -301,7 +300,7 @@ void cfd_amr::grid_geometry(lexer *pp, fdm *fa, cfd_amr_patch *c)
             const int k = geo_cell(pp->ZP,gx.ks,gx.ke,z);
             if(fabs(pp->XP[i+m]-x)>h || fabs(pp->ZP[k+m]-z)>h || (!d2 && fabs(pp->YP[j+m]-y)>h))
             return false;
-            return IOx[cq(i,j,k)]==-1;
+            return IOx[cijk(pp,i,j,k)]==-1;
         };
         auto joint = [&](const double *P, const double *Q, const double *nrm)
         {
@@ -377,11 +376,11 @@ void cfd_amr::grid_geometry(lexer *pp, fdm *fa, cfd_amr_patch *c)
                         if(db<dd) { dd = db; e0 = 1; e1 = 2; }
                         if(dc<dd) { dd = dc; e0 = 0; e1 = 2; }
                     }
-                    if(dd>=dmin[cq(i,0,k)])
+                    if(dd>=dmin[cijk(pp,i,0,k)])
                     continue;
 
                     // inside the solid: the nearest point of the segment, no joint of two entities
-                    if(IO[cq(i,0,k)]==-1)
+                    if(IO[cijk(pp,i,0,k)]==-1)
                     {
                         const double ux = sx[e1]-sx[e0], uz = sz[e1]-sz[e0];
                         const double L2 = ux*ux + uz*uz;
@@ -393,7 +392,7 @@ void cfd_amr::grid_geometry(lexer *pp, fdm *fa, cfd_amr_patch *c)
                     }
                     for(int j=0; j<pp->knoy; ++j)
                     {
-                        double &v = dmin[cq(i,j,k)];
+                        double &v = dmin[cijk(pp,i,j,k)];
                         v = MIN(v,dd);
                     }
                 }
@@ -410,12 +409,12 @@ void cfd_amr::grid_geometry(lexer *pp, fdm *fa, cfd_amr_patch *c)
             {
                 const double dd = geo_raycast::dist2_tri(pp->XP[i+m],pp->YP[j+m],pp->ZP[k+m],
                                                          tx[0],ty[0],tz[0],tx[1],ty[1],tz[1],tx[2],ty[2],tz[2]);
-                double &v = dmin[cq(i,j,k)];
+                double &v = dmin[cijk(pp,i,j,k)];
                 if(dd>=v)
                 continue;
 
                 // inside the solid: the nearest point of the triangle, no joint of two entities
-                if(IO[cq(i,j,k)]==-1)
+                if(IO[cijk(pp,i,j,k)]==-1)
                 {
                     const double P[3] = {pp->XP[i+m],pp->YP[j+m],pp->ZP[k+m]};
                     const double A[3] = {tx[0],ty[0],tz[0]}, B[3] = {tx[1],ty[1],tz[1]}, C[3] = {tx[2],ty[2],tz[2]};
@@ -436,7 +435,7 @@ void cfd_amr::grid_geometry(lexer *pp, fdm *fa, cfd_amr_patch *c)
         for(int j=0; j<pp->knoy; ++j)
         for(int k=0; k<pp->knoz; ++k)
         {
-            const int q = cq(i,j,k);
+            const int q = cijk(pp,i,j,k);
             phi[q] = ((IO[q]==-1) ? -1.0 : 1.0)*((dmin[q]<band2) ? sqrt(dmin[q]) : big);
         }
         }
@@ -451,7 +450,7 @@ void cfd_amr::grid_geometry(lexer *pp, fdm *fa, cfd_amr_patch *c)
         for(int j=0; j<pp->knoy; ++j)
         for(int k=0; k<pp->knoz; ++k)
         {
-            const int q = cq(i,j,k);
+            const int q = cijk(pp,i,j,k);
             if(fabs(phi[q])<0.5*big)
             f.data()[q] = phi[q];
             else
@@ -471,8 +470,6 @@ void cfd_amr::patch_bed(cfd_amr_patch *c, double band, vector<double> &phi)
     const double band2 = band*band;
     const double big = 1.0e30;
     const int gny = p0->gknoy;
-
-    auto cq = [&](int i, int j, int k) { return (i-pp->imin)*pp->jmax*pp->kmax + (j-pp->jmin)*pp->kmax + k-pp->kmin; };
 
     // the vertices along direction d covering [lo,hi]: the level-0 column centres there, one more on
     // each side, and a vertex far outside where the domain ends (the edge column held)
@@ -552,7 +549,7 @@ void cfd_amr::patch_bed(cfd_amr_patch *c, double band, vector<double> &phi)
                 const double dd = dist2_seg(pp->XP[i+m],pp->ZP[k+m],ax,az,bx,bz);
                 for(int j=0; j<pp->knoy; ++j)
                 {
-                    double &v = d2min[cq(i,j,k)];
+                    double &v = d2min[cijk(pp,i,j,k)];
                     v = MIN(v,dd);
                 }
             }
@@ -581,7 +578,7 @@ void cfd_amr::patch_bed(cfd_amr_patch *c, double band, vector<double> &phi)
                 {
                     const double dd = geo_raycast::dist2_tri(pp->XP[i+m],pp->YP[j+m],pp->ZP[k+m],
                                                              X[v[0]],Y[v[0]],Z[v[0]],X[v[1]],Y[v[1]],Z[v[1]],X[v[2]],Y[v[2]],Z[v[2]]);
-                    double &w = d2min[cq(i,j,k)];
+                    double &w = d2min[cijk(pp,i,j,k)];
                     w = MIN(w,dd);
                 }
             }
@@ -613,7 +610,7 @@ void cfd_amr::patch_bed(cfd_amr_patch *c, double band, vector<double> &phi)
 
         for(int k=0; k<pp->knoz; ++k)
         {
-            const int q = cq(i,j,k);
+            const int q = cijk(pp,i,j,k);
             const double s = (pp->ZP[k+m]<z) ? -1.0 : 1.0;
             const double pb = s*((d2min[q]<band2) ? sqrt(d2min[q]) : big);
             phi[q] = MIN(phi[q],pb);

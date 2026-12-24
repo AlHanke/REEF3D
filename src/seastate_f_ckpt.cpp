@@ -59,6 +59,7 @@ Architect: Hans Bihs
 #include"ghostcell.h"
 #include"reefckpt.h"
 #include"reefrun_ckpt.h"
+#include"cell_index.h"
 #include<algorithm>
 #include<cmath>
 #include<cstring>
@@ -441,7 +442,7 @@ void seastate_f::ckpt_write(lexer *p, reefckpt &ck)
                 if(G.e->wet(ii,jj)==1 && ii>=G.ox && ii<G.ox+G.nx && jj>=G.ox && jj<G.ox+G.ny && (*G.cov)(ii,jj)==0)
                 {
                 if(n<dprev.size())
-                dp[id][size_t(ii-pp->imin)*pp->jmax+(jj-pp->jmin)] = dprev[n];
+                dp[id][size_t(lij(pp,ii,jj))] = dprev[n];
                 ++n;
                 }
             }
@@ -489,7 +490,7 @@ void seastate_f::ckpt_write(lexer *p, reefckpt &ck)
         {
             const float *N = G.e->N->spec(ii,jj);
             if(N!=nullptr && G.e->wet(ii,jj)==1)
-            put(G.lev,ii-G.ox+G.I0,jj-G.oy+G.J0,mid ? dp[id][size_t(ii-pp->imin)*pp->jmax+(jj-pp->jmin)] : 0.0,N,G.solv,pp,ii,jj);
+            put(G.lev,ii-G.ox+G.I0,jj-G.oy+G.J0,mid ? dp[id][size_t(lij(pp,ii,jj))] : 0.0,N,G.solv,pp,ii,jj);
         }
     }
 
@@ -600,7 +601,7 @@ bool seastate_f::ckpt_read(lexer *p, ghostcell *pgc, reefckpt &ck, string &msg)
             if(d.g<0)
             d0[size_t(d.ii)*p->knoy+d.jj] = bl[q+3];
             else
-            dp[d.g][size_t(d.ii-pp->imin)*pp->jmax+(d.jj-pp->jmin)] = bl[q+3];
+            dp[d.g][size_t(lij(pp,d.ii,d.jj))] = bl[q+3];
             d.got = true;
         }
     }
@@ -671,7 +672,7 @@ bool seastate_f::ckpt_read(lexer *p, ghostcell *pgc, reefckpt &ck, string &msg)
                 for(int ii=pp->imin; ii<pp->imin+pp->imax; ++ii)
                 for(int jj=pp->jmin; jj<pp->jmin+pp->jmax; ++jj)
                 if(G.e->wet(ii,jj)==1 && ii>=G.ox && ii<G.ox+G.nx && jj>=G.ox && jj<G.ox+G.ny && (*G.cov)(ii,jj)==0)
-                dprev.push_back(dp[id][size_t(ii-pp->imin)*pp->jmax+(jj-pp->jmin)]);
+                dprev.push_back(dp[id][size_t(lij(pp,ii,jj))]);
             }
         }
     }

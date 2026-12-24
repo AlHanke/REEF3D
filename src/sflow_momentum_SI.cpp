@@ -49,6 +49,7 @@ Author: Hans Bihs
 #include"6DOF_sflow.h"
 #include"sflow_forcing.h"
 #include"patchBC_codes.h"
+#include"cell_index.h"
 #include<sys/stat.h>
 #include<sys/types.h>
 #include<algorithm>
@@ -714,7 +715,7 @@ void sflow_momentum_SI::fast_begin(lexer *p, fdm2D *b, ghostcell *pgc)
 
     auto wgt = [&](int a, int c)
     {
-        const int q = (a-p->imin)*p->jmax + c-p->jmin;
+        const int q = lij(p,a,c);
         const double h = WL0(a,c);
 
         if(p->flagslice4[q]<=0 || p->wet[q]!=1 || h<=hd)
@@ -1259,7 +1260,7 @@ void sflow_momentum_SI::mlflux_faces(lexer *p, fdm2D *b, ghostcell *pgc)
     // a fluid cell of the grid or of a neighbouring rank
     auto deep = [&](int a, int c)
     {
-        const int q = (a-p->imin)*p->jmax + c-p->jmin;
+        const int q = lij(p,a,c);
         return p->flagslice4[q]>0 && p->wet[q]==1 && WL0(a,c)>hd;
     };
 
@@ -1353,7 +1354,7 @@ void sflow_momentum_SI::friction(lexer *p, fdm2D *b)
 
     auto deep = [&](int a, int c)
     {
-        const int q = (a-p->imin)*p->jmax + c-p->jmin;
+        const int q = lij(p,a,c);
         return p->flagslice4[q]>0 && p->wet[q]==1 && WL0(a,c)>hd;
     };
 
@@ -2295,7 +2296,7 @@ double sflow_momentum_SI::wall(lexer *p, int ii, int jj, int side)
     if(dwC(ii,jj)>0.5 && sflow_drywall::dry(p,ai,aj))
     return 1.0;
 
-    if(p->flagslice4[(ai-p->imin)*p->jmax + (aj-p->jmin)]>=0)
+    if(p->flagslice4[lij(p,ai,aj)]>=0)
     return 0.0;
 
     return (int(bcS(ii,jj)) & bit) ? 0.0 : 1.0;
@@ -2308,7 +2309,7 @@ void sflow_momentum_SI::src_setup(lexer *p, ghostcell *pgc, sflow_structures *bs
     for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
     for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
     {
-    const int q = (ii-p->imin)*p->jmax + (jj-p->jmin);
+    const int q = lij(p,ii,jj);
     bcA(ii,jj) = (p->flagslice4[q]>0 && p->wet[q]==1 && WL0(ii,jj)>p->A244) ? 1.0 : 0.0;
     }
 
@@ -3451,8 +3452,7 @@ void sflow_momentum_SI::sub_velocity(lexer *p, fdm2D *b, ghostcell *pgc)
     // the head of the flow: there the energy balance, d(u^2/2)/dx = -g d eta/dx, where the flow slows down momentum
     const double dt = p->dt;
 
-    auto id = [&](int a, int c) {return (a-p->imin)*p->jmax + c-p->jmin;};
-    auto nu = [&](int a, int c) {return p->flagslice4[id(a,c)]>0 ? b->eddyv(a,c) : 0.0;};
+    auto nu = [&](int a, int c) {return p->flagslice4[lij(p,a,c)]>0 ? b->eddyv(a,c) : 0.0;};
 
     SLICELOOP1
     {
@@ -3479,8 +3479,8 @@ void sflow_momentum_SI::sub_velocity(lexer *p, fdm2D *b, ghostcell *pgc)
 
         in( rx*0.5*(qxn(i-1,j) + qxn(i,j)),fxU(i-1,j),fabs(qxn(i-1,j))>0.0,ex,dt/p->DXP[IP]);
         in(-rx*0.5*(qxn(i,j) + qxn(i+1,j)),fxU(i+1,j),fabs(qxn(i+1,j))>0.0,ex,dt/p->DXP[IP]);
-        in( ry*0.5*(qyn(i,j-1) + qyn(i+1,j-1)),fxU(i,j-1),Hx(i,j-1)>0.0 && p->flagslice4[id(i,j-1)]>0,ey,0.0);
-        in(-ry*0.5*(qyn(i,j) + qyn(i+1,j)),fxU(i,j+1),Hx(i,j+1)>0.0 && p->flagslice4[id(i,j+1)]>0,ey,0.0);
+        in( ry*0.5*(qyn(i,j-1) + qyn(i+1,j-1)),fxU(i,j-1),Hx(i,j-1)>0.0 && p->flagslice4[lij(p,i,j-1)]>0,ey,0.0);
+        in(-ry*0.5*(qyn(i,j) + qyn(i+1,j)),fxU(i,j+1),Hx(i,j+1)>0.0 && p->flagslice4[lij(p,i,j+1)]>0,ey,0.0);
 
         fxV(i,j) = a/d;
         }
@@ -3511,8 +3511,8 @@ void sflow_momentum_SI::sub_velocity(lexer *p, fdm2D *b, ghostcell *pgc)
 
         in( ry*0.5*(qyn(i,j-1) + qyn(i,j)),fyU(i,j-1),fabs(qyn(i,j-1))>0.0,ey,dt/p->DYP[JP]);
         in(-ry*0.5*(qyn(i,j) + qyn(i,j+1)),fyU(i,j+1),fabs(qyn(i,j+1))>0.0,ey,dt/p->DYP[JP]);
-        in( rx*0.5*(qxn(i-1,j) + qxn(i-1,j+1)),fyU(i-1,j),Hy(i-1,j)>0.0 && p->flagslice4[id(i-1,j)]>0,ex,0.0);
-        in(-rx*0.5*(qxn(i,j) + qxn(i,j+1)),fyU(i+1,j),Hy(i+1,j)>0.0 && p->flagslice4[id(i+1,j)]>0,ex,0.0);
+        in( rx*0.5*(qxn(i-1,j) + qxn(i-1,j+1)),fyU(i-1,j),Hy(i-1,j)>0.0 && p->flagslice4[lij(p,i-1,j)]>0,ex,0.0);
+        in(-rx*0.5*(qxn(i,j) + qxn(i,j+1)),fyU(i+1,j),Hy(i+1,j)>0.0 && p->flagslice4[lij(p,i+1,j)]>0,ex,0.0);
 
         fyV(i,j) = a/d;
         }
@@ -3798,7 +3798,7 @@ double sflow_momentum_SI::flen(lexer *p, int dir, int ii, int jj)
 {
     // length of face i+1/2 (dir 1) or j+1/2 (dir 2) of cell (ii,jj)
     if(p->geo_curv==1)
-    return dir==1 ? p->LEN1[(ii-p->imin)*p->jmax + (jj-p->jmin)] : p->LEN2[(ii-p->imin)*p->jmax + (jj-p->jmin)];
+    return dir==1 ? p->LEN1[lij(p,ii,jj)] : p->LEN2[lij(p,ii,jj)];
 
     if(dir==1)
     return p->j_dir==1 ? p->DYN[jj+marge] : 1.0;
@@ -3821,7 +3821,7 @@ double sflow_momentum_SI::fdn(lexer *p, int dir, int ii, int jj)
 double sflow_momentum_SI::carea(lexer *p, int ii, int jj)
 {
     if(p->geo_curv==1)
-    return p->AREA2D[(ii-p->imin)*p->jmax + (jj-p->jmin)];
+    return p->AREA2D[lij(p,ii,jj)];
 
     return p->DXN[ii+marge]*p->DYN[jj+marge];
 }

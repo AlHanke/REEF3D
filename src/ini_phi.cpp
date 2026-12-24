@@ -194,7 +194,7 @@ void initialize::iniphi(lexer* p, fdm* a, ghostcell* pgc)
         LOOP
         {
         a->phi(i,j,k)=p->F60-p->pos_z();
-        smooth[cell_index(p,i,j,k)]=1;
+        smooth[cijk(p,i,j,k)]=1;
         }
 
         p->phimean=p->F60;
@@ -212,7 +212,7 @@ void initialize::iniphi(lexer* p, fdm* a, ghostcell* pgc)
         if(p->pos_x() > p->F63)
         {
         a->phi(i,j,k)=(slope*(p->pos_x()-p->F63) + p->phimean - p->pos_z())/sqrt(1.0+slope*slope);
-        smooth[cell_index(p,i,j,k)]=1;
+        smooth[cijk(p,i,j,k)]=1;
         }
     }
 
@@ -275,7 +275,7 @@ void initialize::iniphi(lexer* p, fdm* a, ghostcell* pgc)
 double initialize::heaviside_ini(lexer *p, fdm *a)
 {
     const double f = a->phi(i,j,k);
-    const double s = smooth[cell_index(p,i,j,k)] ? f : (f>0.0 ? 1.0 : (f<0.0 ? -1.0 : 0.0));
+    const double s = smooth[cijk(p,i,j,k)] ? f : (f>0.0 ? 1.0 : (f<0.0 ? -1.0 : 0.0));
 
     return heaviside(s,interface_width(p,a->phi,i,j,k));
 }
@@ -321,7 +321,7 @@ void initialize::iniphi_box(lexer* p, fdm *a, ghostcell* pgc)
         add(a->phi(i,j,k), d);
 
         if(d>0.0)
-        smooth[cell_index(p,i,j,k)]=0;
+        smooth[cijk(p,i,j,k)]=0;
         }
     }
 	
@@ -340,7 +340,7 @@ void initialize::iniphi_box(lexer* p, fdm *a, ghostcell* pgc)
         cut(a->phi(i,j,k), d);
 
         if(d>0.0)
-        smooth[cell_index(p,i,j,k)]=0;
+        smooth[cijk(p,i,j,k)]=0;
         }
     }
 	
@@ -361,7 +361,7 @@ void initialize::iniphi_box(lexer* p, fdm *a, ghostcell* pgc)
         a->phi(i,j,k) = std::max(std::min(a->phi(i,j,k),-dc), std::min(dc,p->F72_h[qn]-p->pos_z()));
 
         if(dc>0.0)
-        smooth[cell_index(p,i,j,k)]=1;
+        smooth[cijk(p,i,j,k)]=1;
         }
 	}
 }
@@ -396,7 +396,7 @@ static void iniphi_wedge_add(lexer *p, fdm *a, double xs, double xe, double ys, 
     add(a->phi(i,j,k), d);
 
     if(d>0.0)
-    smooth[cell_index(p,i,j,k)]=0;
+    smooth[cijk(p,i,j,k)]=0;
     }
 }
 

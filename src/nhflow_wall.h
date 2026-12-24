@@ -51,6 +51,7 @@ Architect: Hans Bihs
 #include"fdm_nhf.h"
 #include"increment.h"
 #include"nhflow_thinbody.h"
+#include"cell_index.h"
 #include<cmath>
 
 inline void nhflow_wall_faces(lexer *p, int i, int j, int k, int *w)
@@ -75,7 +76,7 @@ inline void nhflow_turb_solid(lexer *p, fdm_nhf *d, int i, int j, int k, int *w)
 
     auto land = [&](int a, int b)
     {
-        const int q = (i+a-p->imin)*p->jmax + (j+b-p->jmin);
+        const int q = lij(p,i+a,j+b);
         return deep && p->flagslice4[q]>0 && p->wet[q]==0 && d->bed(i+a,j+b) > level;
     };
 

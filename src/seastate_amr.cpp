@@ -37,6 +37,7 @@ Architect: Hans Bihs
 #include"slice4.h"
 #include"sliceint4.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"ghostcell.h"
 #include"reefckpt.h"
 #include<algorithm>
@@ -349,7 +350,7 @@ void seastate_amr::environment(seastate_amr_patch &c)
     {
     const int I = ii-EXT+c.I0, J = jj-EXT+c.J0;
     const bool inside = I>=0 && I<gnx && J>=0 && J<gny;
-    const int fl = pp->flagslice4[(ii-pp->imin)*pp->jmax + (jj-pp->jmin)];
+    const int fl = pp->flagslice4[lij(pp,ii,jj)];
 
     double bed;
     if(L0.bathy!=nullptr)
@@ -524,7 +525,7 @@ void seastate_amr::regrid_static(ghostcell*)
     for(int ii=pp->imin; ii<pp->imin+pp->imax; ++ii)
     for(int jj=pp->jmin; jj<pp->jmin+pp->jmax; ++jj)
     if(ii<EXT-rw || ii>EXT+c->nx-1+rw || jj<EXT-rw || jj>EXT+c->ny-1+rw)
-    mask[size_t(ii-pp->imin)*pp->jmax + (jj-pp->jmin)] = 0;
+    mask[size_t(lij(pp,ii,jj))] = 0;
 
     const int ptile = 2;
     c->e->N  = new seastate_store(pp->imin,pp->jmin,pp->imax,pp->jmax,nbin,ptile);

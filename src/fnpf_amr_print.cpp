@@ -25,6 +25,7 @@ Architect: Hans Bihs
 #include"fnpf_amr.h"
 #include"fnpf_amr_fill.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm_fnpf.h"
 #include"ghostcell.h"
 #include"lagoon_output.h"
@@ -40,11 +41,6 @@ Architect: Hans Bihs
 //  u, v, w (the top node of the sigma grid, as REEF3D_FNPF_VTP_FSF's velocity; LAGOON joins them
 //  into the vector, as SFLOW's) and bed. P 18: the grids also in the LAGOON store (P 18 1:
 //  instead of the .vtr and .vtm files).
-
-namespace
-{
-inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
-}
 
 void fnpf_amr::print(lexer *p, fdm_fnpf *c, ghostcell *pgc)
 {
@@ -277,7 +273,7 @@ void fnpf_amr::write_vtr0(lexer *p, fdm_fnpf *c)
         for(int jj=0; jj<ny; ++jj)
         {
             for(int ii=0; ii<nx; ++ii)
-            out<<setprecision(17)<<A[fidx(p,ii,jj,p->knoz)]<<" ";
+            out<<setprecision(17)<<A[fijk(p,ii,jj,p->knoz)]<<" ";
             out<<"\n";
         }
         out<<"</DataArray>\n";
@@ -334,7 +330,7 @@ void fnpf_amr::write_vtr(lexer *p, fnpf_amr_patch &c, int id)
         for(int jj=EY; jj<EY+c.ny; ++jj)
         {
             for(int ii=EXT; ii<EXT+c.nx; ++ii)
-            out<<setprecision(17)<<A[fidx(pp,ii,jj,pp->knoz)]<<" ";
+            out<<setprecision(17)<<A[fijk(pp,ii,jj,pp->knoz)]<<" ";
             out<<"\n";
         }
         out<<"</DataArray>\n";
@@ -386,7 +382,7 @@ bool fnpf_amr::print_lagoon(lexer *p, fdm_fnpf *c, ghostcell *pgc)
         {
             for(int jj=j0; jj<j0+ny; ++jj)
             for(int ii=i0; ii<i0+nx; ++ii)
-            g.values.push_back(A[fidx(q,ii,jj,q->knoz)]);
+            g.values.push_back(A[fijk(q,ii,jj,q->knoz)]);
         };
         field(f->eta,0.0);
         field(f->eta,p->wd);

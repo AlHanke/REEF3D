@@ -236,6 +236,8 @@ struct reefamr_comms_off
     ~reefamr_comms_off();
 };
 
+using comms_off = reefamr_comms_off;
+
 class reefamr : public increment
 {
     friend class nhflow_device_mb;     // the multi-block grid on a device (N 60): the grids, their fills

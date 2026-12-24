@@ -29,6 +29,7 @@ Architect: Hans Bihs
 #include"lexer.h"
 #include"ghostcell.h"
 #include"seastate_implicit.h"
+#include"cell_index.h"
 #include<algorithm>
 #include<functional>
 #include<vector>
@@ -66,7 +67,7 @@ void seastate_f::parameters(lexer *p, ghostcell *pgc)
             e->spread(i,j) = sp.spread;
 
                 // interior cells: totals
-                if(i>=0 && i<p->knox && j>=0 && j<p->knoy && p->flagslice4[(i-p->imin)*p->jmax + (j-p->jmin)]>0)
+                if(i>=0 && i<p->knox && j>=0 && j<p->knoy && p->flagslice4[lij(p,i,j)]>0)
                 {
                 const size_t c = size_t(i+p->margin)*nj + (j+p->margin);
                 em[c] = sp.m0*p->DXN[i+increment::marge]*p->DYN[j+increment::marge];

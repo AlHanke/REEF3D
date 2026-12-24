@@ -33,6 +33,7 @@ Architect: Hans Bihs
 #include"met_file.h"
 #include"met_drag.h"
 #include"ioflow.h"
+#include"cell_index.h"
 #include<chrono>
 #include<unordered_map>
 #include<cmath>
@@ -287,7 +288,7 @@ std::string sflow_device::unsupported(lexer *p,fdm2D *b,ioflow *pflow)
 
         for(int i=0;i<p->knox;++i)
         for(int j=0;j<p->knoy;++j)
-        if(p->flagslice4[(i-p->imin)*p->jmax + (j-p->jmin)]<0)
+        if(p->flagslice4[lij(p,i,j)]<0)
         return "curvilinear grids (G 50) with solids inside the grid";
 
         //  B 60: the inflow on the x- side, the outflow on the x+ side (vel_bc: ioside_in, ioside_out)

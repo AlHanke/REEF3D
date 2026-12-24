@@ -22,6 +22,7 @@ Author: Hans Bihs
 
 #include"sflow_amr.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm2D.h"
 #include"ghostcell.h"
 #include"slice.h"
@@ -66,10 +67,6 @@ Author: Hans Bihs
 
 namespace
 {
-inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
-
-typedef reefamr_comms_off comms_off;
-
 // Krylov vectors per grid (reefamr_krylov.h)
 enum { NR=REEFAMR_NR, NRH=REEFAMR_NRH, NPV=REEFAMR_NPV, NVV=REEFAMR_NVV, NS=REEFAMR_NS, NT=REEFAMR_NT,
        NPH=REEFAMR_NPH, NSH=REEFAMR_NSH, NTMP=REEFAMR_NTMP, NVEC=REEFAMR_NVEC };

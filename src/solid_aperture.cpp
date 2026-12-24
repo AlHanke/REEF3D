@@ -30,6 +30,7 @@ Architect: Hans Bihs
 #include"geo_mesh.h"
 #include"geo_raycast.h"
 #include"geo_grid_solids.h"
+#include"cell_index.h"
 #include<vector>
 #include<limits>
 #include<algorithm>
@@ -125,8 +126,6 @@ bool solid_distance(lexer *p, std::vector<double> &sd)
     const double band = double(solid_band)*h;
     const double band2 = band*band;
 
-    auto cq = [&](int i, int j, int k) { return (i-p->imin)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin; };
-
     // a triangle in a plane of the domain boundary is no surface between fluid and solid
     const double eps = 1.0e-6*h;
     auto on_boundary = [&](const double *tx, const double *ty, const double *tz)
@@ -186,7 +185,7 @@ bool solid_distance(lexer *p, std::vector<double> &sd)
                     dd = std::min(dd,seg_dist2(px,pz,sx[1],sz[1],sx[2],sz[2]));
                     dd = std::min(dd,seg_dist2(px,pz,sx[0],sz[0],sx[2],sz[2]));
                 }
-                double &v = dmin[cq(i,0,k)];
+                double &v = dmin[cijk(p,i,0,k)];
                 v = std::min(v,dd);
             }
             continue;
@@ -202,7 +201,7 @@ bool solid_distance(lexer *p, std::vector<double> &sd)
         {
             const double dd = geo_raycast::dist2_tri(p->XP[i+m],p->YP[j+m],p->ZP[k+m],
                                                      tx[0],ty[0],tz[0],tx[1],ty[1],tz[1],tx[2],ty[2],tz[2]);
-            double &v = dmin[cq(i,j,k)];
+            double &v = dmin[cijk(p,i,j,k)];
             v = std::min(v,dd);
         }
     }
@@ -212,7 +211,7 @@ bool solid_distance(lexer *p, std::vector<double> &sd)
     for(int j=j0; j<j1; ++j)
     for(int k=k0; k<k1; ++k)
     {
-        const int q = cq(i,j,k);
+        const int q = cijk(p,i,j,k);
         sd[q] = ((IO[q]==-1) ? -1.0 : 1.0)*((dmin[q]<band2) ? sqrt(dmin[q]) : band);
     }
 
@@ -282,7 +281,6 @@ void solid_aperture_update(lexer *p, fdm *a, ghostcell *pgc)
     // rank: open fractions 0 and 0.32 at the periodic face, 0.3 and 0.7 inside; U_b+ 17.4 against 23.5)
     if(exact)
     {
-        auto q = [&](int ii, int jj, int kk) { return (ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin; };
         const int ja0 = jd ? p->jmin : 0, ja1 = jd ? p->jmin+p->jmax : 1;
 
         if(p->periodic1==1)
@@ -290,8 +288,8 @@ void solid_aperture_update(lexer *p, fdm *a, ghostcell *pgc)
         for(int kk=p->kmin; kk<p->kmin+p->kmax; ++kk)
         for(int n=1; n<=3; ++n)
         {
-            sd[q(-n,jj,kk)] = sd[q(p->knox-n,jj,kk)];
-            sd[q(p->knox-1+n,jj,kk)] = sd[q(n-1,jj,kk)];
+            sd[cijk(p,-n,jj,kk)] = sd[cijk(p,p->knox-n,jj,kk)];
+            sd[cijk(p,p->knox-1+n,jj,kk)] = sd[cijk(p,n-1,jj,kk)];
         }
 
         if(p->periodic2==1 && jd)
@@ -299,8 +297,8 @@ void solid_aperture_update(lexer *p, fdm *a, ghostcell *pgc)
         for(int kk=p->kmin; kk<p->kmin+p->kmax; ++kk)
         for(int n=1; n<=3; ++n)
         {
-            sd[q(ii,-n,kk)] = sd[q(ii,p->knoy-n,kk)];
-            sd[q(ii,p->knoy-1+n,kk)] = sd[q(ii,n-1,kk)];
+            sd[cijk(p,ii,-n,kk)] = sd[cijk(p,ii,p->knoy-n,kk)];
+            sd[cijk(p,ii,p->knoy-1+n,kk)] = sd[cijk(p,ii,n-1,kk)];
         }
 
         if(p->periodic3==1)
@@ -308,8 +306,8 @@ void solid_aperture_update(lexer *p, fdm *a, ghostcell *pgc)
         for(int jj=ja0; jj<ja1; ++jj)
         for(int n=1; n<=3; ++n)
         {
-            sd[q(ii,jj,-n)] = sd[q(ii,jj,p->knoz-n)];
-            sd[q(ii,jj,p->knoz-1+n)] = sd[q(ii,jj,n-1)];
+            sd[cijk(p,ii,jj,-n)] = sd[cijk(p,ii,jj,p->knoz-n)];
+            sd[cijk(p,ii,jj,p->knoz-1+n)] = sd[cijk(p,ii,jj,n-1)];
         }
     }
 
@@ -334,7 +332,7 @@ void solid_aperture_update(lexer *p, fdm *a, ghostcell *pgc)
         else
         jj = 0;
 
-        const double fs = !solids ? 0.0 : (exact ? sd[(ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin] : a->solid(ii,jj,kk));
+        const double fs = !solids ? 0.0 : (exact ? sd[cijk(p,ii,jj,kk)] : a->solid(ii,jj,kk));
 
         double f;
         if(solids && bed)

@@ -29,6 +29,7 @@ Architect: Hans Bihs
 #include"matrix2D.h"
 #include"vec2D.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm2D.h"
 #include"ghostcell.h"
 #include"increment.h"
@@ -59,10 +60,6 @@ Architect: Hans Bihs
 
 namespace
 {
-typedef reefamr_comms_off comms_off;
-
-inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
-
 // a patch kernel: no exchange, local reductions, no screen output of the model
 struct tscope
 {
@@ -125,7 +122,7 @@ private:
     sflow_bicgstab bs;
 };
 
-const int NTF = 3;      // k, epsilon/omega, eddy viscosity
+    constexpr int NTF = 3;      // k, epsilon/omega, eddy viscosity
 }
 
 sflow_turb_io* sflow_amr::tio(int g)

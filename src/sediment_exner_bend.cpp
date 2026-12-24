@@ -322,7 +322,7 @@ double sediment_exner::bend_flux(lexer *p, sediment_fdm *s, int dir, int ii, int
     {
         double nx,ny,len;
         sediment_curv::normal(p,dir,ii,jj,nx,ny,len);
-        const int c0 = sediment_curv::q(p,ii,jj), c1 = sediment_curv::q(p,ia,ja);
+        const int c0 = lij(p,ii,jj), c1 = lij(p,ia,ja);
         dn = (p->XC2D[c1]-p->XC2D[c0])*nx + (p->YC2D[c1]-p->YC2D[c0])*ny;
     }
     else
@@ -392,9 +392,9 @@ double sediment_exner::bend_div(lexer *p, sediment_fdm *s, int ii, int jj)
 
     if(p->geo_curv==1)
     {
-        const int c = sediment_curv::q(p,ii,jj);
-        return (fx2*p->LEN1[c] - fx1*p->LEN1[sediment_curv::q(p,ii-1,jj)]
-              + fy2*p->LEN2[c] - fy1*p->LEN2[sediment_curv::q(p,ii,jj-1)])/p->AREA2D[c];
+        const int c = lij(p,ii,jj);
+        return (fx2*p->LEN1[c] - fx1*p->LEN1[lij(p,ii-1,jj)]
+              + fy2*p->LEN2[c] - fy1*p->LEN2[lij(p,ii,jj-1)])/p->AREA2D[c];
     }
 
     return (fx2-fx1)/p->DXN[ii+marge] + (fy2-fy1)/p->DYN[jj+marge];

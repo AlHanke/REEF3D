@@ -31,6 +31,7 @@ Author: Hans Bihs
 #include"gcsl_yskip.h"
 #include"sflow_bicgstab.h"
 #include"reefckpt.h"
+#include"cell_index.h"
 #include<cmath>
 #include<iomanip>
 #include<fstream>
@@ -501,7 +502,7 @@ void slide2D::ghosts(lexer *p, ghostcell *pgc, slice &H, slice &QX, slice &QY)
 
     const bool ysk = gcsl_yskip(p) || p->j_dir==0;
 
-    auto fl = [p](int ii, int jj){ return p->flagslice4[(ii-p->imin)*p->jmax + (jj-p->jmin)]; };
+    auto fl = [p](int ii, int jj){ return p->flagslice4[lij(p,ii,jj)]; };
 
     for(int n=0; n<p->gcbsl4_count; ++n)
     {
@@ -642,7 +643,7 @@ double slide2D::sub_cell(lexer *p, int ii, int jj)
     // the submerged fraction: 0 subaerial, 1 under more than W 156 of water
     const double wl = (*wWL)(ii,jj);
 
-    if(p->wet[(ii-p->imin)*p->jmax + (jj-p->jmin)]==0 || wl<=wdry)
+    if(p->wet[lij(p,ii,jj)]==0 || wl<=wdry)
     return 0.0;
 
     return MIN(wl/dsub,1.0);

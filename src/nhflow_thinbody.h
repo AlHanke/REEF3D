@@ -28,6 +28,7 @@ Architect: Hans Bihs
 #include"increment.h"
 #include"slice4.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include<functional>
 
 class lexer;
@@ -155,8 +156,8 @@ public:
     // node on the cell's own side (a cut layer would otherwise mix the pressure of both sides of the body)
     inline double pcell(lexer *p, const double *P, int ii, int jj, int kk) const
     {
-        const int q = (ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin;
-        const int f = (ii-p->imin)*p->jmax*p->kmaxF + (jj-p->jmin)*p->kmaxF + kk-p->kmin;
+        const int q = cijk(p,ii,jj,kk);
+        const int f = fijk(p,ii,jj,kk);
         return pw[q]*P[f] + (1.0-pw[q])*P[f+1];
     }
     
@@ -164,13 +165,13 @@ public:
     // equation crossing it)
     inline bool node_cut_x(lexer *p, int ii, int jj, int kk) const
     {
-        const int f = (ii-p->imin)*p->jmax*p->kmaxF + (jj-p->jmin)*p->kmaxF + kk-p->kmin;
+        const int f = fijk(p,ii,jj,kk);
         return sideN[f]*sideN[f+p->jmax*p->kmaxF]<0.0;
     }
     
     inline bool node_cut_y(lexer *p, int ii, int jj, int kk) const
     {
-        const int f = (ii-p->imin)*p->jmax*p->kmaxF + (jj-p->jmin)*p->kmaxF + kk-p->kmin;
+        const int f = fijk(p,ii,jj,kk);
         return sideN[f]*sideN[f+p->kmaxF]<0.0;
     }
     
@@ -178,7 +179,7 @@ public:
     // both cells of that layer lie on the other side of the body than the node (side sN)
     inline double nside(lexer *p, int ii, int jj, int kk) const
     {
-        return sideN[(ii-p->imin)*p->jmax*p->kmaxF + (jj-p->jmin)*p->kmaxF + kk-p->kmin];
+        return sideN[fijk(p,ii,jj,kk)];
     }
     
     inline bool other_side(int qa, int qb, double sN) const
@@ -237,7 +238,7 @@ public:
         if(ikap==nullptr)
         return 1.0;
         
-        const int q = cidx(p,ii,jj,kk), qx = cidx(p,ii+1,jj,kk);
+        const int q = cijk(p,ii,jj,kk), qx = cijk(p,ii+1,jj,kk);
         
         if(kk<=0)
         return 0.5*(ikap[q]+ikap[qx]);
@@ -254,7 +255,7 @@ public:
         if(ikap==nullptr)
         return 1.0;
         
-        const int q = cidx(p,ii,jj,kk), qy = cidx(p,ii,jj+1,kk);
+        const int q = cijk(p,ii,jj,kk), qy = cijk(p,ii,jj+1,kk);
         
         if(kk<=0)
         return 0.5*(ikap[q]+ikap[qy]);
@@ -266,15 +267,10 @@ public:
         return (d0*0.5*(ikap[q-1]+ikap[qy-1]) + d1*0.5*(ikap[q]+ikap[qy]))/(d0+d1);
     }
     
-    inline int cidx(lexer *p, int ii, int jj, int kk) const
-    {
-        return (ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin;
-    }
-    
     // aperture of the x face (i+1/2) of the control volume of node k (upper half of layer k-1, lower half of layer k)
     inline double anode_x(lexer *p, int ii, int jj, int kk) const
     {
-        const int q = cidx(p,ii,jj,kk);
+        const int q = cijk(p,ii,jj,kk);
         
         if(kk<=0)
         return axl[q];
@@ -288,7 +284,7 @@ public:
     
     inline double anode_y(lexer *p, int ii, int jj, int kk) const
     {
-        const int q = cidx(p,ii,jj,kk);
+        const int q = cijk(p,ii,jj,kk);
         
         if(kk<=0)
         return ayl[q];

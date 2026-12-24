@@ -30,6 +30,7 @@ Architect: Hans Bihs
 #include"6DOF_obj_nhflow.h"
 #include"ioflow.h"
 #include"output_folder.h"
+#include"cell_index.h"
 #include<cmath>
 #include<sys/stat.h>
 
@@ -674,7 +675,7 @@ void nhflow_fsf_hull::solve(lexer *p, fdm_nhf *d, ghostcell *pgc, double a, slic
 
     auto add = [&](int ii, int jj, double w, double &s, double &ws)
     {
-        if(p->wet[(ii-p->imin)*p->jmax + (jj-p->jmin)]==0)
+        if(p->wet[lij(p,ii,jj)]==0)
         return;
 
         // free column: Dirichlet 0, the coefficient stays in the diagonal

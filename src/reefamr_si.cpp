@@ -32,6 +32,7 @@ Architect: Hans Bihs
 #include"matrix2D.h"
 #include"vec2D.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"ghostcell.h"
 #include"slice4.h"
 #include<Eigen/Sparse>
@@ -60,10 +61,6 @@ Architect: Hans Bihs
 
 namespace
 {
-inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
-
-typedef reefamr_comms_off comms_off;
-
 // the vectors of a grid
 enum { VB=0, VR=1, VRH=2, VPV=3, VVV=4, VS=5, VT=6, VPH=7, VSH=8, VX=9, VZC=10, VAZ=11, VRT=12, VAG=13, VNV=14 };
 

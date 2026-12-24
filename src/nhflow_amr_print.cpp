@@ -355,13 +355,12 @@ template<class FIELD>
 void amr_fields(lexer *q, fdm_nhf *d, bool wet, FIELD field)
 {
     const int kt = q->knoz-1;
-    auto c3 = [&](int ii, int jj) { return (ii-q->imin)*q->jmax*q->kmax + (jj-q->jmin)*q->kmax + kt-q->kmin; };
 
     field("eta",[&](int ii, int jj) { return d->eta(ii,jj); });
     field("elevation",[&](int ii, int jj) { return d->eta(ii,jj)+q->wd; });
     field("bed",[&](int ii, int jj) { return d->bed(ii,jj); });
-    field("u_top",[&](int ii, int jj) { return d->U[c3(ii,jj)]; });
-    field("v_top",[&](int ii, int jj) { return d->V[c3(ii,jj)]; });
+    field("u_top",[&](int ii, int jj) { return d->U[cijk(q,ii,jj,kt)]; });
+    field("v_top",[&](int ii, int jj) { return d->V[cijk(q,ii,jj,kt)]; });
     // tracers (A 600): depth mean, bottom and top layer
     for(int tr=0; tr<2; ++tr)
     {
@@ -370,23 +369,22 @@ void amr_fields(lexer *q, fdm_nhf *d, bool wet, FIELD field)
         if(C==nullptr)
         continue;
 
-        auto ck = [&](int ii, int jj, int kk) { return (ii-q->imin)*q->jmax*q->kmax + (jj-q->jmin)*q->kmax + kk-q->kmin; };
         auto mean = [&](int ii, int jj)
         {
             double s=0.0;
             for(int kk=0; kk<q->knoz; ++kk)
-            s += q->DZN[kk+increment::marge]*C[ck(ii,jj,kk)];
+            s += q->DZN[kk+increment::marge]*C[cijk(q,ii,jj,kk)];
             return s;
         };
 
         field(tr==0 ? "salinity_mean" : "temperature_mean",mean);
-        field(tr==0 ? "salinity_bottom" : "temperature_bottom",[&](int ii, int jj) { return C[ck(ii,jj,0)]; });
-        field(tr==0 ? "salinity_top" : "temperature_top",[&](int ii, int jj) { return C[ck(ii,jj,q->knoz-1)]; });
+        field(tr==0 ? "salinity_bottom" : "temperature_bottom",[&](int ii, int jj) { return C[cijk(q,ii,jj,0)]; });
+        field(tr==0 ? "salinity_top" : "temperature_top",[&](int ii, int jj) { return C[cijk(q,ii,jj,q->knoz-1)]; });
     }
     // G 30: the wet flag and the water depth
     if(wet)
     {
-    field("wet",[&](int ii, int jj) { return double(q->wet[(ii-q->imin)*q->jmax + (jj-q->jmin)]); });
+    field("wet",[&](int ii, int jj) { return double(q->wet[lij(q,ii,jj)]); });
     field("WL",[&](int ii, int jj) { return d->WL(ii,jj); });
     }
 }

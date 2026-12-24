@@ -33,6 +33,7 @@ Architect: Hans Bihs
 #include"matrix2D.h"
 #include"reefamr_krylov.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm_nhf.h"
 #include"ghostcell.h"
 #include"slice4.h"
@@ -70,11 +71,6 @@ Architect: Hans Bihs
 // they stand for), its discharge is the same on both sides.
 
 using namespace nhflow_amr_detail;
-
-namespace
-{
-typedef reefamr_comms_off comms_off;
-}
 
 nhflow_momentum_SI* nhflow_amr::gsi(int g)
 {
@@ -188,7 +184,7 @@ void nhflow_amr::si_fill3(ghostcell *pgc, int nf, int tag, A arr)
                   {
                       const double *src = arr(f.g,m);
                       for(int k=0; k<K; ++k)
-                      v[m*K+k] = src[cidx(q,f.si,f.sj,k)];
+                      v[m*K+k] = src[cijk(q,f.si,f.sj,k)];
                   }
               },
               [&](reefamr_patch *q, int id, const reefamr_fill &f, const double *w)
@@ -198,7 +194,7 @@ void nhflow_amr::si_fill3(ghostcell *pgc, int nf, int tag, A arr)
                   {
                       double *dst = arr(id,m);
                       for(int k=0; k<K; ++k)
-                      dst[cidx(pp,f.di,f.dj,k)] = w[m*K+k];
+                      dst[cijk(pp,f.di,f.dj,k)] = w[m*K+k];
                   }
               },
               [&](const reefamr_fill &f, const double *w)
@@ -207,7 +203,7 @@ void nhflow_amr::si_fill3(ghostcell *pgc, int nf, int tag, A arr)
                   {
                       double *dst = arr(-1,m);
                       for(int k=0; k<K; ++k)
-                      dst[cidx(p0,f.di,f.dj,k)] = w[m*K+k];
+                      dst[cijk(p0,f.di,f.dj,k)] = w[m*K+k];
                   }
               });
 
@@ -238,7 +234,7 @@ void nhflow_amr::si_fill3(ghostcell *pgc, int nf, int tag, A arr)
                      {
                          const double *src = arr(f.g,m);
                          for(int k=0; k<K; ++k)
-                         v[m*K+k] = src[cidx(q,f.si,f.sj,k)];
+                         v[m*K+k] = src[cijk(q,f.si,f.sj,k)];
                      }
                      return;
                  }
@@ -255,7 +251,7 @@ void nhflow_amr::si_fill3(ghostcell *pgc, int nf, int tag, A arr)
                  {
                      double *dst = arr(id,m);
                      for(int k=0; k<K; ++k)
-                     dst[cidx(pp,f.di,f.dj,k)] = w[m*K+k];
+                     dst[cijk(pp,f.di,f.dj,k)] = w[m*K+k];
                  }
              });
 }
@@ -282,19 +278,19 @@ void nhflow_amr::si_fillF(ghostcell *pgc)
                   lexer *q = glex(f.g);
                   const double *src = gfd(f.g)->omegaF;
                   for(int k=0; k<=K; ++k)
-                  v[k] = src[fidx(q,f.si,f.sj,k)];
+                  v[k] = src[fijk(q,f.si,f.sj,k)];
               },
               [&](reefamr_patch *q, int id, const reefamr_fill &f, const double *w)
               {
                   lexer *pp = q->pp;
                   double *dst = NP(q)->d->omegaF;
                   for(int k=0; k<=K; ++k)
-                  dst[fidx(pp,f.di,f.dj,k)] = w[k];
+                  dst[fijk(pp,f.di,f.dj,k)] = w[k];
               },
               [&](const reefamr_fill &f, const double *w)
               {
                   for(int k=0; k<=K; ++k)
-                  d0->omegaF[fidx(p0,f.di,f.dj,k)] = w[k];
+                  d0->omegaF[fijk(p0,f.di,f.dj,k)] = w[k];
               });
 
     if(p0->mpi_size>1)
@@ -313,7 +309,7 @@ void nhflow_amr::si_fillF(ghostcell *pgc)
                      lexer *q = glex(f.g);
                      const double *src = gfd(f.g)->omegaF;
                      for(int k=0; k<=K; ++k)
-                     v[k] = src[fidx(q,f.si,f.sj,k)];
+                     v[k] = src[fijk(q,f.si,f.sj,k)];
                      return;
                  }
                  if(f.kind==1)
@@ -329,7 +325,7 @@ void nhflow_amr::si_fillF(ghostcell *pgc)
                  lexer *pp = q->pp;
                  double *dst = NP(q)->d->omegaF;
                  for(int k=0; k<=K; ++k)
-                 dst[fidx(pp,f.di,f.dj,k)] = w[k];
+                 dst[fijk(pp,f.di,f.dj,k)] = w[k];
              });
 }
 
@@ -371,7 +367,7 @@ void nhflow_amr::si_hooks(bool on)
             {
                 double *F = (dir==1) ? Fx : Fy;
                 for(int k=0; k<K; ++k)
-                F[cidx(q,fi,fj,k)] = sgn*v[comp*K+k];
+                F[cijk(q,fi,fj,k)] = sgn*v[comp*K+k];
             });
 
             if(g<0 || P[g]->lev<1)
@@ -385,7 +381,7 @@ void nhflow_amr::si_hooks(bool on)
                 double *s = rsm_slot(g,side,r);
                 const double *F = (dir==1) ? Fx : Fy;
                 for(int k=0; k<K; ++k)
-                s[comp*K+k] = F[cidx(q,fi,fj,k)];
+                s[comp*K+k] = F[cijk(q,fi,fj,k)];
             }
         };
     }
@@ -464,8 +460,8 @@ void nhflow_amr::si_match_layers()
             const double *T = (dir==1) ? m->Tx : m->Ty;
             for(int k=0; k<K; ++k)
             {
-                s[k] = Q[cidx(q,fi,fj,k)];
-                s[K+k] = T[cidx(q,fi,fj,k)];
+                s[k] = Q[cijk(q,fi,fj,k)];
+                s[K+k] = T[cijk(q,fi,fj,k)];
             }
             s[2*K] = (dir==1) ? m->qx(fi,fj) : m->qy(fi,fj);
         }
@@ -484,8 +480,8 @@ void nhflow_amr::si_match_layers()
             double *T = (dir==1) ? m->Tx : m->Ty;
             for(int k=0; k<K; ++k)
             {
-                Q[cidx(q,fi,fj,k)] = sgn*v[k];
-                T[cidx(q,fi,fj,k)] = sgn*v[K+k];
+                Q[cijk(q,fi,fj,k)] = sgn*v[k];
+                T[cijk(q,fi,fj,k)] = sgn*v[K+k];
             }
             if(dir==1)
             m->qx(fi,fj) = sgn*v[2*K];
@@ -914,7 +910,7 @@ void nhflow_amr::dt_si_cmin(double cfl, double &cmin, double &hmax)
 
             for(int kk=0; kk<pp->knoz; ++kk)
             {
-                const int n = cidx(pp,ii,jj,kk);
+                const int n = cijk(pp,ii,jj,kk);
 
                 // the Courant number of the flow and the internal speed; A 549 1: the flow up to A549_c
                 cmin = MIN(cmin,nhflow_momentum_SI::adv_cmin(pp,dd->U[n],dd->V[n],ci,ii,jj,cfl));
@@ -1027,7 +1023,7 @@ void nhflow_amr::si_nh_solve(lexer *p, ghostcell *pgc)
         for(int ii=0; ii<c.nx; ++ii)
         for(int jj=0; jj<c.ny; ++jj)
         {
-            const size_t qc = (size_t)(ii-q->imin)*q->jmax + (jj-q->jmin);
+            const size_t qc = (size_t)lij(q,ii,jj);
             if(q->flagslice4[qc]>0)
             {
                 c.cix.push_back(ii);
@@ -1049,7 +1045,7 @@ void nhflow_amr::si_nh_solve(lexer *p, ghostcell *pgc)
         for(int n=0; n<c.N; ++n)
         {
             const int ii = c.cix[n], jj = c.ciy[n];
-            if(c.own[(size_t)ii*c.ny + jj] && m->nAct[(size_t)(ii-q->imin)*q->jmax + (jj-q->jmin)])
+            if(c.own[(size_t)ii*c.ny + jj] && m->nAct[(size_t)lij(q,ii,jj)])
             act = 1;
         }
         if(g<0)
@@ -1415,7 +1411,7 @@ void nhflow_amr::si_nh_solve(lexer *p, ghostcell *pgc)
                 const int ii = c.cix[n], jj = c.ciy[n];
                 if(!c.own[(size_t)ii*c.ny + jj])
                 continue;
-                const size_t qc = (size_t)(ii-q->imin)*q->jmax + (jj-q->jmin);
+                const size_t qc = (size_t)lij(q,ii,jj);
                 const size_t qb = c.off + ((size_t)ii*c.ny + jj)*c.Bg;
                 for(int t=0; t<c.Bg; ++t)
                 b[qb+t] = -c.F0[(size_t)B*n+t]*(t>0 && m->nAct[qc] ? rs : 1.0);
@@ -1447,7 +1443,7 @@ void nhflow_amr::si_nh_solve(lexer *p, ghostcell *pgc)
                 const int ii = c.cix[n], jj = c.ciy[n];
                 if(!c.own[(size_t)ii*c.ny + jj])
                 continue;
-                const size_t qc = (size_t)(ii-q->imin)*q->jmax + (jj-q->jmin);
+                const size_t qc = (size_t)lij(q,ii,jj);
                 const bool coupled = m->Hx(ii,jj)>0.0 || m->Hx(ii-1,jj)>0.0 || (yd && (m->Hy(ii,jj)>0.0 || m->Hy(ii,jj-1)>0.0));
                 const double pn = (x[c.off + ((size_t)ii*c.ny + jj)*c.Bg] + c.d->depth(ii,jj)>0.0 || !coupled) ? 1.0 : 0.0;
                 if(pn!=m->nPw[qc])
@@ -1487,7 +1483,7 @@ void nhflow_amr::si_nh_solve(lexer *p, ghostcell *pgc)
         for(int n=0; n<c.N; ++n)
         {
             const int ii = c.cix[n], jj = c.ciy[n];
-            const size_t qc = (size_t)(ii-c.q->imin)*c.q->jmax + (jj-c.q->jmin);
+            const size_t qc = (size_t)lij(c.q,ii,jj);
             if(c.own[(size_t)ii*c.ny + jj] && c.m->nPw[qc]<0.5)
             ++dry;
         }

@@ -43,11 +43,6 @@ Architect: Hans Bihs
 // its parent (constant in the parent cell).  G 7 1: the sources hold over the level-0 step, the losses act once
 // after it with its time step.
 
-namespace
-{
-typedef reefamr_comms_off comms_off;
-}
-
 hydro_sflow* sflow_amr::hy(int g)
 {
     return (g<0) ? b0->hydro : SP(g)->b->hydro;

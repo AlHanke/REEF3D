@@ -24,6 +24,7 @@ Author: Hans Bihs
 #include"nhflow_amr_fill.h"
 #include"nhflow_momentum_func.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm_nhf.h"
 #include"ghostcell.h"
 #include"nhflow_kepsilon_IM1.h"
@@ -71,17 +72,15 @@ using namespace nhflow_amr_detail;
 
 namespace
 {
-typedef reefamr_comms_off comms_off;
-
 inline double tmmod(double a, double b)
 {
     if(a*b<=0.0)
     return 0.0;
     return fabs(a)<fabs(b) ? a : b;
 }
-
-const int NTF = 5;     // fields: k, epsilon/omega, EV, EV0, d->KIN
 }
+
+constexpr int NTF = 5;     // fields: k, epsilon/omega, EV, EV0, d->KIN
 
 nhflow_amr::tfields nhflow_amr::tget(nhflow_turbulence *t)
 {
@@ -187,7 +186,7 @@ bool nhflow_amr::turb_composite0(lexer *p, fdm_nhf *d, ghostcell *pgc, nhflow_sc
             const bool box = (ii>=i0 && ii<=i1 && jj>=j0 && jj<=j1) && !(g<0 && ring0(ii,jj));
             for(int kk=0; kk<q->knoz; ++kk)
             {
-                const int qq = cidx(q,ii,jj,kk);
+                const int qq = cijk(q,ii,jj,kk);
                 if(q->flag4[qq]<=0)
                 continue;
                 D.aq.push_back(qq);
@@ -340,7 +339,7 @@ void nhflow_amr::turb_fill0(ghostcell *pgc)
         {
             double *a = tfield(g,m);
             for(int k=0; k<K; ++k)
-            a[cidx(q,f.di,f.dj,k)] = w[m*K+k];
+            a[cijk(q,f.di,f.dj,k)] = w[m*K+k];
         }
     };
 
@@ -358,7 +357,7 @@ void nhflow_amr::turb_fill0(ghostcell *pgc)
                   {
                       const double *a = tfield(f.g,m);
                       for(int k=0; k<K; ++k)
-                      v[m*K+k] = a[cidx(q,f.si,f.sj,k)];
+                      v[m*K+k] = a[cijk(q,f.si,f.sj,k)];
                   }
               },
               [&](reefamr_patch *q, int id, const reefamr_fill &f, const double *w) { put(id,f,w); },
@@ -394,7 +393,7 @@ void nhflow_amr::turb_fill(ghostcell *pgc, int l)
                      {
                          const double *a = tfield(f.g,m);
                          for(int k=0; k<K; ++k)
-                         v[m*K+k] = a[cidx(q,f.si,f.sj,k)];
+                         v[m*K+k] = a[cijk(q,f.si,f.sj,k)];
                      }
                      return;
                  }
@@ -409,12 +408,12 @@ void nhflow_amr::turb_fill(ghostcell *pgc, int l)
                          const double *a = tfield(f.g,m);
                          for(int k=0; k<Kc; ++k)
                          {
-                             const double c = a[cidx(q,f.si,f.sj,k)];
+                             const double c = a[cijk(q,f.si,f.sj,k)];
                              double sx = 0.0, sy = 0.0;
                              if(ex)
-                             sx = tmmod(a[cidx(q,f.si+1,f.sj,k)]-c,c-a[cidx(q,f.si-1,f.sj,k)]);
+                             sx = tmmod(a[cijk(q,f.si+1,f.sj,k)]-c,c-a[cijk(q,f.si-1,f.sj,k)]);
                              if(ey)
-                             sy = tmmod(a[cidx(q,f.si,f.sj+1,k)]-c,c-a[cidx(q,f.si,f.sj-1,k)]);
+                             sy = tmmod(a[cijk(q,f.si,f.sj+1,k)]-c,c-a[cijk(q,f.si,f.sj-1,k)]);
                              uc[k] = c + 0.25*f.ox*sx + 0.25*f.oy*sy;
                          }
                          vcell(q,&uc[0],Kc,K/Kc,&v[m*K]);
@@ -431,7 +430,7 @@ void nhflow_amr::turb_fill(ghostcell *pgc, int l)
                  {
                      double *a = tfield(id,m);
                      for(int k=0; k<K; ++k)
-                     a[cidx(pp,f.di,f.dj,k)] = (m<2 || m==4) ? MAX(w[m*K+k],0.0) : w[m*K+k];
+                     a[cijk(pp,f.di,f.dj,k)] = (m<2 || m==4) ? MAX(w[m*K+k],0.0) : w[m*K+k];
                  }
              });
 }
@@ -458,7 +457,7 @@ void nhflow_amr::turb_restrict()
                          {
                              double r = 0.0;
                              for(int kf=fz*kk; kf<fz*kk+fz; ++kf)
-                             r += (sy==0 ? w[0]*f[cidx(pp,i0,j0,kf)]+w[1]*f[cidx(pp,i0+1,j0,kf)] : w[0]*f[cidx(pp,i0,j0,kf)]+w[1]*f[cidx(pp,i0+1,j0,kf)]+w[2]*f[cidx(pp,i0,j0+1,kf)]+w[3]*f[cidx(pp,i0+1,j0+1,kf)]);
+                             r += (sy==0 ? w[0]*f[cijk(pp,i0,j0,kf)]+w[1]*f[cijk(pp,i0+1,j0,kf)] : w[0]*f[cijk(pp,i0,j0,kf)]+w[1]*f[cijk(pp,i0+1,j0,kf)]+w[2]*f[cijk(pp,i0,j0+1,kf)]+w[3]*f[cijk(pp,i0+1,j0+1,kf)]);
                              v[m*K+kk] = r/double(fz);
                          }
                      }
@@ -470,7 +469,7 @@ void nhflow_amr::turb_restrict()
                      {
                          double *f = tfield(B.g,m);
                          for(int kk=0; kk<K; ++kk)
-                         f[cidx(q,B.ic,B.jc,kk)] = v[m*K+kk];
+                         f[cijk(q,B.ic,B.jc,kk)] = v[m*K+kk];
                      }
                  });
     }
@@ -547,12 +546,12 @@ void nhflow_amr::turb_regrid(ghostcell *pgc, int l, vector<reefamr_patch*> &oldP
                           const double *f = tfield(B.g,m);
                           for(int k=0; k<Kc; ++k)
                           {
-                              const double c = f[cidx(q,B.ic,B.jc,k)];
+                              const double c = f[cijk(q,B.ic,B.jc,k)];
                               double sx = 0.0, sy = 0.0;
                               if(ex)
-                              sx = tmmod(f[cidx(q,B.ic+1,B.jc,k)]-c,c-f[cidx(q,B.ic-1,B.jc,k)]);
+                              sx = tmmod(f[cijk(q,B.ic+1,B.jc,k)]-c,c-f[cijk(q,B.ic-1,B.jc,k)]);
                               if(ey)
-                              sy = tmmod(f[cidx(q,B.ic,B.jc+1,k)]-c,c-f[cidx(q,B.ic,B.jc-1,k)]);
+                              sy = tmmod(f[cijk(q,B.ic,B.jc+1,k)]-c,c-f[cijk(q,B.ic,B.jc-1,k)]);
                               uc[k] = c + 0.25*(a==0?-1:1)*sx + 0.25*(b==0?-1:1)*sy;
                           }
                           vcell(q,&uc[0],Kc,K/Kc,&v[((2*a+b)*NTF+m)*K]);
@@ -571,7 +570,7 @@ void nhflow_amr::turb_regrid(ghostcell *pgc, int l, vector<reefamr_patch*> &oldP
                       {
                           double *f = tfield(id,m);
                           for(int kk=0; kk<K; ++kk)
-                          f[cidx(pp,i0+a,j0+b,kk)] = v[((2*a+b)*NTF+m)*K+kk];
+                          f[cijk(pp,i0+a,j0+b,kk)] = v[((2*a+b)*NTF+m)*K+kk];
                       }
                   });
 
@@ -585,7 +584,7 @@ void nhflow_amr::turb_regrid(ghostcell *pgc, int l, vector<reefamr_patch*> &oldP
                 const double *src[NTF] = {tf.k,tf.e,oc->d->EV,oc->d->EV0,oc->d->KIN};
                 for(int m=0; m<NTF; ++m)
                 for(int kk=0; kk<K; ++kk)
-                v[m*K+kk] = src[m][cidx(op,io,jo,kk)];
+                v[m*K+kk] = src[m][cijk(op,io,jo,kk)];
             },
             [&](reefamr_patch *c, int id, int ii, int jj, const double *v)
             {
@@ -594,7 +593,7 @@ void nhflow_amr::turb_regrid(ghostcell *pgc, int l, vector<reefamr_patch*> &oldP
                 {
                     double *f = tfield(id,m);
                     for(int kk=0; kk<K; ++kk)
-                    f[cidx(pp,ii,jj,kk)] = v[m*K+kk];
+                    f[cijk(pp,ii,jj,kk)] = v[m*K+kk];
                 }
             });
 

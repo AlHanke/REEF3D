@@ -25,6 +25,7 @@ Architect: Hans Bihs
 #include"lexer.h"
 #include"fdm_nhf.h"
 #include"ghostcell.h"
+#include"cell_index.h"
 #include<cmath>
 #include<algorithm>
 
@@ -188,7 +189,6 @@ void nhflow_momentum_SI::baroclinic_face(lexer *p, fdm_nhf *d, int dir, int fi, 
     const int rri = dir==1 ? ri+1 : ri, rrj = dir==2 ? rj+1 : rj;
     const double dn = fdn(p,dir,fi,fj);
 
-    auto c3 = [&](int a, int b, int k) { return (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + k-p->kmin; };
     auto zc = [&](int a, int b, int k) { return d->bed(a,b) + p->ZP[k+mg]*d->WL(a,b); };
 
     // the outer columns: fluid (the tracer mask, also deep in the halo and around a block) and wet
@@ -210,16 +210,16 @@ void nhflow_momentum_SI::baroclinic_face(lexer *p, fdm_nhf *d, int dir, int fi, 
 
     for(int k=0; k<K; ++k)
     {
-        const double rL = d->RO[c3(li,lj,k)] - rho0, rR = d->RO[c3(ri,rj,k)] - rho0;
+        const double rL = d->RO[cijk(p,li,lj,k)] - rho0, rR = d->RO[cijk(p,ri,rj,k)] - rho0;
         const double fc = rR - rL, az = zc(ri,rj,k) - zc(li,lj,k);
 
         double v = (rR + rL)*az;
 
         if(sm)
         {
-            const double fl = hl ? rL - (d->RO[c3(lli,llj,k)] - rho0) : fc;
+            const double fl = hl ? rL - (d->RO[cijk(p,lli,llj,k)] - rho0) : fc;
             const double zl = hl ? zc(li,lj,k) - zc(lli,llj,k) : az;
-            const double fr = hr ? (d->RO[c3(rri,rrj,k)] - rho0) - rR : fc;
+            const double fr = hr ? (d->RO[cijk(p,rri,rrj,k)] - rho0) - rR : fc;
             const double zr = hr ? zc(rri,rrj,k) - zc(ri,rj,k) : az;
 
             const double dRl = harm(fl,fc), dRr = harm(fc,fr);
@@ -242,7 +242,6 @@ void nhflow_momentum_SI::baroclinic(lexer *p, fdm_nhf *d)
     const int N = p->imax*p->jmax*(p->kmax+2);
     vector<double> bf(K);
 
-    auto c3 = [&](int a, int b, int k) { return (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + k-p->kmin; };
     auto wetc = [&](int a, int b) { return p->flagslice4[(a-p->imin)*p->jmax + (b-p->jmin)]>0 && d->WL(a,b)>p->A544; };
 
     for(int q=0; q<N; ++q)
@@ -259,7 +258,7 @@ void nhflow_momentum_SI::baroclinic(lexer *p, fdm_nhf *d)
     {
         baroclinic_face(p,d,1,ii,jj,bf.data());
         for(int k=0; k<K; ++k)
-        BFx[c3(ii,jj,k)] = bf[k];
+        BFx[cijk(p,ii,jj,k)] = bf[k];
     }
 
     if(p->j_dir==1)
@@ -269,7 +268,7 @@ void nhflow_momentum_SI::baroclinic(lexer *p, fdm_nhf *d)
     {
         baroclinic_face(p,d,2,ii,jj,bf.data());
         for(int k=0; k<K; ++k)
-        BFy[c3(ii,jj,k)] = bf[k];
+        BFy[cijk(p,ii,jj,k)] = bf[k];
     }
 
     // cells
@@ -318,8 +317,8 @@ void nhflow_momentum_SI::baroclinic(lexer *p, fdm_nhf *d)
 
         for(int k=0; k<K; ++k)
         {
-            const double ga = na>0 ? ((oe?BFx[c3(ii,jj,k)]:0.0) + (ow?BFx[c3(ii-1,jj,k)]:0.0))/(double(na)+wa) : 0.0;
-            const double gb = nb>0 ? ((on?BFy[c3(ii,jj,k)]:0.0) + (os?BFy[c3(ii,jj-1,k)]:0.0))/(double(nb)+wbn) : 0.0;
+            const double ga = na>0 ? ((oe?BFx[cijk(p,ii,jj,k)]:0.0) + (ow?BFx[cijk(p,ii-1,jj,k)]:0.0))/(double(na)+wa) : 0.0;
+            const double gb = nb>0 ? ((on?BFy[cijk(p,ii,jj,k)]:0.0) + (os?BFy[cijk(p,ii,jj-1,k)]:0.0))/(double(nb)+wbn) : 0.0;
             double gx=0.0, gy=0.0;
 
             if(na>0 && nb>0 && fabs(det)>1.0e-3)
@@ -341,8 +340,8 @@ void nhflow_momentum_SI::baroclinic(lexer *p, fdm_nhf *d)
             gy = gb*by;
             }
 
-            Bx[c3(ii,jj,k)] = gx;
-            By[c3(ii,jj,k)] = p->j_dir==1 ? gy : 0.0;
+            Bx[cijk(p,ii,jj,k)] = gx;
+            By[cijk(p,ii,jj,k)] = p->j_dir==1 ? gy : 0.0;
         }
     }
 }

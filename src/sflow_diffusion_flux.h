@@ -37,14 +37,10 @@ Architect: Hans Bihs
 #include"fdm2D.h"
 #include"slice.h"
 #include"increment.h"
+#include"cell_index.h"
 
 namespace sflow_dflux
 {
-    inline int q(lexer *p, int a, int c)
-    {
-        return (a-p->imin)*p->jmax + (c-p->jmin);
-    }
-
     // the viscosity of cell (a,c): molecular, eddy and breaking (A 246 2: A 250 in the breaking cells, A 246 4: vb)
     inline double nu(lexer *p, fdm2D *b, int a, int c)
     {
@@ -61,7 +57,7 @@ namespace sflow_dflux
 
     inline bool fluid(lexer *p, int a, int c)
     {
-        const int k = q(p,a,c);
+        const int k = lij(p,a,c);
         return p->flagslice4[k]>0 && p->wet[k]==1;
     }
 
@@ -69,7 +65,7 @@ namespace sflow_dflux
     // towards a ghost cell (wall, open boundary), else mean(nu) min(h)
     inline double hnu(lexer *p, fdm2D *b, slice &WL, int i, int j, int a, int c)
     {
-        const int k = q(p,a,c);
+        const int k = lij(p,a,c);
         const double hP = WL(i,j)>0.0 ? WL(i,j) : 0.0;
 
         if(p->flagslice4[k]<0)

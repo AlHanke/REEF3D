@@ -133,7 +133,7 @@ void nhflow_momentum_SI::vr_begin(lexer *p, fdm_nhf *d, ghostcell *pgc)
 
     for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
     for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
-    vrPc[(ii-p->imin)*p->jmax + (jj-p->jmin)] = tA(ii,jj)>0.5 ? 1 : 0;
+    vrPc[lij(p,ii,jj)] = tA(ii,jj)>0.5 ? 1 : 0;
 }
 
 void nhflow_momentum_SI::vr_faces(lexer *p, fdm_nhf *d, ghostcell *pgc)

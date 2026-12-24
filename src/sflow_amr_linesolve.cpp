@@ -25,12 +25,12 @@ Author: Hans Bihs
 #include"slice.h"
 #include"matrix2D.h"
 #include"vec2D.h"
+#include"cell_index.h"
 #include<cmath>
 
 void sflow_amr_linesolve::start(lexer *p, ghostcell *pgc, slice &f, matrix2D &M, vec2D &xvec, vec2D &rhs, int var)
 {
     const int nsl = p->imax*p->jmax;
-    auto L = [&](int ii, int jj) { return (ii-p->imin)*p->jmax + (jj-p->jmin); };
 
     id.assign(nsl,-1);
     bool xline=true, yline=true;
@@ -38,7 +38,7 @@ void sflow_amr_linesolve::start(lexer *p, ghostcell *pgc, slice &f, matrix2D &M,
     n=0;
     SLICELOOP4
     {
-    id[L(i,j)] = n;
+    id[lij(p,i,j)] = n;
     if(M.w[n]!=0.0 || M.e[n]!=0.0) xline=false;
     if(M.n[n]!=0.0 || M.s[n]!=0.0) yline=false;
     ++n;
@@ -52,17 +52,17 @@ void sflow_amr_linesolve::start(lexer *p, ghostcell *pgc, slice &f, matrix2D &M,
         {
             int ii,jj;
             cell(k,ii,jj);
-            if(id[L(ii,jj)]<0) { ++k; continue; }
+            if(id[lij(p,ii,jj)]<0) { ++k; continue; }
 
             int k0=k;
-            while(k<len) { cell(k,ii,jj); if(id[L(ii,jj)]<0) break; ++k; }
+            while(k<len) { cell(k,ii,jj); if(id[lij(p,ii,jj)]<0) break; ++k; }
             int m = k-k0;
 
             a.resize(m); bb.resize(m); c.resize(m); d.resize(m);
             for(int q=0; q<m; ++q)
             {
                 cell(k0+q,ii,jj);
-                int r = id[L(ii,jj)];
+                int r = id[lij(p,ii,jj)];
                 a[q]  = xline ? M.s[r] : M.e[r];
                 c[q]  = xline ? M.n[r] : M.w[r];
                 bb[q] = M.p[r];
@@ -118,7 +118,7 @@ void sflow_amr_linesolve::start(lexer *p, ghostcell *pgc, slice &f, matrix2D &M,
             {
                 int ii = pass==0 ? s : p->knox-1-s;
                 int jj = pass==0 ? t : p->knoy-1-t;
-                int r = id[L(ii,jj)];
+                int r = id[lij(p,ii,jj)];
                 if(r<0) continue;
                 double v = (rhs.V[r] - M.n[r]*f(ii+1,jj) - M.s[r]*f(ii-1,jj) - M.w[r]*f(ii,jj+1) - M.e[r]*f(ii,jj-1))/M.p[r];
                 dmax = fmax(dmax,fabs(v-f(ii,jj)));

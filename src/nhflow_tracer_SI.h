@@ -159,8 +159,6 @@ private:
     double displacement(lexer*, int, int) const;
     double face_value(lexer*, int mm, int dir, int ii, int jj, int kk, double T);
     double lim(double a, double b) const;
-    int cidx(lexer*, int, int, int) const;
-    int sidx(lexer*, int, int) const;
     void initial(lexer*, fdm_nhf*);
     double prepare_step(lexer*, fdm_nhf*, int phase);
 

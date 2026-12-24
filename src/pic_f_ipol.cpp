@@ -144,7 +144,7 @@ double pic_f::ipol(lexer *p, field &f, int type, double xp, double yp, double zp
     corner(p,type,xp,yp,zp,i0,j0,k0,tx,ty,tz);
 
     const int sx = p->jmax*p->kmax, sy = p->kmax;
-    const double *V = f.data() + cell_index(p,i0,j0,k0);
+    const double *V = f.data() + cijk(p,i0,j0,k0);
     const double wx[2] = {1.0-tx, tx};
     const double wz[2] = {1.0-tz, tz};
 

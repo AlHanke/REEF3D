@@ -30,6 +30,7 @@ Architect: Hans Bihs
 #include"sflow_fsf.h"
 #include"si_eta2D.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm2D.h"
 #include"ghostcell.h"
 #include<cmath>
@@ -59,16 +60,12 @@ Architect: Hans Bihs
 
 namespace
 {
-inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
-
 inline double mmod(double a, double b)
 {
     if(a*b<=0.0)
     return 0.0;
     return fabs(a)<fabs(b)?a:b;
 }
-
-typedef reefamr_comms_off comms_off;
 }
 
 void sflow_amr::si_attach(sflow_momentum_SI *m)

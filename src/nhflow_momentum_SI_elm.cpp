@@ -24,6 +24,7 @@ Author: Hans Bihs
 #include"lexer.h"
 #include"fdm_nhf.h"
 #include"nhflow_curv.h"
+#include"cell_index.h"
 #include<cmath>
 #include<unordered_map>
 
@@ -100,7 +101,7 @@ bool nhflow_momentum_SI::elm_fluid(lexer *p, int ii, int jj)
     if(p->j_dir==1 && (jj<p->jmin+1 || jj>p->jmin+p->jmax-2))
     return false;
 
-    const int q = (ii-p->imin)*p->jmax + (jj-p->jmin);
+    const int q = lij(p,ii,jj);
 
     return p->flagslice4[q]>0 && p->wet[q]==1 && WL0(ii,jj)>p->A544;
 }
@@ -110,8 +111,6 @@ void nhflow_momentum_SI::elm_departure(lexer *p, fdm_nhf *d)
     const double dt = p->dt;
     const int ii0=i, jj0=j, kk0=k;
 
-    auto c3 = [&](int a, int b, int c) { return (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + c-p->kmin; };
-    auto c2 = [&](int a, int b) { return (a-p->imin)*p->jmax + (b-p->jmin); };
 
     // the open boundary faces: (dir, face i, face j) -> bcf
     std::unordered_map<long long,int> obf;
@@ -136,13 +135,13 @@ void nhflow_momentum_SI::elm_departure(lexer *p, fdm_nhf *d)
 
         if(f1 && f2)
         {
-        u = 0.5*(d->U[c3(a,b,c)] + d->U[c3(a2,b2,c)]);
-        v = 0.5*(d->V[c3(a,b,c)] + d->V[c3(a2,b2,c)]);
+        u = 0.5*(d->U[cijk(p,a,b,c)] + d->U[cijk(p,a2,b2,c)]);
+        v = 0.5*(d->V[cijk(p,a,b,c)] + d->V[cijk(p,a2,b2,c)]);
         }
 
         else if((f1 || f2) && obf.count(fkey(dir,a,b))>0)
         {
-        const int q = f1 ? c3(a,b,c) : c3(a2,b2,c);
+        const int q = f1 ? cijk(p,a,b,c) : cijk(p,a2,b2,c);
         u = d->U[q];
         v = d->V[q];
         }
@@ -154,7 +153,7 @@ void nhflow_momentum_SI::elm_departure(lexer *p, fdm_nhf *d)
         {
         double nx, ny, len;
         nhflow_curv::normal(p,dir,a,b,nx,ny,len);
-        return (u*nx + v*ny)*len/p->AREA2D[c2(ca,cb)];
+        return (u*nx + v*ny)*len/p->AREA2D[lij(p,ca,cb)];
         }
 
         return dir==1 ? u/p->DXN[ca+marge] : v*p->y_dir/p->DYN[cb+marge];
@@ -279,7 +278,7 @@ void nhflow_momentum_SI::elm_departure(lexer *p, fdm_nhf *d)
             if(wh<=0.0 || !elm_fluid(p,ni,nj))
             continue;
 
-            const int q = c3(ni,nj,ck);
+            const int q = cijk(p,ni,nj,ck);
             su += wh*d->U[q];
             sv += wh*d->V[q];
             sw += wh*d->W[q];
@@ -295,7 +294,7 @@ void nhflow_momentum_SI::elm_departure(lexer *p, fdm_nhf *d)
 
         else
         {
-        const int q = c3(ci,cj,ck);
+        const int q = cijk(p,ci,cj,ck);
         ud = d->U[q];
         vd = d->V[q];
         wd = d->W[q];

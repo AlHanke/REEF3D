@@ -26,6 +26,7 @@ Architect: Hans Bihs
 #include"lexer.h"
 #include"slice.h"
 #include"increment.h"
+#include"cell_index.h"
 
 //  The free surface lines (P 52 along x at a y, P 56 along y at an x): the slice value at the
 //  coordinate across the line linear between the cell centres around it, as the gauges
@@ -38,7 +39,7 @@ inline double wsfline_at_y(lexer *p, slice &f, int i, int jn, double y)
     if(p->j_dir==0)
     return f(i,jn);
     const int a = (y>=p->YP[jn+increment::marge]) ? jn : jn-1;
-    auto fl = [&](int jj) { return p->flagslice4[(i-p->imin)*p->jmax + (jj-p->jmin)]>0; };
+    auto fl = [&](int jj) { return p->flagslice4[lij(p,i,jj)]>0; };
     if(!fl(a) || !fl(a+1))
     return f(i,jn);
     const double w = (y - p->YP[a+increment::marge])/(p->YP[a+1+increment::marge] - p->YP[a+increment::marge]);
@@ -49,7 +50,7 @@ inline double wsfline_at_y(lexer *p, slice &f, int i, int jn, double y)
 inline double wsfline_at_x(lexer *p, slice &f, int in, int j, double x)
 {
     const int a = (x>=p->XP[in+increment::marge]) ? in : in-1;
-    auto fl = [&](int ii) { return p->flagslice4[(ii-p->imin)*p->jmax + (j-p->jmin)]>0; };
+    auto fl = [&](int ii) { return p->flagslice4[lij(p,ii,j)]>0; };
     if(!fl(a) || !fl(a+1))
     return f(in,j);
     const double w = (x - p->XP[a+increment::marge])/(p->XP[a+1+increment::marge] - p->XP[a+increment::marge]);

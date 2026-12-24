@@ -29,6 +29,7 @@ Architect: Hans Bihs
 #include"mgcslice1.h"
 #include"mgcslice2.h"
 #include"mgcslice4.h"
+#include"cell_index.h"
 #include<unordered_map>
 #include<algorithm>
 #include<cmath>
@@ -301,7 +302,7 @@ void reefamr3d::cplan_build(r3cplan &X, bool down, vector<vector<int>> &items)
             {
                 const int *I = &rb[rd4[r]+4*m];
                 const int i = I[0]-org[0], j = I[1]-org[1], k = I[2]-org[2];
-                q[m] = (i-p0->imin)*p0->jmax*p0->kmax + (j-p0->jmin)*p0->kmax + k-p0->kmin;
+                q[m] = cijk(p0,i,j,k);
                 t[m] = I[3];
             }
             if(down)
@@ -588,7 +589,6 @@ void reefamr3d::make_shadows(vector<r3patch*> *old, vector<int> &fresh_sh)
 void reefamr3d::fetch_raw(const vector<int> &ids)
 {
     const int m = 3;
-    auto lij = [&](int i, int j) { return (i-p0->imin)*p0->jmax + (j-p0->jmin); };
 
     for(int id : ids)
     {
@@ -714,7 +714,7 @@ void reefamr3d::fetch_raw(const vector<int> &ids)
         vector<vector<double>> ans;
         exchange(req,2,12,[&](const int *I, double *v)
                  {
-                     const int q = lij(I[0]-org[0],I[1]-org[1]);
+                     const int q = lij(p0,I[0]-org[0],I[1]-org[1]);
                      v[0] = p0->flagslice1[q]; v[1] = p0->flagslice2[q]; v[2] = p0->flagslice4[q];
                      v[3] = p0->wet[q]; v[4] = p0->wet_n[q]; v[5] = p0->deep[q];
                      v[6] = p0->solidbed[q]; v[7] = p0->topobed[q]; v[8] = p0->geobed[q];
@@ -2155,8 +2155,6 @@ void reefamr3d::build_lexer(r3patch &c)
 
     // ---- arrays of read_grid
     const int m = pp->margin;
-    auto idx = [&](lexer *q, int ii, int jj, int kk) { return (ii-q->imin)*q->jmax*q->kmax + (jj-q->jmin)*q->kmax + kk-q->kmin; };
-    auto lij = [&](lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); };
 
     pp->flag4.resize();
     pp->Darray(pp->flag_solid,pp->imax*pp->jmax*pp->kmax);
@@ -2205,7 +2203,7 @@ void reefamr3d::build_lexer(r3patch &c)
     {
         int L[3];
         below(ii,jj,kk,L);
-        const int q = idx(pp,ii,jj,kk);
+        const int q = cijk(pp,ii,jj,kk);
         pp->flag4[q] = src ? src->flag4[src->c3(L[0],L[1],L[2])] : p->flag4(L[0],L[1],L[2]);
         pp->flag_solid[q] = 1.0e8;
         pp->flag_topo[q] = 1.0e8;
@@ -2721,7 +2719,7 @@ void reefamr3d::plans()
                 int I[3] = {c->lo[0]+i,c->lo[1]+j,c->lo[2]+k};
                 wrap0(I);
                 const int r = owner0(I);
-                const int qq = (i-q->imin)*q->jmax*q->kmax + (j-q->jmin)*q->kmax + k-q->kmin;
+                const int qq = cijk(q,i,j,k);
                 const int e[6] = {id,qq,I[0],I[1],I[2],0};
                 it[r].insert(it[r].end(),e,e+6);
             }

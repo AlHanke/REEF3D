@@ -23,6 +23,7 @@ Author: Hans Bihs
 #include"ghostcell.h"
 #include"lexer.h"
 #include"fdm.h"
+#include"cell_index.h"
 
 void ghostcell::flagbase(lexer *p, fdm *a)
 {
@@ -68,27 +69,27 @@ void ghostcell::flagbase(lexer *p, fdm *a)
 
     if(p->gcb4[n][3]==1)
     for(q=0;q<p->margin;++q)
-    p->flag5[(i-p->imin-1-q)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin] = bc;
+    p->flag5[cijk(p,i-q-1,j,k)] = bc;
 
     if(p->gcb4[n][3]==2)
     for(q=0;q<p->margin;++q)
-    p->flag5[(i-p->imin)*p->jmax*p->kmax + (j-p->jmin+1+q)*p->kmax + k-p->kmin] = bc;
+    p->flag5[cijk(p,i,j+q+1,k)] = bc;
 
     if(p->gcb4[n][3]==3)
     for(q=0;q<p->margin;++q)
-    p->flag5[(i-p->imin)*p->jmax*p->kmax + (j-p->jmin-1-q)*p->kmax + k-p->kmin] = bc;
+    p->flag5[cijk(p,i,j-q-1,k)] = bc;
 
     if(p->gcb4[n][3]==4)
     for(q=0;q<p->margin;++q)
-    p->flag5[(i-p->imin+1+q)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin] = bc;
+    p->flag5[cijk(p,i+q+1,j,k)] = bc;
 
     if(p->gcb4[n][3]==5)
     for(q=0;q<p->margin;++q)
-    p->flag5[(i-p->imin)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin-1-q] = bc;
+    p->flag5[cijk(p,i,j,k-q-1)] = bc;
 
     if(p->gcb4[n][3]==6)
     for(q=0;q<p->margin;++q)
-    p->flag5[(i-p->imin)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin+1+q] = bc;
+    p->flag5[cijk(p,i,j,k+q+1)] = bc;
     }
 
 
@@ -101,7 +102,7 @@ void ghostcell::flagbase(lexer *p, fdm *a)
     p->flag5[IJK]=-10;
 
         for(q=0;q<paramargin;++q)
-        p->flag5[(i-p->imin-1-q)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin]=-1;
+        p->flag5[cijk(p,i-q-1,j,k)]=-1;
     }
 
     for(n=0;n<p->gcpara2_count;++n)
@@ -113,7 +114,7 @@ void ghostcell::flagbase(lexer *p, fdm *a)
     p->flag5[IJK]=TOPO_FLAG;
 
         for(q=0;q<paramargin;++q)
-        p->flag5[(i-p->imin)*p->jmax*p->kmax + (j-p->jmin+1+q)*p->kmax + k-p->kmin]=-2;
+        p->flag5[cijk(p,i,j+q+1,k)]=-2;
     }
 
     for(n=0;n<p->gcpara3_count;++n)
@@ -125,7 +126,7 @@ void ghostcell::flagbase(lexer *p, fdm *a)
     p->flag5[IJK]=-10;
 
         for(q=0;q<paramargin;++q)
-        p->flag5[(i-p->imin)*p->jmax*p->kmax + (j-p->jmin-1-q)*p->kmax + k-p->kmin]=-3;
+        p->flag5[cijk(p,i,j-q-1,k)]=-3;
     }
 
     for(n=0;n<p->gcpara4_count;++n)
@@ -137,7 +138,7 @@ void ghostcell::flagbase(lexer *p, fdm *a)
     p->flag5[IJK]=-10;
 
         for(q=0;q<paramargin;++q)
-        p->flag5[(i-p->imin+1+q)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin]=-4;
+        p->flag5[cijk(p,i+q+1,j,k)]=-4;
     }
 
     for(n=0;n<p->gcpara5_count;++n)
@@ -149,7 +150,7 @@ void ghostcell::flagbase(lexer *p, fdm *a)
     p->flag5[IJK]=-10;
 
         for(q=0;q<paramargin;++q)
-        p->flag5[(i-p->imin)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin-1-q]=-5;
+        p->flag5[cijk(p,i,j,k-q-1)]=-5;
     }
 
     for(n=0;n<p->gcpara6_count;++n)
@@ -161,7 +162,7 @@ void ghostcell::flagbase(lexer *p, fdm *a)
     p->flag5[IJK]=-10;
 
         for(q=0;q<paramargin;++q)
-        p->flag5[(i-p->imin)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin+1+q]=-6;
+        p->flag5[cijk(p,i,j,k+q+1)]=-6;
 
     }
 
@@ -173,7 +174,7 @@ void ghostcell::flagbase(lexer *p, fdm *a)
     k=p->gcparaco1[n][2];
 
         for(q=0;q<paramargin;++q)
-        p->flag5[(i-p->imin-1-q)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin]=-1;
+        p->flag5[cijk(p,i-q-1,j,k)]=-1;
 
     }
 
@@ -184,7 +185,7 @@ void ghostcell::flagbase(lexer *p, fdm *a)
     k=p->gcparaco2[n][2];
 
         for(q=0;q<paramargin;++q)
-        p->flag5[(i-p->imin)*p->jmax*p->kmax + (j-p->jmin+1+q)*p->kmax + k-p->kmin]=-2;
+        p->flag5[cijk(p,i,j+q+1,k)]=-2;
     }
 
     for(n=0;n<p->gcparaco3_count;++n)
@@ -194,7 +195,7 @@ void ghostcell::flagbase(lexer *p, fdm *a)
     k=p->gcparaco3[n][2];
 
         for(q=0;q<paramargin;++q)
-        p->flag5[(i-p->imin)*p->jmax*p->kmax + (j-p->jmin-1-q)*p->kmax + k-p->kmin]=-3;
+        p->flag5[cijk(p,i,j-q-1,k)]=-3;
     }
 
     for(n=0;n<p->gcparaco4_count;++n)
@@ -204,7 +205,7 @@ void ghostcell::flagbase(lexer *p, fdm *a)
     k=p->gcparaco4[n][2];
 
         for(q=0;q<paramargin;++q)
-        p->flag5[(i-p->imin+1+q)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin]=-4;
+        p->flag5[cijk(p,i+q+1,j,k)]=-4;
     }
 
     for(n=0;n<p->gcparaco5_count;++n)
@@ -214,7 +215,7 @@ void ghostcell::flagbase(lexer *p, fdm *a)
     k=p->gcparaco5[n][2];
 
         for(q=0;q<paramargin;++q)
-        p->flag5[(i-p->imin)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin-1-q]=-5;
+        p->flag5[cijk(p,i,j,k-q-1)]=-5;
     }
 
     for(n=0;n<p->gcparaco6_count;++n)
@@ -224,7 +225,7 @@ void ghostcell::flagbase(lexer *p, fdm *a)
     k=p->gcparaco6[n][2];
 
         for(q=0;q<paramargin;++q)
-        p->flag5[(i-p->imin)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin+1+q]=-6;
+        p->flag5[cijk(p,i,j,k+q+1)]=-6;
     }
 }
 

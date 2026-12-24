@@ -25,6 +25,7 @@ Author: Hans Bihs
 #include"sediment_f.h"
 #include"sediment_exner.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm2D.h"
 #include"ghostcell.h"
 #include"reefamr_sed.h"
@@ -46,8 +47,6 @@ Author: Hans Bihs
 
 namespace
 {
-inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
-
 inline double mmod(double a, double b)
 {
     if(a*b<=0.0)
@@ -149,7 +148,7 @@ void sflow_amr::sed_patch_ini(ghostcell *pgc, sflow_amr_patch &c)
         for(int ii=ia; ii<ie; ++ii)
         for(int jj=EXT; jj<EXT+c.ny; ++jj)
         {
-        const int q = (ii-pp->imin)*pp->jmax + (jj-pp->jmin);
+        const int q = lij(pp,ii,jj);
         c.sed->dfbed_open.push_back(q);
         c.sed->s->DFBED[q] = 1;
         }
@@ -163,7 +162,7 @@ void sflow_amr::sed_patch_ini(ghostcell *pgc, sflow_amr_patch &c)
     for(int jj=pp->jmin; jj<pp->jmin+pp->jmax; ++jj)
     {
         const bool inside = ii>=EXT && ii<EXT+c.nx && jj>=EY && jj<EY+c.ny;
-        const int q = (ii-pp->imin)*pp->jmax + (jj-pp->jmin);
+        const int q = lij(pp,ii,jj);
         if(!inside && pp->flagslice4[q]<0)
         {
         c.sed->dfbed_open.push_back(q);
@@ -295,7 +294,7 @@ void sflow_amr::sed_fill_bed0(ghostcell *pgc)
         for(int n=0; n<pp->gcslout_count; ++n)
         {
             const int ii = pp->gcslout[n][0], jj = pp->gcslout[n][1];
-            if(pp->gcslout[n][3]==4 && pp->wet[(ii-pp->imin)*pp->jmax + (jj-pp->jmin)]==1)
+            if(pp->gcslout[n][3]==4 && pp->wet[lij(pp,ii,jj)]==1)
             for(int q=1; q<=3 && ii+q<pp->imin+pp->imax; ++q)
             {
             pb->eta(ii+q,jj) = pb->eta(ii,jj);

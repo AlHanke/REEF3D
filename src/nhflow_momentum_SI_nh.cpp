@@ -200,7 +200,7 @@ void nhflow_momentum_SI::nh_begin(lexer *p, fdm_nhf *d, ghostcell *pgc)
     for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
     for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
     {
-    const int q=(ii-p->imin)*p->jmax + (jj-p->jmin);
+    const int q=lij(p,ii,jj);
     tS(ii,jj) = (p->flagslice4[q]>0 && p->wet[q]==1 && p->deep[q]==1) ? 1.0 : 0.0;
     }
 
@@ -315,20 +315,20 @@ void nhflow_momentum_SI::nh_prepare(lexer *p, fdm_nhf *d, ghostcell *pgc)
     for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
     for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
     if(!in(ii,jj))
-    nWLh[(ii-p->imin)*p->jmax + (jj-p->jmin)] = MAX(d->WL(ii,gcsl_yrow(p,jj)),0.0);
+    nWLh[lij(p,ii,jj)] = MAX(d->WL(ii,gcsl_yrow(p,jj)),0.0);
 
     // MPI: nWLh of the columns of the neighbouring ranks (nh_faces, the slopes)
     if(p->mpi_size>1)
     {
         for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
         for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
-        tS(ii,jj) = nWLh[(ii-p->imin)*p->jmax + (jj-p->jmin)];
+        tS(ii,jj) = nWLh[lij(p,ii,jj)];
 
         exchange4(p,pgc,tS);
 
         for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
         for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
-        nWLh[(ii-p->imin)*p->jmax + (jj-p->jmin)] = tS(ii,jj);
+        nWLh[lij(p,ii,jj)] = tS(ii,jj);
     }
 
     SLICELOOP4
@@ -444,7 +444,7 @@ void nhflow_momentum_SI::nh_prepare(lexer *p, fdm_nhf *d, ghostcell *pgc)
     // (a column in front of dry land, A 541: one-sided next to the dry cells too, their level is that of the land)
     const bool cl = nhflow_drywall::cliff(p,d,i,j,WL0(i,j));
     auto ok = [&](int a, int c) { return cl ? wt(a,c) : in(a,c); };
-    const unsigned char ws = wSide[(i-p->imin)*p->jmax + (j-p->jmin)];
+    const unsigned char ws = wSide[lij(p,i,j)];
 
     const bool oe = !ok(i+1,j) && (ws&2), ow = !ok(i-1,j) && (ws&1);
     const int ie = (ok(i+1,j) || oe) ? i+1 : i, iw = (ok(i-1,j) || ow) ? i-1 : i;
@@ -455,7 +455,7 @@ void nhflow_momentum_SI::nh_prepare(lexer *p, fdm_nhf *d, ghostcell *pgc)
     nh_curv_metric(p,ie,iw,oe,ow,(ok(i,j+1) || on_) ? j+1 : j,(ok(i,j-1) || os_) ? j-1 : j,on_,os_);
     }
 
-    const double dx = nhcv ? nCL1[(i-p->imin)*p->jmax + (j-p->jmin)] : p->XP[ie+marge] - p->XP[iw+marge];
+    const double dx = nhcv ? nCL1[lij(p,i,j)] : p->XP[ie+marge] - p->XP[iw+marge];
     const double ze = oe ? zob(ie,j,m) : zif(ie,j,m), zw = ow ? zob(iw,j,m) : zif(iw,j,m);
     NSX[PIJK] = dx>0.0 ? nh_lim(ze - zw,dx)/dx : 0.0;
     NSFx[PIJK] = (dx>0.0 && fabs(ze - zw)<nh_max_slope*dx) ? 1.0 : 0.0;
@@ -464,7 +464,7 @@ void nhflow_momentum_SI::nh_prepare(lexer *p, fdm_nhf *d, ghostcell *pgc)
 
         if(m==0)
         {
-        const size_t q = (size_t)((i-p->imin)*p->jmax + (j-p->jmin));
+        const size_t q = (size_t)(lij(p,i,j));
         nSx[2*q]   = oe ? -9 : ie-i;
         nSx[2*q+1] = ow ? -9 : iw-i;
         nSdx[q] = dx;
@@ -474,14 +474,14 @@ void nhflow_momentum_SI::nh_prepare(lexer *p, fdm_nhf *d, ghostcell *pgc)
         {
         const bool on = !ok(i,j+1) && (ws&8), os = !ok(i,j-1) && (ws&4);
         const int jn = (ok(i,j+1) || on) ? j+1 : j, js = (ok(i,j-1) || os) ? j-1 : j;
-        const double dy = nhcv ? nCL2[(i-p->imin)*p->jmax + (j-p->jmin)] : p->YP[jn+marge] - p->YP[js+marge];
+        const double dy = nhcv ? nCL2[lij(p,i,j)] : p->YP[jn+marge] - p->YP[js+marge];
         const double zn = on ? zob(i,jn,m) : zif(i,jn,m), zs = os ? zob(i,js,m) : zif(i,js,m);
         NSY[PIJK] = dy>0.0 ? nh_lim(zn - zs,dy)/dy : 0.0;
         NSFy[PIJK] = (dy>0.0 && fabs(zn - zs)<nh_max_slope*dy) ? 1.0 : 0.0;
 
             if(m==0)
             {
-            const size_t q = (size_t)((i-p->imin)*p->jmax + (j-p->jmin));
+            const size_t q = (size_t)(lij(p,i,j));
             nSy[2*q]   = on ? -9 : jn-j;
             nSy[2*q+1] = os ? -9 : js-j;
             nSdy[q] = dy;
@@ -654,7 +654,7 @@ void nhflow_momentum_SI::nh_eval(lexer *p, fdm_nhf *d, ghostcell *pgc, const std
         const double iH0 = 1.0/H0;
 
         // the interface slopes of the geometry of t^{n+1}: NSX + sig_m (de_e - de_w)/dx, de = eta^{n+1} - eta^n
-        const size_t qc = (size_t)((i-p->imin)*p->jmax + (j-p->jmin));
+        const size_t qc = (size_t)(lij(p,i,j));
         auto de = [&](int di, int dj) { return etaI(i+di,j+dj) - eta0(i+di,j+dj); };
         const double gx = nSdx[qc]>0.0 ? ((nSx[2*qc]>-9 ? de(nSx[2*qc],0) : 0.0) - (nSx[2*qc+1]>-9 ? de(nSx[2*qc+1],0) : 0.0))/nSdx[qc] : 0.0;
         const double gy = (yd && nSdy[qc]>0.0) ? ((nSy[2*qc]>-9 ? de(0,nSy[2*qc]) : 0.0) - (nSy[2*qc+1]>-9 ? de(0,nSy[2*qc+1]) : 0.0))/nSdy[qc] : 0.0;
@@ -769,7 +769,7 @@ void nhflow_momentum_SI::nh_dfaces(lexer *p, fdm_nhf *d, ghostcell *pgc)
     nActG.assign((size_t)p->imax*p->jmax,0.0);
     for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
     for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
-    nActG[(ii-p->imin)*p->jmax + (jj-p->jmin)] = tS(ii,jj);
+    nActG[lij(p,ii,jj)] = tS(ii,jj);
 
     auto act = [&](int a, int c) { return nActG[(a-p->imin)*p->jmax + (c-p->jmin)]>0.5; };
 
@@ -1006,7 +1006,7 @@ void nhflow_momentum_SI::nh_assemble_col(lexer *p, const std::function<void(int,
                 {
                 const double *UU = (tl2 || nhcv) ? nUZx.data() : UHD, *VV = (tl2 || nhcv) ? nUZy.data() : VHD;
                 const double iH = 1.0/H1;
-                const size_t qc = (size_t)((i-p->imin)*p->jmax + (j-p->jmin));
+                const size_t qc = (size_t)(lij(p,i,j));
                 k=kk;
                 const double uk = UU[PIJK]*iH, vk = yd ? VV[PIJK]*iH : 0.0;
                 const double um = kk>0 ? UU[PIJKm1]*iH : uk, vm = kk>0 ? (yd ? VV[PIJKm1]*iH : 0.0) : vk;
@@ -1498,7 +1498,7 @@ void nhflow_momentum_SI::nh_solve_mg(lexer *p, fdm_nhf *d, ghostcell *pgc, const
     nh_dfaces(p,d,pgc);
     nh_assemble_col(p,[&](int ii, int jj, const double *A)
     {
-        const int qq = (ii-p->imin)*p->jmax + (jj-p->jmin);
+        const int qq = lij(p,ii,jj);
         M.set_column(ii,jj,nc==5 ? 5 : 3,A,1,nAct[qq] ? rs : 1.0);
     });
     }
@@ -2033,7 +2033,7 @@ void nhflow_momentum_SI::nh_region(lexer *p, ghostcell *pgc)
     for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
     for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
     {
-        const int q = (ii-p->imin)*p->jmax + (jj-p->jmin);
+        const int q = lij(p,ii,jj);
         const double x = p->geo_curv==1 ? p->XC2D[q] : p->XP[ii+mg];
         const double y = p->geo_curv==1 ? p->YC2D[q] : p->YP[jj+mg];
 
@@ -2146,7 +2146,7 @@ void nhflow_momentum_SI::nh_mb_assemble(lexer *p, fdm_nhf *d, ghostcell *pgc, MP
         if(!own[(size_t)ii*ny + jj])
         return;
 
-        const int qq = (ii-p->imin)*p->jmax + (jj-p->jmin);
+        const int qq = lij(p,ii,jj);
         M.set_column(ii,jj,nd,A,1,nAct[qq] ? rs : 1.0);
 
         if(nhmgs && ii>=sub[0] && ii<sub[0]+sub[2] && jj>=sub[1] && jj<sub[1]+sub[3])

@@ -28,6 +28,7 @@ Author: Hans Bihs
 #include"fdm_nhf.h"
 #include"ghostcell.h"
 #include"slice.h"
+#include"cell_index.h"
 #include<fstream>
 #include<sstream>
 
@@ -177,7 +178,7 @@ void ioflow_amr_block::discharge2D(lexer *p, fdm2D *b, ghostcell *pgc)
 
         if(p->wet[IJ]==1 && p->geo_curv==1)
         {
-        const int qf = (i-1-p->imin)*p->jmax + (j-p->jmin);
+        const int qf = lij(p,i-1,j);
         Ai += p->LEN1[qf]*b->hp(i-1,j);
         continue;
         }
@@ -205,7 +206,7 @@ void ioflow_amr_block::inflow2D(lexer *p, fdm2D *b, ghostcell *pgc, slice &P, sl
         // curvilinear grid: inflow along the normal of the inflow face
         if(p->wet[IJ]==1 && p->geo_curv==1)
         {
-        const int qf = (i-1-p->imin)*p->jmax + (j-p->jmin);
+        const int qf = lij(p,i-1,j);
         const double nx = p->SX1[qf]/p->LEN1[qf], ny = p->SY1[qf]/p->LEN1[qf];
 
         P(i-1,j)=P(i-2,j)=P(i-3,j)=Ui*nx;
@@ -264,7 +265,7 @@ void ioflow_amr_block::qin_nhflow(lexer *p, fdm_nhf *d, double &A, double &Qi)
 
         if(p->geo_curv==1)
         {
-        const int qf = (i-1-p->imin)*p->jmax + (j-p->jmin);
+        const int qf = lij(p,i-1,j);
         A+=p->LEN1[qf]*p->DZN[KP]*d->WL(i-1,j);
         Qi+=p->DZN[KP]*d->WL(i-1,j)*(d->U[Im1JK]*p->SX1[qf] + d->V[Im1JK]*p->SY1[qf]);
         continue;
@@ -339,7 +340,7 @@ void ioflow_amr_block::discharge_nhflow(lexer *p, fdm_nhf *d, ghostcell *pgc)
 // curvilinear grid: the inflow speed in U, UH of the ghost cells turned into the normal of the face (ioflow_f::curv_inflow_dir)
 void ioflow_amr_block::curv_dir(lexer *p, double *U, double *V, double *UH, double *VH)
 {
-    const int qf = (i-1-p->imin)*p->jmax + (j-p->jmin);
+    const int qf = lij(p,i-1,j);
     const double len = p->LEN1[qf];
     const double nx = len>0.0 ? p->SX1[qf]/len : 1.0;
     const double ny = len>0.0 ? p->SY1[qf]/len : 0.0;

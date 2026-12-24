@@ -31,6 +31,7 @@ Architect: Hans Bihs
 #include"nhflow_convection.h"
 #include"nhflow_timestep.h"
 #include"sediment_f.h"
+#include"cell_index.h"
 #include<vector>
 #include<fstream>
 #include<unordered_map>
@@ -362,10 +363,6 @@ private:
 
     fdm_nhf* gfd(int g) { return (g<0) ? d0 : NP(g)->d; }
     nhflow_momentum_func* gmom(int g) { return (g<0) ? mom0 : NP(g)->pmom; }
-    int fidx(lexer *q, int ii, int jj, int kk) const    // FIJK of lexer q
-    { return (ii-q->imin)*q->jmax*q->kmaxF + (jj-q->jmin)*q->kmaxF + kk - q->kmin; }
-    int cidx(lexer *q, int ii, int jj, int kk) const    // IJK of lexer q
-    { return (ii-q->imin)*q->jmax*q->kmax + (jj-q->jmin)*q->kmax + kk - q->kmin; }
 
     // patch lexer: 3D flags, boundary list, sigma arrays
     void build_lexer3D(nhflow_amr_patch&);
@@ -666,7 +663,7 @@ private:
     bool turb_composite0(lexer*, fdm_nhf*, ghostcell*, nhflow_scalar_convection*, nhflow_diffusion*, solver*, ioflow*, vrans_nhflow*);
     int turb_c0count = -1;          // the step of the last composite turbulence of level 0
     void potential(lexer*, ghostcell*);     // I 11: potential flow initialisation over the blocks
-    bool ring0(int ii, int jj) const { return nblk>0 && nring[(ii-p0->imin)*p0->jmax + (jj-p0->jmin)]==1; }
+    bool ring0(int ii, int jj) const { return nblk>0 && nring[lij(p0,ii,jj)]==1; }
 
     // output
     // which cells another grid shows (the leaf cells of mass() are 0): 1 a finer patch covers the cell,

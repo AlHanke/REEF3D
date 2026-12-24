@@ -25,6 +25,7 @@ Author: Hans Bihs
 
 #include"lexer.h"
 #include"fdm_nhf.h"
+#include"cell_index.h"
 
 // NHFLOW porosity POR in the cells below the bed and above the surface of EVERY column of the array:
 // own columns, partition halo, ghost columns beyond the domain and the 2D y-ghost columns.
@@ -38,7 +39,7 @@ inline void nhflow_por_ghost(lexer *p, fdm_nhf *d)
     for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
     for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
     {
-        const int c0 = (ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax - p->kmin;
+        const int c0 = cijk(p,ii,jj,0);
 
         // fluid layers that were never written (ghost and corner columns): open flow
         for(int kk=0; kk<p->knoz; ++kk)

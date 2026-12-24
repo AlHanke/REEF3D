@@ -28,6 +28,7 @@ Architect: Hans Bihs
 #include"density_f.h"
 #include"lexer.h"
 #include"fdm.h"
+#include"cell_index.h"
 #include<vector>
 #include<cstring>
 
@@ -130,12 +131,7 @@ public:
     static bool has(lexer *p, int ii, int jj, int kk)
     {
         return ii>=0 && ii<p->knox && jj>=0 && jj<p->knoy && kk>=0 && kk<p->knoz
-            && p->flag4[(ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin]>0;
-    }
-
-    static size_t at(lexer *p, int ii, int jj, int kk)
-    {
-        return size_t((ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin);
+            && p->flag4[cijk(p,ii,jj,kk)]>0;
     }
 };
 

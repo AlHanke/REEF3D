@@ -113,7 +113,7 @@ void pic_f::wall_values(lexer *p, fdm *a, std::vector<std::pair<int,double>> *va
         for(int j=0; j<p->knoy; ++j)
         for(int k=0; k<p->knoz; ++k)
         {
-            const int g = cell_index(p,i,j,k);
+            const int g = cijk(p,i,j,k);
 
             if(layer[c].empty() || layer[c][g]==0 || !solid_face_closed(p,a,i,j,k,di,dj,dk))
             continue;
@@ -335,7 +335,7 @@ void pic_f::ext_known(lexer *p, fdm *a, field &src, field &dst, int c, bool zero
     for(int i=-fm; i<p->knox+fm-di; ++i)
     for(int j=jlo; j<=jhi-(p->j_dir==1 ? dj : 0); ++j)
     {
-        const int row = cell_index(p,i,j,0);
+        const int row = cijk(p,i,j,0);
 
         for(int k=-fm; k<p->knoz+fm-dk; ++k)
         {
@@ -383,7 +383,7 @@ void pic_f::ext_layer(lexer *p, field &dst, int c, int L, bool zero)
     for(int i=0; i<p->knox; ++i)
     for(int j=0; j<p->knoy; ++j)
     {
-        const int row = cell_index(p,i,j,0);
+        const int row = cijk(p,i,j,0);
 
         for(int k=0; k<p->knoz; ++k)
         {
@@ -437,7 +437,7 @@ void pic_f::ext_carried(lexer *p, fdm *a, field &dst, int c, bool sol)
 
     for(int i=0; i<p->knox; ++i)
     for(int j=0; j<p->knoy; ++j)
-    for(int k=0, row=cell_index(p,i,j,0); k<p->knoz; ++k)
+    for(int k=0, row=cijk(p,i,j,0); k<p->knoz; ++k)
     {
         const int f = row+k;
 
@@ -457,7 +457,7 @@ void pic_f::ext_rest(lexer *p, field &dst, int c)
     for(int i=0; i<p->knox; ++i)
     for(int j=0; j<p->knoy; ++j)
     {
-        const int row = cell_index(p,i,j,0);
+        const int row = cijk(p,i,j,0);
 
         for(int f=row; f<row+p->knoz; ++f)
         if(!kn1[f] && (carried[c].empty() || !carried[c][f]))

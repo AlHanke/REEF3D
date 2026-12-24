@@ -24,6 +24,7 @@ Architect: Hans Bihs
 #include"lexer.h"
 #include"ghostcell.h"
 #include"slice.h"
+#include"cell_index.h"
 #include<cmath>
 #include<algorithm>
 #include<unordered_map>
@@ -260,7 +261,7 @@ bool breaking_crest3d::clampxy(lexer *p, double &x, double &y)
 
 bool breaking_crest3d::wetcell(lexer *p, int ii, int jj)
 {
-    return p->wet[(ii-p->imin)*p->jmax + (jj-p->jmin)]==1;
+    return p->wet[lij(p,ii,jj)]==1;
 }
 
 // distance across one cell along (nx, ny)
@@ -1451,7 +1452,7 @@ void breaking_crest3d::rays(lexer *p, ghostcell *pgc, slice &eta, slice &WL, dou
                 if(pd>rr || sc<sf0 || sc>sf1)
                 continue;
 
-                const int n = (ii-p->imin)*p->jmax + (jj-p->jmin);
+                const int n = lij(p,ii,jj);
 
                 if(p->wet[n]==0)
                 continue;

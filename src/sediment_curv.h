@@ -25,6 +25,7 @@ Author: Hans Bihs
 
 #include"increment.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include<cmath>
 
 class sediment_fdm;
@@ -58,16 +59,11 @@ public:
     // unsupported options are refused
     static void check(lexer*);
 
-    static inline int q(lexer *p, int ii, int jj)
-    {
-        return (ii-p->imin)*p->jmax + (jj-p->jmin);
-    }
-
     // cell area (Cartesian: DXN*DYN)
     static inline double area(lexer *p, int ii, int jj)
     {
         if(p->geo_curv==1)
-        return p->AREA2D[q(p,ii,jj)];
+        return p->AREA2D[lij(p,ii,jj)];
 
         return p->DXN[ii+marge]*p->DYN[jj+marge];
     }
@@ -75,7 +71,7 @@ public:
     // distance between the centres of cell (ii,jj) and (ii+di,jj+dj)
     static inline double dist(lexer *p, int ii, int jj, int di, int dj)
     {
-        const int a = q(p,ii,jj), b = q(p,ii+di,jj+dj);
+        const int a = lij(p,ii,jj), b = lij(p,ii+di,jj+dj);
         const double dx = p->XC2D[b]-p->XC2D[a], dy = p->YC2D[b]-p->YC2D[a];
         return sqrt(dx*dx + dy*dy);
     }
@@ -83,13 +79,13 @@ public:
     // area ratio cell / neighbour (sandslide: a slid height on the receiver)
     static inline double aratio(lexer *p, int ii, int jj, int di, int dj)
     {
-        return p->AREA2D[q(p,ii,jj)]/p->AREA2D[q(p,ii+di,jj+dj)];
+        return p->AREA2D[lij(p,ii,jj)]/p->AREA2D[lij(p,ii+di,jj+dj)];
     }
 
     // unit normal (towards +i / +j) and length of face i+1/2 (dir 1) or j+1/2 (dir 2) of cell (ii,jj)
     static inline void normal(lexer *p, int dir, int ii, int jj, double &nx, double &ny, double &len)
     {
-        const int c = q(p,ii,jj);
+        const int c = lij(p,ii,jj);
         len = (dir==1) ? p->LEN1[c] : p->LEN2[c];
 
         if(len>0.0)

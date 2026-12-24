@@ -24,6 +24,7 @@ Architect: Hans Bihs
 #include"lexer.h"
 #include"fdm_nhf.h"
 #include"ghostcell.h"
+#include"cell_index.h"
 #include<cmath>
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -50,8 +51,7 @@ void nhflow_momentum_SI::nh_curv_metric(lexer *p, int ie, int iw, bool oe, bool 
     // cell (i,j): the vectors between the centres of its neighbours along the two index directions (ie, iw, jn, js:
     // the cells of the slopes of nh_prepare; an open boundary side: the ghost centre at the normal distance of the
     // face along its normal), their lengths L_1, L_2 and the velocity transform T
-    auto lij = [&](int a, int b) { return (a-p->imin)*p->jmax + (b-p->jmin); };
-    const double x0 = p->XC2D[lij(i,j)], y0 = p->YC2D[lij(i,j)];
+    const double x0 = p->XC2D[lij(p,i,j)], y0 = p->YC2D[lij(p,i,j)];
 
     // the vector from the centre of (i,j) to the neighbour across face (fi,fj) of direction dir, sign s
     auto nb = [&](int dir, int a, int b, bool open, int fi, int fj, double s, double &vx, double &vy)
@@ -63,8 +63,8 @@ void nhflow_momentum_SI::nh_curv_metric(lexer *p, int ie, int iw, bool oe, bool 
 
         if(!open)
         {
-        vx = p->XC2D[lij(a,b)] - x0;
-        vy = p->YC2D[lij(a,b)] - y0;
+        vx = p->XC2D[lij(p,a,b)] - x0;
+        vy = p->YC2D[lij(p,a,b)] - y0;
         return;
         }
 
@@ -93,7 +93,7 @@ void nhflow_momentum_SI::nh_curv_metric(lexer *p, int ie, int iw, bool oe, bool 
     fnorm(p,2,i,j,e2x,e2y);
 
     const double det = e1x*e2y - e1y*e2x;
-    const size_t q = (size_t)lij(i,j);
+    const size_t q = (size_t)lij(p,i,j);
 
     nCL1[q] = s1 ? L1 : 0.0;
     nCL2[q] = s2 ? L2 : 0.0;
@@ -123,7 +123,7 @@ void nhflow_momentum_SI::nh_curv_vel(lexer *p)
     SLICELOOP4
     if(p->wet[IJ]==1)
     {
-    const size_t q = (size_t)((i-p->imin)*p->jmax + (j-p->jmin));
+    const size_t q = (size_t)(lij(p,i,j));
 
         for(k=0;k<p->knoz;++k)
         {
@@ -271,7 +271,6 @@ void nhflow_momentum_SI::nh_curv_phi_corr(lexer *p, fdm_nhf *d, ghostcell *pgc)
     auto ps = [&](int a, int c, int kk) { return kk<K ? hoPS[PIX(a,c,kk)] : 0.0; };
 
     const size_t NS = (size_t)p->imax*p->jmax;
-    auto sq = [&](int a, int c) { return (size_t)((a-p->imin)*p->jmax + (c-p->jmin)); };
 
     // the non-orthogonal part of the face derivative of a cell field (in tS, all cells of the grid with the halo)
     std::vector<double> cbx(NS,0.0), cby(NS,0.0), chx(NS,0.0), chy(NS,0.0), cax(NS,0.0), cay(NS,0.0);
@@ -281,10 +280,10 @@ void nhflow_momentum_SI::nh_curv_phi_corr(lexer *p, fdm_nhf *d, ghostcell *pgc)
         exchange4(p,pgc,tS);
 
         SLICELOOP1
-        fx[sq(i,j)] = (Hx(i,j)>0.0 && in(i,j) && in(i+1,j)) ? fcorr(p,tS,1,i,j) : 0.0;
+        fx[lij(p,i,j)] = (Hx(i,j)>0.0 && in(i,j) && in(i+1,j)) ? fcorr(p,tS,1,i,j) : 0.0;
 
         SLICELOOP2
-        fy[sq(i,j)] = (Hy(i,j)>0.0 && in(i,j) && in(i,j+1)) ? fcorr(p,tS,2,i,j) : 0.0;
+        fy[lij(p,i,j)] = (Hy(i,j)>0.0 && in(i,j) && in(i,j+1)) ? fcorr(p,tS,2,i,j) : 0.0;
     };
 
     auto fill = [&](const std::function<double(int,int)> &f)
@@ -315,7 +314,7 @@ void nhflow_momentum_SI::nh_curv_phi_corr(lexer *p, fdm_nhf *d, ghostcell *pgc)
         {
         const double hf = 0.5*(hh(i,j) + hh(i+1,j));
         const double fm = 0.5*(ps(i,j,kk) + ps(i+1,j,kk)), um = 0.5*(ps(i,j,kk+1) + ps(i+1,j,kk+1));
-        const size_t q = sq(i,j);
+        const size_t q = lij(p,i,j);
 
         if(hf>1.0e-20)
         NQcx[PIJK] = dt*(Hx(i,j)/hf)/s*(-cax[q] + um*(cbx[q] + su*chx[q]) - fm*(cbx[q] + sl*chx[q]));
@@ -326,7 +325,7 @@ void nhflow_momentum_SI::nh_curv_phi_corr(lexer *p, fdm_nhf *d, ghostcell *pgc)
         {
         const double hf = 0.5*(hh(i,j) + hh(i,j+1));
         const double fm = 0.5*(ps(i,j,kk) + ps(i,j+1,kk)), um = 0.5*(ps(i,j,kk+1) + ps(i,j+1,kk+1));
-        const size_t q = sq(i,j);
+        const size_t q = lij(p,i,j);
 
         if(hf>1.0e-20)
         NQcy[PIJK] = dt*(Hy(i,j)/hf)/s*(-cay[q] + um*(cby[q] + su*chy[q]) - fm*(cby[q] + sl*chy[q]));

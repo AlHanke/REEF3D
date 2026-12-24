@@ -34,6 +34,7 @@ Architect: Hans Bihs
 #include"fnpf_sz_weights.h"
 #include"fnpf_timestep.h"
 #include"fnpf_sigma_col.h"
+#include"cell_index.h"
 #include<unistd.h>
 #include<cstdint>
 #include<cmath>
@@ -559,7 +560,7 @@ void fnpf_device::filter_host(lexer *p, int Eo)
     if(val(FA_RM,2L*i+1)>0.5)
     for(int j=0; j<H0->knoy; ++j)
     {
-        const long q = long(i-p->imin)*p->jmax + (j-p->jmin);
+        const long q = lij(p,i,j);
         const int b = int(val(FA_BRK,q)+0.5);
 
         if((p->A352==1 && b==2) || (p->A352==2 && b==1) || (p->A352==3 && b>=1))
@@ -573,9 +574,8 @@ void fnpf_device::filter_host(lexer *p, int Eo)
 // fnpf_breaking::filter at cell i, j of the slice f (double-float), A 361 outer and A 362 inner iterations
 void fnpf_device::filter_cell(lexer *p, int f, int i, int j)
 {
-    auto qq = [&](int ii, int jj){ return long(ii-p->imin)*p->jmax + (jj-p->jmin); };
-    auto F = [&](int ii, int jj){ return vald(f,qq(ii,jj)); };
-    auto wet = [&](int ii, int jj){ return p->wet[qq(ii,jj)]; };
+    auto F = [&](int ii, int jj){ return vald(f,lij(p,ii,jj)); };
+    auto wet = [&](int ii, int jj){ return p->wet[lij(p,ii,jj)]; };
     const int outer_iter = p->A361, inner_iter = p->A362;
     double he,hw,hn,hs,hp,dhe,dhw,dhn,dhs,dhp,fij;
 
@@ -624,7 +624,7 @@ void fnpf_device::filter_cell(lexer *p, int f, int i, int j)
                     fij += dhp;
                 }
 
-                setd(f,qq(i,j),fij);
+                setd(f,lij(p,i,j),fij);
             }
             return;
         }
@@ -661,7 +661,7 @@ void fnpf_device::filter_cell(lexer *p, int f, int i, int j)
             fij += dhp;
         }
 
-        setd(f,qq(i,j),fij);
+        setd(f,lij(p,i,j),fij);
     }
 }
 
@@ -1003,7 +1003,7 @@ void fnpf_device::wd_bytes0(lexer *p)
     for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
     for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
     {
-        const long q = long(ii-p->imin)*p->jmax + (jj-p->jmin);
+        const long q = long(lij(p,ii,jj));
         int b = B[offB[FB_WD]+q] & ~(1|128);
 
         if(p->wet[q]==1) b |= 1;
@@ -1018,8 +1018,8 @@ void fnpf_device::wd_bytes0(lexer *p)
 void fnpf_device::wd_bytes(lexer *p, int i, int j)
 {
     const int w0 = p->j_dir==1 ? 1 : 0;
-    auto wet = [&](int ii, int jj){ return p->wet[(ii-p->imin)*p->jmax + (jj-p->jmin)]; };
-    const long q = long(i-p->imin)*p->jmax + (j-p->jmin);
+    auto wet = [&](int ii, int jj){ return p->wet[lij(p,ii,jj)]; };
+    const long q = lij(p,i,j);
     int b = B[offB[FB_WD]+q] & (1|128);
 
     if(p->A336==1 && wet(i,j)==1)
@@ -1049,7 +1049,7 @@ void fnpf_device::wd_bytes(lexer *p, int i, int j)
 // A 343 2: 1 may wet and dry (fnpf_fsfbc_wd, wetcoast), 2 wet at the start of the step (lexer::wet_n)
 void fnpf_device::wd_bytes2(lexer *p, int ii, int jj)
 {
-    const long q = long(ii-p->imin)*p->jmax + (jj-p->jmin);
+    const long q = lij(p,ii,jj);
     int b = 0;
 
     if(pfs!=nullptr && pfs->wd_runup(p,ii,jj)==1) b |= 1;
@@ -1061,8 +1061,8 @@ void fnpf_device::wd_bytes2(lexer *p, int ii, int jj)
 // A 343 2: the bed curvature of a wet cell, 0 next to a dry cell (fnpf_fsfbc_wd::fsfdisc); a dry cell keeps its own
 void fnpf_device::wd_bed(lexer *p, int i, int j)
 {
-    auto wet = [&](int ii, int jj){ return p->wet[(ii-p->imin)*p->jmax + (jj-p->jmin)]; };
-    const long q = long(i-p->imin)*p->jmax + (j-p->jmin);
+    auto wet = [&](int ii, int jj){ return p->wet[lij(p,ii,jj)]; };
+    const long q = lij(p,i,j);
 
     if(!dyn || bxr.empty() || wet(i,j)!=1)
     return;

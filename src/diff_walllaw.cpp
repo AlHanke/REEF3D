@@ -24,6 +24,7 @@ Architect: Hans Bihs
 #include"lexer.h"
 #include"bc_noflux.h"
 #include"matrix_diag.h"
+#include"cell_index.h"
 
 diff_walllaw::diff_walllaw() : active(false)
 {
@@ -31,7 +32,7 @@ diff_walllaw::diff_walllaw() : active(false)
 
 long long diff_walllaw::key(lexer *p, int ii, int jj, int kk, int cs) const
 {
-    return ((long long)((ii-p->imin)*p->jmax + (jj-p->jmin))*p->kmax + (kk-p->kmin))*8 + cs;
+    return (long long)(cijk(p,ii,jj,kk))*8 + cs;
 }
 
 static inline bool walllaw_type(int bc)

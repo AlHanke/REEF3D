@@ -34,6 +34,7 @@ Author: Hans Bihs
 #include"seastate_nhflow.h"
 #include"ckpt_registry.h"
 #include"nhflow_breaking_profile.h"
+#include"cell_index.h"
 #include<utility>
 
 nhflow_suspended_IM1::nhflow_suspended_IM1(lexer* p) : ED(p),RT(p),WEM(p),WEV(p),WUM(p),WUV(p),WVM(p),WVV(p),EWB(p),EWX(p),EWD(p),DIVMS(p)
@@ -276,9 +277,6 @@ void nhflow_suspended_IM1::diffusion(lexer *p, fdm_nhf *d)
     const bool ydir = p->j_dir==1;
     const double *C = d->CONC;
     
-    auto c3 = [&](int a, int b, int c) { return (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + c-p->kmin; };
-    auto f3 = [&](int a, int b, int c) { return (a-p->imin)*p->jmax*p->kmaxF + (b-p->jmin)*p->kmaxF + c-p->kmin; };
-    auto c2 = [&](int a, int b) { return (a-p->imin)*p->jmax + (b-p->jmin); };
     
     // a cell of the solve
     auto act = [&](int a, int b, int c)
@@ -286,10 +284,10 @@ void nhflow_suspended_IM1::diffusion(lexer *p, fdm_nhf *d)
         if(c<0 || c>=p->knoz)
         return false;
         
-        return p->flag4(a,b,c)>0 && p->DF[c3(a,b,c)]>0 && WETS[c2(a,b)]==1;
+        return p->flag4(a,b,c)>0 && p->DF[cijk(p,a,b,c)]>0 && WETS[lij(p,a,b)]==1;
     };
     
-    auto eps = [&](int a, int b, int c) { const int q = c3(a,b,c); return esed(p,d,a,b,c,d->VISC[q] + d->EV0[q]); };
+    auto eps = [&](int a, int b, int c) { const int q = cijk(p,a,b,c); return esed(p,d,a,b,c,d->VISC[q] + d->EV0[q]); };
     
     // S 135: the breaking viscosity vb (A 550) in the sediment diffusivity: along the layers (horizontal faces) in full,
     // on the sigma faces (vertical diffusion) with the share S 135; the mixed terms and the sigx, sigy parts of the
@@ -317,8 +315,8 @@ void nhflow_suspended_IM1::diffusion(lexer *p, fdm_nhf *d)
     auto wl  = [&](int a, int b) { return MAX(d->WL(a,b),1.0e-20); };
     
     // sigma slopes at the cell centre
-    auto sxc = [&](int a, int b, int c) { return 0.5*(p->sigx[f3(a,b,c)] + p->sigx[f3(a,b,c+1)]); };
-    auto syc = [&](int a, int b, int c) { return 0.5*(p->sigy[f3(a,b,c)] + p->sigy[f3(a,b,c+1)]); };
+    auto sxc = [&](int a, int b, int c) { return 0.5*(p->sigx[fijk(p,a,b,c)] + p->sigx[fijk(p,a,b,c+1)]); };
+    auto syc = [&](int a, int b, int c) { return 0.5*(p->sigy[fijk(p,a,b,c)] + p->sigy[fijk(p,a,b,c+1)]); };
     
     // gradients at the cell centre: central, one-sided next to cells outside the solve
     auto dcds = [&](int a, int b, int c)
@@ -326,13 +324,13 @@ void nhflow_suspended_IM1::diffusion(lexer *p, fdm_nhf *d)
         const bool up = act(a,b,c+1), dn = act(a,b,c-1);
         
         if(up && dn)
-        return (C[c3(a,b,c+1)] - C[c3(a,b,c-1)])/(p->DZP[c+marge] + p->DZP[c-1+marge]);
+        return (C[cijk(p,a,b,c+1)] - C[cijk(p,a,b,c-1)])/(p->DZP[c+marge] + p->DZP[c-1+marge]);
         
         if(up)
-        return (C[c3(a,b,c+1)] - C[c3(a,b,c)])/p->DZP[c+marge];
+        return (C[cijk(p,a,b,c+1)] - C[cijk(p,a,b,c)])/p->DZP[c+marge];
         
         if(dn)
-        return (C[c3(a,b,c)] - C[c3(a,b,c-1)])/p->DZP[c-1+marge];
+        return (C[cijk(p,a,b,c)] - C[cijk(p,a,b,c-1)])/p->DZP[c-1+marge];
         
         return 0.0;
     };
@@ -342,13 +340,13 @@ void nhflow_suspended_IM1::diffusion(lexer *p, fdm_nhf *d)
         const bool e = act(a+1,b,c), w = act(a-1,b,c);
         
         if(e && w)
-        return (C[c3(a+1,b,c)] - C[c3(a-1,b,c)])/(p->DXP[a+marge] + p->DXP[a-1+marge]);
+        return (C[cijk(p,a+1,b,c)] - C[cijk(p,a-1,b,c)])/(p->DXP[a+marge] + p->DXP[a-1+marge]);
         
         if(e)
-        return (C[c3(a+1,b,c)] - C[c3(a,b,c)])/p->DXP[a+marge];
+        return (C[cijk(p,a+1,b,c)] - C[cijk(p,a,b,c)])/p->DXP[a+marge];
         
         if(w)
-        return (C[c3(a,b,c)] - C[c3(a-1,b,c)])/p->DXP[a-1+marge];
+        return (C[cijk(p,a,b,c)] - C[cijk(p,a-1,b,c)])/p->DXP[a-1+marge];
         
         return 0.0;
     };
@@ -358,13 +356,13 @@ void nhflow_suspended_IM1::diffusion(lexer *p, fdm_nhf *d)
         const bool e = act(a,b+1,c), w = act(a,b-1,c);
         
         if(e && w)
-        return (C[c3(a,b+1,c)] - C[c3(a,b-1,c)])/(p->DYP[b+marge] + p->DYP[b-1+marge]);
+        return (C[cijk(p,a,b+1,c)] - C[cijk(p,a,b-1,c)])/(p->DYP[b+marge] + p->DYP[b-1+marge]);
         
         if(e)
-        return (C[c3(a,b+1,c)] - C[c3(a,b,c)])/p->DYP[b+marge];
+        return (C[cijk(p,a,b+1,c)] - C[cijk(p,a,b,c)])/p->DYP[b+marge];
         
         if(w)
-        return (C[c3(a,b,c)] - C[c3(a,b-1,c)])/p->DYP[b-1+marge];
+        return (C[cijk(p,a,b,c)] - C[cijk(p,a,b-1,c)])/p->DYP[b-1+marge];
         
         return 0.0;
     };
@@ -393,10 +391,10 @@ void nhflow_suspended_IM1::diffusion(lexer *p, fdm_nhf *d)
         if(!act(a,b,c) || !act(a,b,c+1))
         return 0.0;
         
-        double v = p->sigx[f3(a,b,c+1)]*0.5*(dcdx(a,b,c) + dcdx(a,b,c+1));
+        double v = p->sigx[fijk(p,a,b,c+1)]*0.5*(dcdx(a,b,c) + dcdx(a,b,c+1));
         
         if(ydir)
-        v += p->sigy[f3(a,b,c+1)]*0.5*(dcdy(a,b,c) + dcdy(a,b,c+1));
+        v += p->sigy[fijk(p,a,b,c+1)]*0.5*(dcdy(a,b,c) + dcdy(a,b,c+1));
         
         return 0.5*(eps(a,b,c) + eps(a,b,c+1))*v;
     };

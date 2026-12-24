@@ -27,6 +27,7 @@ Author: Alexander Hanke
 #include "fdm_fnpf.h"
 #include "fdm_nhf.h"
 #include "ghostcell.h"
+#include "cell_index.h"
 #include <sys/stat.h>
 
 void vts3D::folder(const char *A10)
@@ -174,7 +175,7 @@ void vts3D::structureWrite(lexer *p, fdm_fnpf *c, std::vector<char> &buffer, siz
         if(p->wet[IJ]==0)
             zcoor=c->bed(i,j);
 
-        if(i+p->origin_i==-1 && j+p->origin_j==-1 && p->wet[(0-p->imin)*p->jmax + (0-p->jmin)]==1)
+        if(i+p->origin_i==-1 && j+p->origin_j==-1 && p->wet[lij(p,0,0)]==1)
             zcoor = p->ZN[KP1]*c->WL(i,j) + c->bed(i,j);
 
 
@@ -211,7 +212,7 @@ void vts3D::structureWrite(lexer *p, fdm_nhf *d, std::vector<char> &buffer, size
         if(p->wet[IJ]==0)
             zcoor=p->sl_ipol4(d->bed);
         
-        if(i+p->origin_i==-1 && j+p->origin_j==-1 && p->wet[(0-p->imin)*p->jmax + (0-p->jmin)]==1)
+        if(i+p->origin_i==-1 && j+p->origin_j==-1 && p->wet[lij(p,0,0)]==1)
             zcoor = p->ZN[KP1]*d->WL(i,j) + d->bed(i,j);
 
         // -- 

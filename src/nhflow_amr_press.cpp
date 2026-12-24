@@ -24,6 +24,7 @@ Architect: Hans Bihs
 #include"reef3d_mpmd.h"
 #include"nhflow_amr_fill.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm_nhf.h"
 #include"ghostcell.h"
 #include"nhflow_pressure.h"
@@ -60,8 +61,6 @@ using namespace nhflow_amr_detail;
 
 namespace
 {
-typedef reefamr_comms_off comms_off;
-
 // N 14 32: the V-cycles of the preconditioner keep their coefficients in float.  reefmg_core then
 // wants the exact fine operator for its own Krylov solver and residual(); the FAC sweep only calls
 // vcycle(), which smooths with the float coefficients, so this one is never used.
@@ -185,7 +184,7 @@ void nhflow_amr::pr_fill_sib(int l, int nm, int tag, SEL sel)
                  if(f.kind==0 && f.g>=0 && P[f.g]->lev==l)
                  {
                      lexer *q = glex(f.g);
-                     const int n0 = fidx(q,f.si,f.sj,0);
+                     const int n0 = fijk(q,f.si,f.sj,0);
                      for(int m=0; m<nm; ++m)
                      {
                          const double *src = sel(m,f.g);
@@ -201,7 +200,7 @@ void nhflow_amr::pr_fill_sib(int l, int nm, int tag, SEL sel)
              {
                  if(!pr_sib(c,f.di,f.dj))
                  return;
-                 const int n0 = fidx(c->pp,f.di,f.dj,0);
+                 const int n0 = fijk(c->pp,f.di,f.dj,0);
                  for(int m=0; m<nm; ++m)
                  {
                      double *dst = sel(m,id);
@@ -229,7 +228,7 @@ void nhflow_amr::pr_kc7_fill()
             for(int jj=EY; jj<EY+c->ny; ++jj)
             for(int kk=0; kk<pp->knoz; ++kk)
             {
-                const int qq = fidx(pp,ii,jj,kk);
+                const int qq = fijk(pp,ii,jj,kk);
                 const int r = c->row[qq];
                 if(r<0)
                 continue;
@@ -251,7 +250,7 @@ void nhflow_amr::pr_rows()
         for(int jj=0; jj<q->knoy; ++jj)
         for(int kk=0; kk<q->knoz; ++kk)
         if(q->flag4(ii,jj,kk)>0)
-        row[fidx(q,ii,jj,kk)] = n++;
+        row[fijk(q,ii,jj,kk)] = n++;
     };
 
     number(p0,rowmap0);
@@ -307,7 +306,7 @@ void nhflow_amr::pr_rows()
 
             for(int kk=0; kk<q->knoz; ++kk)
             {
-                const int qq = fidx(q,ii,jj,kk);
+                const int qq = fijk(q,ii,jj,kk);
                 const int r = row[qq];
                 if(r<0)
                 continue;
@@ -318,7 +317,7 @@ void nhflow_amr::pr_rows()
                 {
                     L.aq.push_back(qq);
                     L.ar.push_back(r);
-                    L.aw.push_back((ii-q->imin)*q->jmax + (jj-q->jmin));
+                    L.aw.push_back(lij(q,ii,jj));
                 }
             }
         }
@@ -460,7 +459,7 @@ void nhflow_amr::pr_prepare(ghostcell *pgc)
         for(int kk=0; kk<p0->knoz; ++kk)
         {
             const long lq = L.idx(ii,jj,kk);
-            const int r = rowmap0[fidx(p0,ii,jj,kk)];
+            const int r = rowmap0[fijk(p0,ii,jj,kk)];
             if(r<0 || ring(ii,jj))
             {
                 pr_coef(mg0,L,lq,1.0,0.0,0.0,0.0,0.0,0.0,0.0);
@@ -553,7 +552,7 @@ void nhflow_amr::pr_prepare(ghostcell *pgc)
                 for(int kk=0; kk<pp->knoz; ++kk)
                 {
                     const long lq = L.idx(ii-i0,jj-j0,kk);
-                    const int qq = fidx(pp,ii,jj,kk);
+                    const int qq = fijk(pp,ii,jj,kk);
                     double cc[7];
                     if(inr)
                     {
@@ -594,7 +593,7 @@ void nhflow_amr::pr_prepare(ghostcell *pgc)
         for(int kk=0; kk<pp->knoz; ++kk)
         {
             const long lq = L.idx(ii-EXT,jj-EY,kk);
-            const int r = c->row[fidx(pp,ii,jj,kk)];
+            const int r = c->row[fijk(pp,ii,jj,kk)];
             if(r<0)
             {
                 pr_coef(c->mg,L,lq,1.0,0.0,0.0,0.0,0.0,0.0,0.0);
@@ -804,7 +803,7 @@ void nhflow_amr::pst_make(int g, int ic, int jc, int ox, int oy, pstencil &st)
     pweights(q,ic,jc,ox,oy,w,2);
 
     st.nw = 0;
-    const int n0 = fidx(q,ic,jc,0);
+    const int n0 = fijk(q,ic,jc,0);
     for(int di=-2; di<=2; ++di)
     for(int dj=-2; dj<=2; ++dj)
     {
@@ -881,7 +880,7 @@ void nhflow_amr::pr_stencils()
 
             prblock &B = pr_rbk[id][k];
             B.mode = hi ? 1 : (na==4 ? 2 : 3);
-            B.src = fidx(pp,i0,j0,0);
+            B.src = fijk(pp,i0,j0,0);
             for(int m=0; m<4; ++m)
             B.wa[m] = wa[m];
         }
@@ -912,10 +911,10 @@ void nhflow_amr::pr_stencils()
             if(L.act[lq])
             {
                 pr_l0a.push_back(lq);
-                pr_l0f.push_back(fidx(p0,ii,jj,kk));
+                pr_l0f.push_back(fijk(p0,ii,jj,kk));
             }
             else
-            pr_l0z.push_back(fidx(p0,ii,jj,kk));
+            pr_l0z.push_back(fijk(p0,ii,jj,kk));
         }
     }
 
@@ -934,7 +933,7 @@ void nhflow_amr::pr_stencils()
             const long lq = L.idx(ii-EXT+o[0],jj-EY+o[2],kk);
             if(L.act[lq]==0)
             continue;
-            const int qq = fidx(pp,ii,jj,kk);
+            const int qq = fijk(pp,ii,jj,kk);
             pr_pa[id].push_back({lq,qq,c->row[qq]});
         }
         // the overlap cells (their right-hand side: the residual of the patch there)
@@ -949,7 +948,7 @@ void nhflow_amr::pr_stencils()
                 const long lq = L.idx(ii-EXT+o[0],jj-EY+o[2],kk);
                 if(L.act[lq]==0)
                 continue;
-                pr_po[id].push_back({lq,fidx(pp,ii,jj,kk),-1});
+                pr_po[id].push_back({lq,fijk(pp,ii,jj,kk),-1});
             }
         }
     }
@@ -987,7 +986,7 @@ void nhflow_amr::pr_restrict(SEL sel)
                  [&](const reefamr_block &B, int key, const double *v)
                  {
                      double *dst = sel(B.g);
-                     const int d0 = fidx(glex(B.g),B.ic,B.jc,0);
+                     const int d0 = fijk(glex(B.g),B.ic,B.jc,0);
                      for(int K=0; K<=Kc; ++K)
                      dst[d0+K] = v[K];
                  });
@@ -1013,7 +1012,7 @@ void nhflow_amr::pr_fill(int l, int tag, SEL sel, bool d1)
                      lexer *q = glex(f.g);
                      const double *src = sel(f.g);
                      for(int kk=0; kk<=knf; ++kk)
-                     v[kk] = src[fidx(q,f.si,f.sj,kk)];
+                     v[kk] = src[fijk(q,f.si,f.sj,kk)];
                  }
                  else if(f.kind==1 && edge)
                  {
@@ -1043,11 +1042,11 @@ void nhflow_amr::pr_fill(int l, int tag, SEL sel, bool d1)
                  {
                      if(pr_dir)
                      for(int kk=0; kk<=knf; ++kk)
-                     dst[fidx(pp,f.di,f.dj,kk)] = 0.0;
+                     dst[fijk(pp,f.di,f.dj,kk)] = 0.0;
                      return;
                  }
                  for(int kk=0; kk<=knf; ++kk)
-                 dst[fidx(pp,f.di,f.dj,kk)] = w[kk];
+                 dst[fijk(pp,f.di,f.dj,kk)] = w[kk];
              };
     // (d1: depth 1 on the finest level of the window; the levels below it two columns deep, as far as
     // the stencils of the fills of the next finer level reach around their parent columns)
@@ -1089,7 +1088,7 @@ void nhflow_amr::pr_prolong(int l, int k)
                    for(int a=0; a<2; ++a)
                    for(int d=0; d<=sy; ++d)
                    {
-                       const int d0 = fidx(pp,EXT+2*bi+a,EY+ychild(bj)+d,0);
+                       const int d0 = fijk(pp,EXT+2*bi+a,EY+ychild(bj)+d,0);
                        for(int kk=0; kk<=knf; ++kk)
                        dst[d0+kk] = v[(2*a+d)*nc+kk];
                    }
@@ -1136,21 +1135,21 @@ void nhflow_amr::pr_fill0(SEL sel)
                       return;
                   }
                   const double *src = sel(f.g);
-                  const int n0 = fidx(glex(f.g),f.si,f.sj,0);
+                  const int n0 = fijk(glex(f.g),f.si,f.sj,0);
                   for(int kk=0; kk<=K; ++kk)
                   v[kk] = src[n0+kk];
               },
               [&](reefamr_patch *c, int id, const reefamr_fill &f, const double *w)
               {
                   double *dst = sel(id);
-                  const int n0 = fidx(c->pp,f.di,f.dj,0);
+                  const int n0 = fijk(c->pp,f.di,f.dj,0);
                   for(int kk=0; kk<=K; ++kk)
                   dst[n0+kk] = w[kk];
               },
               [&](const reefamr_fill &f, const double *w)
               {
                   double *dst = sel(-1);
-                  const int n0 = fidx(p0,f.di,f.dj,0);
+                  const int n0 = fijk(p0,f.di,f.dj,0);
                   for(int kk=0; kk<=K; ++kk)
                   dst[n0+kk] = w[kk];
               });

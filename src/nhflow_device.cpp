@@ -1412,15 +1412,14 @@ nhflow_device::nhflow_device(lexer *p, fdm_nhf *d, ghostcell *pgc, ioflow *pfl, 
     {
         std::vector<double> cg(NHF_CG*NS,0.0);
 
-        auto Q = [&](int a, int b) { return long(a-p->imin)*p->jmax + (b-p->jmin); };
-        auto X = [&](int a, int b) { return p->XC2D[Q(a,b)]; };
-        auto Y = [&](int a, int b) { return p->YC2D[Q(a,b)]; };
+        auto X = [&](int a, int b) { return p->XC2D[lij(p,a,b)]; };
+        auto Y = [&](int a, int b) { return p->YC2D[lij(p,a,b)]; };
         auto dist = [&](int a, int b, int c, int e) { const double dx = X(c,e)-X(a,b), dy = Y(c,e)-Y(a,b); return sqrt(dx*dx + dy*dy); };
 
         for(int a=p->imin; a<p->imin+p->imax; ++a)
         for(int b=p->jmin; b<p->jmin+p->jmax; ++b)
         {
-            const long q = Q(a,b);
+            const long q = lij(p,a,b);
             double *c = cg.data() + NHF_CG*q;
             double nx, ny, l;
             nhflow_curv::normal(p,1,a,b,nx,ny,l);
@@ -1454,7 +1453,7 @@ nhflow_device::nhflow_device(lexer *p, fdm_nhf *d, ghostcell *pgc, ioflow *pfl, 
         {
             for(int a=p->imin; a<p->imin+p->imax; ++a)
             for(int b=p->jmin; b<p->jmin+p->jmax; ++b)
-            fz.data()[Q(a,b)] = (((a%5)+5)%5==sa && ((b%5)+5)%5==sb) ? 1.0 : 0.0;
+            fz.data()[lij(p,a,b)] = (((a%5)+5)%5==sa && ((b%5)+5)%5==sb) ? 1.0 : 0.0;
 
             for(int a=0; a<p->knox; ++a)
             for(int b=0; b<p->knoy; ++b)
@@ -1463,7 +1462,7 @@ nhflow_device::nhflow_device(lexer *p, fdm_nhf *d, ghostcell *pgc, ioflow *pfl, 
                 // the offset of the coloured cell of the stencil of (a, b)
                 const int da = ((sa - a)%5 + 5)%5, db = ((sb - b)%5 + 5)%5;
                 const int oa = da>2 ? da-5 : da, ob = db>2 ? db-5 : db;
-                cg[NHF_CG*Q(a,b) + 20 + 5*(oa+2) + (ob+2)] = r;
+                cg[NHF_CG*lij(p,a,b) + 20 + 5*(oa+2) + (ob+2)] = r;
             }
         }
 
@@ -2514,42 +2513,39 @@ bool nhflow_device::pair_list(lexer *p, std::string &err)
     if(p->geo_curv!=1)
     return true;
 
-    auto C = [&](int a, int b, int c) { return (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + c-p->kmin; };
-    auto S = [&](int a, int b) { return (a-p->imin)*p->jmax + (b-p->jmin); };
-
     // the river outflow (B 60, river_xp; a block with G 54 2 on the multi-block grid): first, as nhflow_curv::pair_bc
     if(p->B60>=1 && p->river_xp==1 && p->open_xp==0)
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     for(int kk=0; kk<p->knoz; ++kk)
-    if(p->flag4[C(ii,jj,kk)]>0 && p->flag4[C(ii+1,jj,kk)]<0)
+    if(p->flag4[cijk(p,ii,jj,kk)]>0 && p->flag4[cijk(p,ii+1,jj,kk)]<0)
     {
-    rivs.push_back(C(ii,jj,kk));
-    rivs.push_back(C(ii-1,jj,kk));
-    rivs.push_back(S(ii,jj));
+    rivs.push_back(cijk(p,ii,jj,kk));
+    rivs.push_back(cijk(p,ii-1,jj,kk));
+    rivs.push_back(lij(p,ii,jj));
     rivs.push_back(0);
     }
 
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     for(int kk=0; kk<p->knoz; ++kk)
-    if(p->flag4[C(ii,jj,kk)]>0)
+    if(p->flag4[cijk(p,ii,jj,kk)]>0)
     {
-        if(p->flag4[C(ii,jj-1,kk)]<0 && (p->open_ym==0 || p->origin_j+jj>0))
+        if(p->flag4[cijk(p,ii,jj-1,kk)]<0 && (p->open_ym==0 || p->origin_j+jj>0))
         for(int q=0; q<3; ++q)
         {
-        pairs.push_back(C(ii,jj-1-q,kk));
-        pairs.push_back(C(ii,jj+q,kk));
-        pairs.push_back(S(ii,jj-1));
+        pairs.push_back(cijk(p,ii,jj-1-q,kk));
+        pairs.push_back(cijk(p,ii,jj+q,kk));
+        pairs.push_back(lij(p,ii,jj-1));
         pairs.push_back(2);
         }
 
-        if(p->flag4[C(ii,jj+1,kk)]<0 && (p->open_yp==0 || p->origin_j+jj<p->gknoy-1))
+        if(p->flag4[cijk(p,ii,jj+1,kk)]<0 && (p->open_yp==0 || p->origin_j+jj<p->gknoy-1))
         for(int q=0; q<3; ++q)
         {
-        pairs.push_back(C(ii,jj+1+q,kk));
-        pairs.push_back(C(ii,jj-q,kk));
-        pairs.push_back(S(ii,jj));
+        pairs.push_back(cijk(p,ii,jj+1+q,kk));
+        pairs.push_back(cijk(p,ii,jj-q,kk));
+        pairs.push_back(lij(p,ii,jj));
         pairs.push_back(2);
         }
     }
@@ -2560,23 +2556,23 @@ bool nhflow_device::pair_list(lexer *p, std::string &err)
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     for(int kk=0; kk<p->knoz; ++kk)
-    if(p->flag4[C(ii,jj,kk)]>0)
+    if(p->flag4[cijk(p,ii,jj,kk)]>0)
     {
-        if(p->flag4[C(ii-1,jj,kk)]<0 && nhflow_curv::iwall(p,0))
+        if(p->flag4[cijk(p,ii-1,jj,kk)]<0 && nhflow_curv::iwall(p,0))
         for(int q=0; q<3; ++q)
         {
-        pairs.push_back(C(ii-1-q,jj,kk));
-        pairs.push_back(C(ii+q,jj,kk));
-        pairs.push_back(S(ii-1,jj));
+        pairs.push_back(cijk(p,ii-1-q,jj,kk));
+        pairs.push_back(cijk(p,ii+q,jj,kk));
+        pairs.push_back(lij(p,ii-1,jj));
         pairs.push_back(1);
         }
 
-        if(p->flag4[C(ii+1,jj,kk)]<0 && nhflow_curv::iwall(p,1))
+        if(p->flag4[cijk(p,ii+1,jj,kk)]<0 && nhflow_curv::iwall(p,1))
         for(int q=0; q<3; ++q)
         {
-        pairs.push_back(C(ii+1+q,jj,kk));
-        pairs.push_back(C(ii-q,jj,kk));
-        pairs.push_back(S(ii,jj));
+        pairs.push_back(cijk(p,ii+1+q,jj,kk));
+        pairs.push_back(cijk(p,ii-q,jj,kk));
+        pairs.push_back(lij(p,ii,jj));
         pairs.push_back(1);
         }
     }

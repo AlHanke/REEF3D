@@ -67,7 +67,7 @@ void turb_single_rows(lexer *p, fdm *a, field &f)
     for(int j=0; j<p->knoy; ++j)
     for(int k=0; k<p->knoz; ++k)
     {
-        if(p->flag4[cell_index(p,i,j,k)]<=0)
+        if(p->flag4[cijk(p,i,j,k)]<=0)
         continue;
 
         if(a->phi(i,j,k)<wl)
@@ -101,7 +101,7 @@ void turb_single_extend(lexer *p, fdm *a, ghostcell *pgc, std::initializer_list<
     for(int j=(y ? -e : 0); j<p->knoy+(y ? e : 0); ++j)
     for(int k=-e; k<p->knoz+e; ++k)
     {
-        const int q = cell_index(p,i,j,k);
+        const int q = cijk(p,i,j,k);
         const bool inner = i>=0 && i<p->knox && j>=0 && j<p->knoy && k>=0 && k<p->knoz;
         if(p->flag4[q]<=0 || (inner && p->flagsf4[q]<=0))
         continue;

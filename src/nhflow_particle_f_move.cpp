@@ -25,6 +25,7 @@ Author: Hans Bihs
 #include"fdm_nhf.h"
 #include"ghostcell.h"
 #include"slice.h"
+#include"cell_index.h"
 #include<cmath>
 #include<algorithm>
 
@@ -164,7 +165,7 @@ void nhflow_particle_f::fluid_velocity(lexer *p, fdm_nhf *d, double xp, double y
         if(w<=0.0)
         continue;
 
-        if(p->wet[(ii-p->imin)*p->jmax + (jj-p->jmin)]<=0)
+        if(p->wet[lij(p,ii,jj)]<=0)
         continue;
 
         double uc,vc,wc;
@@ -253,7 +254,7 @@ double nhflow_particle_f::scalar_ipol(lexer *p, double *f, double xp, double yp,
         const int jj = jc+qj;
         const double w = (qi==0 ? wa : 1.0-wa)*(qj==0 ? wb : 1.0-wb);
 
-        if(w<=0.0 || p->wet[(ii-p->imin)*p->jmax + (jj-p->jmin)]<=0)
+        if(w<=0.0 || p->wet[lij(p,ii,jj)]<=0)
         continue;
 
         val += w*column_scalar(p,f,ii,jj,zp);

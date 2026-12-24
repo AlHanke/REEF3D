@@ -34,6 +34,7 @@ Architect: Hans Bihs
 #include"fnpf_amr.h"
 #include"reefamr.h"
 #include"solver_print.h"
+#include"cell_index.h"
 #include<functional>
 #include<mpi.h>
 
@@ -1207,8 +1208,6 @@ void fnpf_6DOF::close_pockets(fnpf_6DOF_grid &G, double *FBF)
 {
     lexer *p = G.p;
     const int MAXP = 64;
-    const int sI = p->jmax*p->kmaxF, sJ = p->kmaxF;
-    auto idx = [&](int ii, int jj, int kk) {return (ii-p->imin)*sI + (jj-p->jmin)*sJ + kk-p->kmin;};
     auto inside = [&](int ii, int jj, int kk) {return ii>=0 && ii<p->knox && jj>=0 && jj<p->knoy && kk>=0 && kk<=p->knoz;};
     auto fluid = [&](int q) {return p->flag7[q]>0 && FBF[q]<0.5;};
     
@@ -1233,10 +1232,10 @@ void fnpf_6DOF::close_pockets(fnpf_6DOF_grid &G, double *FBF)
     
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
-    if(bm==nullptr || bm[(ii-p->imin)*p->jmax + (jj-p->jmin)]<=band_geo+1)
+    if(bm==nullptr || bm[lij(p,ii,jj)]<=band_geo+1)
     for(int kk=0; kk<p->knoz; ++kk)
     {
-        const int q0 = idx(ii,jj,kk);
+        const int q0 = fijk(p,ii,jj,kk);
         if(!fluid(q0) || seen[q0]==open_mark)
         continue;
         
@@ -1247,7 +1246,7 @@ void fnpf_6DOF::close_pockets(fnpf_6DOF_grid &G, double *FBF)
         {
             const int d = (p->j_dir==1) ? m : ndir[m];
             const int a=ii+di[d], b=jj+dj[d], e=kk+dk[d];
-            if(inside(a,b,e) && FBF[idx(a,b,e)]>0.5) {nearbody=true; bid=FBF[idx(a,b,e)];}
+            if(inside(a,b,e) && FBF[fijk(p,a,b,e)]>0.5) {nearbody=true; bid=FBF[fijk(p,a,b,e)];}
         }
         if(!nearbody)
         continue;
@@ -1267,7 +1266,7 @@ void fnpf_6DOF::close_pockets(fnpf_6DOF_grid &G, double *FBF)
                 const int d = (p->j_dir==1) ? m : ndir[m];
                 const int a=a0+di[d], b=b0+dj[d], e=e0+dk[d];
                 if(!inside(a,b,e)) {if(e>=0) open=true; continue;}
-                const int q = idx(a,b,e);
+                const int q = fijk(p,a,b,e);
                 if(!fluid(q) || seen[q]==mark) continue;
                 if(seen[q]==open_mark) {open=true; break;}
                 seen[q] = mark;
@@ -1279,12 +1278,12 @@ void fnpf_6DOF::close_pockets(fnpf_6DOF_grid &G, double *FBF)
         if(open)
         {
             for(size_t n=0; n<cells.size(); n+=3)
-            seen[idx(cells[n],cells[n+1],cells[n+2])] = open_mark;
+            seen[fijk(p,cells[n],cells[n+1],cells[n+2])] = open_mark;
         }
         else
         {
             for(size_t n=0; n<cells.size(); n+=3)
-            FBF[idx(cells[n],cells[n+1],cells[n+2])] = bid;
+            FBF[fijk(p,cells[n],cells[n+1],cells[n+2])] = bid;
             closed += int(cells.size()/3);
         }
     }

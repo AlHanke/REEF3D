@@ -106,7 +106,7 @@ inline double cfd_amr_carried_at(lexer *q, fdm *f, field &phi, field &press, int
 
     double dh = 0.0;
     int a = k;
-    while(abs(a-k)<mw && a+dir>=-m+1 && a+dir<=q->knoz+m-2 && q->flag4[cell_index(q,i,j,a+dir)]>0 && !cfd_amr_carried_out(q,f,i,j,a+dir))
+    while(abs(a-k)<mw && a+dir>=-m+1 && a+dir<=q->knoz+m-2 && q->flag4[cijk(q,i,j,a+dir)]>0 && !cfd_amr_carried_out(q,f,i,j,a+dir))
     {
         const int n = std::min(a,a+dir);
         const double H = heaviside_face(q,phi,0.5*(phi(i,j,n)+phi(i,j,n+1)),i,j,n,0,0,1);

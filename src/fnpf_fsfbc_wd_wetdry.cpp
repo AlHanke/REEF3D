@@ -25,6 +25,7 @@ Author: Hans Bihs
 #include "fdm_fnpf.h"
 #include "ghostcell.h"
 #include "fnpf_coastline.h"
+#include "cell_index.h"
 
 void fnpf_fsfbc_wd::wetdry(lexer *p, fdm_fnpf *c, ghostcell *pgc, slice &eta, slice &Fifsf)
 {
@@ -314,7 +315,7 @@ int fnpf_fsfbc_wd::wd_flag_update(lexer *p, fdm_fnpf *c, ghostcell *pgc, slice &
 
     // mesh refinement (lexer::wetfix >= 0): the cells around a patch and the covered cells
     // of the coarser grid take the flag of their source cells, no rule here
-    auto fixed = [&](int ii, int jj) { return p->wetfix!=nullptr && p->wetfix[(ii-p->imin)*p->jmax + (jj-p->jmin)]>=0; };
+    auto fixed = [&](int ii, int jj) { return p->wetfix!=nullptr && p->wetfix[lij(p,ii,jj)]>=0; };
 
     SLICELOOP4
     if(fixed(i,j))
@@ -746,8 +747,8 @@ void fnpf_fsfbc_wd::wd_connect(lexer *p, fdm_fnpf *c, ghostcell *pgc, slice &Fif
         {
             pgc->gcsl_start4(p,wdS,50);
 
-            auto isref = [&](int ii, int jj) {return p->flagslice4[(ii-p->imin)*p->jmax + (jj-p->jmin)]>0 && wdL(ii,jj)>1.5;};
-            auto isnew = [&](int ii, int jj) {return p->flagslice4[(ii-p->imin)*p->jmax + (jj-p->jmin)]>0 && wdL(ii,jj)>0.9 && wdL(ii,jj)<1.1;};
+            auto isref = [&](int ii, int jj) {return p->flagslice4[lij(p,ii,jj)]>0 && wdL(ii,jj)>1.5;};
+            auto isnew = [&](int ii, int jj) {return p->flagslice4[lij(p,ii,jj)]>0 && wdL(ii,jj)>0.9 && wdL(ii,jj)<1.1;};
 
             for(iter=0; iter<maxiter; ++iter)
             {

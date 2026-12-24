@@ -17,18 +17,21 @@ for more details.
 You should have received a copy of the GNU General Public License
 along with this program; if not, see <http://www.gnu.org/licenses/>.
 --------------------------------------------------------------------
-Architect: Hans Bihs
+Architect: Hans Bihs & Alexander Hanke
 --------------------------------------------------------------------*/
 
 #ifndef CELL_INDEX_H_
 #define CELL_INDEX_H_
 
-#include"lexer.h"
+#include "lexer.h"
 
-// index of cell (i,j,k) in the arrays of lexer p (field layout, ghost cells included; as IJK)
-inline int cell_index(const lexer *p, int i, int j, int k)
-{
-    return (i-p->imin)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin;
-}
+// index of cell (i,j) in the 2D arrays (wet, flagslice4)
+inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
+
+// index of cell (i,j,k) in the 3D arrays (wet, flag4)
+inline int cijk(const lexer *q, int ii, int jj, int kk) { return (ii-q->imin)*q->jmax*q->kmax + (jj-q->jmin)*q->kmax + kk-q->kmin; }
+
+// index of cell (i,j,k) in the 3D arrays7 (flag7)
+inline int fijk(const lexer *q, int ii, int jj, int kk) { return (ii-q->imin)*q->jmax*q->kmaxF + (jj-q->jmin)*q->kmaxF + kk-q->kmin; }
 
 #endif

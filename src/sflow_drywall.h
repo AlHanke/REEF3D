@@ -27,6 +27,7 @@ Architect: Hans Bihs
 #include"lexer.h"
 #include"slice.h"
 #include"increment.h"
+#include"cell_index.h"
 
 // Dry land next to deep water (A 221 2): a quay, a breakwater, a cliff.
 //
@@ -54,7 +55,7 @@ inline bool on(lexer *p)
 // a dry cell of the grid (not a solid, not outside the domain)
 inline bool dry(lexer *p, int a, int c)
 {
-    const int q = (a-p->imin)*p->jmax + (c-p->jmin);
+    const int q = lij(p,a,c);
     return p->flagslice4[q]>0 && p->wet[q]==0;
 }
 
@@ -80,7 +81,7 @@ inline bool cliff(lexer *p, slice &eta, slice &depth, int i, int j)
     // grid (as before), the corner cells outside the grid do not count (the ghost cells of a row of dry land)
     auto reach = [&](int a, int c, bool side)
     {
-        const int q = (i+a-p->imin)*p->jmax + (j+c-p->jmin);
+        const int q = lij(p,i+a,j+c);
 
         if(p->wet[q]!=0)
         return false;

@@ -35,6 +35,7 @@ Architect: Hans Bihs
 #include"reefckpt.h"
 #include"lexer.h"
 #include"ghostcell.h"
+#include"cell_index.h"
 #include<algorithm>
 #include<cmath>
 #include<fstream>
@@ -112,7 +113,7 @@ static double hs_cells(lexer *p, fdm_seastate *e, const seastate_grid &g, std::v
 
         for(int ii=t; ii<p->knox; ii+=nt)
         for(int jj=0; jj<p->knoy; ++jj)
-        if(p->flagslice4[(ii-p->imin)*p->jmax + (jj-p->jmin)]>0 && e->wet(ii,jj)==1)
+        if(p->flagslice4[lij(p,ii,jj)]>0 && e->wet(ii,jj)==1)
         {
         const double h = seastate_param::hs(g,e->N->spec(ii,jj));
         hs[size_t(ii)*p->knoy+jj] = h;

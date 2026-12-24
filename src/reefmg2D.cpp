@@ -27,6 +27,7 @@ Author: Hans Bihs
 #include "slice.h"
 #include "matrix2D.h"
 #include "vec2D.h"
+#include"cell_index.h"
 #ifdef REEF3D_USE_HYPRE
 #include "hypre_struct2D.h"
 #endif
@@ -307,7 +308,7 @@ void reefmg2D::vcycle(lexer *p, ghostcell *pgc, slice &z, matrix2D &M, vec2D &r,
     // local indices, not the static i, j of increment: grids of a rank may cycle in threads (reefamr::rsi_ras)
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
-    if(p->flagslice4[(ii-p->imin)*p->jmax + (jj-p->jmin)]>0)
+    if(p->flagslice4[lij(p,ii,jj)]>0)
     z(ii,jj)=0.0;
 
     bool singular=false;
@@ -577,7 +578,7 @@ void reefmg2D::fill_rhs(lexer *p, ghostcell *pgc, reefmg_core &core, slice &f, m
 
         const int ii=(int)(ij/p->knoy), jj=(int)(ij%p->knoy);
         const long q=L.idx(ii,jj,0);
-        const int r=cval[(ii-p->imin)*p->jmax + (jj-p->jmin)];
+        const int r=cval[lij(p,ii,jj)];
         const double v=rhs.V[r]/M.p[r];
         dval[q]=dhalo[q]=v;
 

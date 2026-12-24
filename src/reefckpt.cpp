@@ -23,6 +23,7 @@ Author: Hans Bihs
 #include"reefckpt.h"
 #include"reef3d_mpmd.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include<mpi.h>
 #include<sys/stat.h>
 #include<unistd.h>
@@ -767,7 +768,7 @@ bool reefckpt::get(const string &name, int type, void *V, size_t bytes)
         if(ri<0 || ri>=box[r].ni+2*MARGIN || rj<0 || rj>=pjmax)
         continue;
         const long long src = (ri*pjmax + rj)*nk;
-        const long long dst = ((long long)(ii-p->imin)*p->jmax + (jj-p->jmin))*nk;
+        const long long dst = ((long long)lij(p,ii,jj))*nk;
         memcpy((char*)V + dst*(long long)bytes, buf[r].data() + src*(long long)bytes, (size_t)(nk*(long long)bytes));
     }
     return true;
@@ -818,7 +819,7 @@ bool reefckpt::get3d(const string &name, void *V, size_t bytes, long long nk)
         if(ri<0 || ri>=pimax || rj<0 || rj>=pjmax || rk<0 || rk>=pk)
         continue;
         const long long src = (ri*pjmax + rj)*pk + rk;
-        const long long dst = ((long long)(ii-p->imin)*p->jmax + (jj-p->jmin))*nk + kk;
+        const long long dst = ((long long)lij(p,ii,jj))*nk + kk;
         memcpy((char*)V + dst*(long long)bytes, buf[r].data() + src*(long long)bytes, bytes);
     }
     return true;

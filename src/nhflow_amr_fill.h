@@ -29,13 +29,12 @@ Author: Hans Bihs
 
 #include"nhflow_amr.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm_nhf.h"
 #include"slice.h"
 
 namespace nhflow_amr_detail
 {
-inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
-
 // curvilinear grid (G 50): weights of the 2x2 children (i0+a, j0+b), order (0,0) (1,0) (0,1) (1,1), in a
 // mean of cell values per area (conservative restriction): their areas over the sum; Cartesian 1/4
 inline void cw4(const lexer *q, int i0, int j0, double *w)
@@ -68,7 +67,7 @@ inline bool rcubic(const lexer *pp, int i0, int j0)
     const int b0 = (pp->j_dir==1) ? -1 : 0, b1 = (pp->j_dir==1) ? 2 : 0;     // (2D grid: x only)
     for(int a=-1; a<=2; ++a)
     for(int b=b0; b<=b1; ++b)
-    if(pp->flagslice4[(i0+a-pp->imin)*pp->jmax + (j0+b-pp->jmin)]<0)
+    if(pp->flagslice4[lij(pp,i0+a,j0+b)]<0)
     return false;
     return true;
 }
@@ -111,7 +110,7 @@ inline void nhflow_amr::fill_col(int l, int tag, SEL sel)
                      lexer *q = glex(f.g);
                      const double *src = sel(f.g);
                      for(int kk=0; kk<=knf; ++kk)
-                     v[kk] = src[fidx(q,f.si,f.sj,kk)];
+                     v[kk] = src[fijk(q,f.si,f.sj,kk)];
                  }
                  else if(f.kind==1)
                  pcol(f.g,f.si,f.sj,f.ox,f.oy,sel(f.g),knf,v,2);
@@ -124,7 +123,7 @@ inline void nhflow_amr::fill_col(int l, int tag, SEL sel)
                  lexer *pp = c->pp;
                  double *dst = sel(id);
                  for(int kk=0; kk<=knf; ++kk)
-                 dst[fidx(pp,f.di,f.dj,kk)] = w[kk];
+                 dst[fijk(pp,f.di,f.dj,kk)] = w[kk];
              });
 }
 
@@ -146,7 +145,7 @@ inline void nhflow_amr::restrict_col(SEL sel)
                      lexer *q = glex(B.g);
                      double *dst = sel(B.g);
                      for(int K=0; K<=Kc; ++K)
-                     dst[fidx(q,B.ic,B.jc,K)] = v[K];
+                     dst[fijk(q,B.ic,B.jc,K)] = v[K];
                  });
     }
 }
@@ -199,7 +198,7 @@ inline void nhflow_amr::rcol_block(reefamr_patch *c, int k, const double *src, i
 
     for(int K=0; K<=Kc; ++K)
     {
-        const int n0 = fidx(pp,i0,j0,fz*K);
+        const int n0 = fijk(pp,i0,j0,fz*K);
         if(hi)
         v[K] = rc4([&](int a, int b) { return src[n0+a*sI+b*sJ]; },sy==0);
         else if(na==4)

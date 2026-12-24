@@ -37,6 +37,7 @@ Architect: Hans Bihs
 #include"field2.h"
 #include"field3.h"
 #include"field4.h"
+#include"cell_index.h"
 #include<cmath>
 #include<iostream>
 #include<iomanip>
@@ -742,7 +743,7 @@ void cfd_amr::step_sub(lexer *p, fdm *a, ghostcell *pgc, vrans *pvrans, sixdof *
         {
             const int I[3] = {i+org[0],j+org[1],k+org[2]};
             if(covered(0,I))
-            cover0[(size_t)(i-p->imin)*p->jmax*p->kmax + (size_t)(j-p->jmin)*p->kmax + (k-p->kmin)] = 1;
+            cover0[cijk(p,i,j,k)] = 1;
         }
         for(int nb=0; nb<b6->objects(); ++nb)
         b6->object(nb)->amr_cover = cover0.data();

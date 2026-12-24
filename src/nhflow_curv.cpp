@@ -97,7 +97,7 @@ void nhflow_curv::normal_velocities(lexer *p, fdm_nhf *d)
 
 double nhflow_curv::bedslope(lexer *p, fdm_nhf *d, int comp, int ii, int jj)
 {
-    const int q = (ii-p->imin)*p->jmax + (jj-p->jmin);
+    const int q = lij(p,ii,jj);
     const int qw = q - p->jmax, qs = q - 1;
     const double *S1 = (comp==1) ? p->SX1 : p->SY1;
     const double *S2 = (comp==1) ? p->SX2 : p->SY2;
@@ -113,8 +113,8 @@ void nhflow_curv::grad5(lexer *p, int ii, int jj, double fE, double fW, double f
 
 void nhflow_curv::grad_lim(lexer *p, int ii, int jj, double fC, double fE, double fW, double fN, double fS, double &fx, double &fy)
 {
-    auto X = [&](int a, int b) { return p->XC2D[(a-p->imin)*p->jmax + (b-p->jmin)]; };
-    auto Y = [&](int a, int b) { return p->YC2D[(a-p->imin)*p->jmax + (b-p->jmin)]; };
+    auto X = [&](int a, int b) { return p->XC2D[lij(p,a,b)]; };
+    auto Y = [&](int a, int b) { return p->YC2D[lij(p,a,b)]; };
     auto dist = [&](int a, int b, int c, int e) { const double dx = X(c,e)-X(a,b), dy = Y(c,e)-Y(a,b); return sqrt(dx*dx + dy*dy); };
     auto limiter = [](double v1, double v2)
     {
@@ -157,14 +157,14 @@ double nhflow_curv::lap(lexer *p, slice &f, int ii, int jj)
 
 double nhflow_curv::width1(lexer *p, int ii, int jj)
 {
-    const int q = (ii-p->imin)*p->jmax + (jj-p->jmin);
+    const int q = lij(p,ii,jj);
     const double l = 0.5*(p->LEN1[q] + p->LEN1[q-p->jmax]);
     return (l>0.0) ? p->AREA2D[q]/l : 1.0e20;
 }
 
 double nhflow_curv::width2(lexer *p, int ii, int jj)
 {
-    const int q = (ii-p->imin)*p->jmax + (jj-p->jmin);
+    const int q = lij(p,ii,jj);
     const double l = 0.5*(p->LEN2[q] + p->LEN2[q-1]);
     return (l>0.0) ? p->AREA2D[q]/l : 1.0e20;
 }
@@ -183,7 +183,7 @@ void nhflow_curv::pgrad_layer(lexer *p, const double *P, int ii, int jj, int kk,
 {
     auto L = [&](int a, int b)
     {
-        const int q = (a-p->imin)*p->jmax*p->kmaxF + (b-p->jmin)*p->kmaxF + kk-p->kmin;
+        const int q = fijk(p,a,b,kk);
         return 0.5*(P[q+1] + P[q]);
     };
     grad5(p,ii,jj,L(ii+1,jj),L(ii-1,jj),L(ii,jj+1),L(ii,jj-1),px,py);
@@ -191,14 +191,12 @@ void nhflow_curv::pgrad_layer(lexer *p, const double *P, int ii, int jj, int kk,
 
 double nhflow_curv::divh_level(lexer *p, fdm_nhf *d, const double *U, const double *V, int ii, int jj, int kk)
 {
-    auto C = [&](int a, int b, int c) { return (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + c-p->kmin; };
-
     double faci = p->DZN[kk-1+marge]/(p->DZN[kk+marge]+p->DZN[kk-1+marge]);
     double facj = faci;
 
     // bed node: the velocity below the bed 0, whatever the bed ghost cells (A 518), as nhflow_pjm::rhs
-    auto li = [&](const double *f, int a, int b) { return (1.0-faci)*f[C(a,b,kk)] + (kk==0 ? 0.0 : faci*f[C(a,b,kk-1)]); };
-    auto lj = [&](const double *f, int a, int b) { return (1.0-facj)*f[C(a,b,kk)] + (kk==0 ? 0.0 : facj*f[C(a,b,kk-1)]); };
+    auto li = [&](const double *f, int a, int b) { return (1.0-faci)*f[cijk(p,a,b,kk)] + (kk==0 ? 0.0 : faci*f[cijk(p,a,b,kk-1)]); };
+    auto lj = [&](const double *f, int a, int b) { return (1.0-facj)*f[cijk(p,a,b,kk)] + (kk==0 ? 0.0 : facj*f[cijk(p,a,b,kk-1)]); };
 
     double ux,uy,vx,vy;
     grad5(p,ii,jj,li(U,ii+1,jj),li(U,ii-1,jj),lj(U,ii,jj+1),lj(U,ii,jj-1),ux,uy);
@@ -211,19 +209,18 @@ double nhflow_curv::sigma_cross(lexer *p, const double *P, int ii, int jj, int k
 {
     auto q = [&](int a, int b)
     {
-        const int f = (a-p->imin)*p->jmax*p->kmaxF + (b-p->jmin)*p->kmaxF + kk-p->kmin;
+        const int f = fijk(p,a,b,kk);
         return (P[f+1] - P[f-1])/(p->DZN[kk+marge]+p->DZN[kk-1+marge]);
     };
     double qx,qy;
     grad5(p,ii,jj,q(ii+1,jj),q(ii-1,jj),q(ii,jj+1),q(ii,jj-1),qx,qy);
 
-    const int f = (ii-p->imin)*p->jmax*p->kmaxF + (jj-p->jmin)*p->kmaxF + kk-p->kmin;
+    const int f = fijk(p,ii,jj,kk);
     return 2.0*(p->sigx[f]*qx + p->sigy[f]*qy);
 }
 
 void nhflow_curv::pair_bc(lexer *p, double *u, double *v)
 {
-    auto C = [&](int a, int b, int c) { return (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + c-p->kmin; };
     double nx,ny,len;
     
     // river outflow (B 60, start4V outflow 2): the normal velocity of the ghost cells advected out and
@@ -235,14 +232,14 @@ void nhflow_curv::pair_bc(lexer *p, double *u, double *v)
     if(p->flag4(ii,jj,kk)>0 && p->flag4(ii+1,jj,kk)<0)
     {
         normal(p,1,ii,jj,nx,ny,len);
-        const int a = C(ii,jj,kk), am = C(ii-1,jj,kk);
+        const int a = cijk(p,ii,jj,kk), am = cijk(p,ii-1,jj,kk);
         const double un = u[a]*nx + v[a]*ny, unm = u[am]*nx + v[am]*ny;
         const double ut = -u[a]*ny + v[a]*nx;
         
         for(int q=1; q<=3; ++q)
         {
             const double ung = (q==1) ? MAX(0.0,un - p->dt/width1(p,ii,jj)*p->Uo*(un-unm)) : MAX(0.0,un);
-            const int g = C(ii+q,jj,kk);
+            const int g = cijk(p,ii+q,jj,kk);
             u[g] = ung*nx - ut*ny;
             v[g] = ung*ny + ut*nx;
         }
@@ -260,7 +257,7 @@ void nhflow_curv::pair_bc(lexer *p, double *u, double *v)
             normal(p,2,ii,jj-1,nx,ny,len);
             for(int q=0; q<3; ++q)
             {
-                const int a = C(ii,jj+q,kk), g = C(ii,jj-1-q,kk);
+                const int a = cijk(p,ii,jj+q,kk), g = cijk(p,ii,jj-1-q,kk);
                 const double un = u[a]*nx + v[a]*ny;
                 u[g] = u[a] - 2.0*un*nx;
                 v[g] = v[a] - 2.0*un*ny;
@@ -273,7 +270,7 @@ void nhflow_curv::pair_bc(lexer *p, double *u, double *v)
             normal(p,2,ii,jj,nx,ny,len);
             for(int q=0; q<3; ++q)
             {
-                const int a = C(ii,jj-q,kk), g = C(ii,jj+1+q,kk);
+                const int a = cijk(p,ii,jj-q,kk), g = cijk(p,ii,jj+1+q,kk);
                 const double un = u[a]*nx + v[a]*ny;
                 u[g] = u[a] - 2.0*un*nx;
                 v[g] = v[a] - 2.0*un*ny;
@@ -293,7 +290,7 @@ void nhflow_curv::pair_bc(lexer *p, double *u, double *v)
             normal(p,1,ii-1,jj,nx,ny,len);
             for(int q=0; q<3; ++q)
             {
-                const int a = C(ii+q,jj,kk), g = C(ii-1-q,jj,kk);
+                const int a = cijk(p,ii+q,jj,kk), g = cijk(p,ii-1-q,jj,kk);
                 const double un = u[a]*nx + v[a]*ny;
                 u[g] = u[a] - 2.0*un*nx;
                 v[g] = v[a] - 2.0*un*ny;
@@ -305,7 +302,7 @@ void nhflow_curv::pair_bc(lexer *p, double *u, double *v)
             normal(p,1,ii,jj,nx,ny,len);
             for(int q=0; q<3; ++q)
             {
-                const int a = C(ii-q,jj,kk), g = C(ii+1+q,jj,kk);
+                const int a = cijk(p,ii-q,jj,kk), g = cijk(p,ii+1+q,jj,kk);
                 const double un = u[a]*nx + v[a]*ny;
                 u[g] = u[a] - 2.0*un*nx;
                 v[g] = v[a] - 2.0*un*ny;
@@ -326,7 +323,6 @@ bool nhflow_curv::iwall(lexer *p, int side)
 // G 52 1: a field other than the velocity pair at the i-walls symmetric, as at the j-walls (start4V)
 void nhflow_curv::iwall_sym(lexer *p, double *f)
 {
-    auto C = [&](int a, int b, int c) { return (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + c-p->kmin; };
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     for(int kk=0; kk<p->knoz; ++kk)
@@ -334,11 +330,11 @@ void nhflow_curv::iwall_sym(lexer *p, double *f)
     {
         if(p->flag4(ii-1,jj,kk)<0 && iwall(p,0))
         for(int q=0; q<3; ++q)
-        f[C(ii-1-q,jj,kk)] = f[C(ii+q,jj,kk)];
+        f[cijk(p,ii-1-q,jj,kk)] = f[cijk(p,ii+q,jj,kk)];
 
         if(p->flag4(ii+1,jj,kk)<0 && iwall(p,1))
         for(int q=0; q<3; ++q)
-        f[C(ii+1+q,jj,kk)] = f[C(ii-q,jj,kk)];
+        f[cijk(p,ii+1+q,jj,kk)] = f[cijk(p,ii-q,jj,kk)];
     }
 }
 
@@ -347,7 +343,6 @@ void nhflow_curv::bc_fluxes(lexer *p, fdm_nhf *d, int comp, double *Fx, double *
     // as ghostcell::start1V / start2V, the fluxes of the Cartesian components through the face normal:
     //   walls:              P n (momentum), 0 (continuity, left from start1V / start2V)
     //   in- / outflow, open edges: the ghost cell's state, q (u.n) + P n (momentum), UH.n (continuity)
-    auto C = [&](int a, int b, int c) { return (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + c-p->kmin; };
     const double g = fabs(p->W22);
     auto P = [&](double eta, double df) { return 0.5*g*eta*eta + g*eta*df; };
     
@@ -386,10 +381,10 @@ void nhflow_curv::bc_fluxes(lexer *p, fdm_nhf *d, int comp, double *Fx, double *
     if(p->flag1(ii,jj,kk)>0)
     {
         if(p->flag1(ii-1,jj,kk)<0 && (comp<4 || inflow==1))
-        Fx[C(ii-1,jj,kk)] = flux(1,ii-1,jj,C(ii-1,jj,kk),d->eta(ii-1,jj),d->dfx(ii,jj),inflow);
+        Fx[cijk(p,ii-1,jj,kk)] = flux(1,ii-1,jj,cijk(p,ii-1,jj,kk),d->eta(ii-1,jj),d->dfx(ii,jj),inflow);
         
         if(p->flag1(ii+1,jj,kk)<0 && (comp<4 || outflow==1))
-        Fx[C(ii+1,jj,kk)] = flux(1,ii+1,jj,C(ii+2,jj,kk),d->eta(ii+2,jj),d->dfx(ii+1,jj),outflow);
+        Fx[cijk(p,ii+1,jj,kk)] = flux(1,ii+1,jj,cijk(p,ii+2,jj,kk),d->eta(ii+2,jj),d->dfx(ii+1,jj),outflow);
     }
     
     // j-faces (open: the y edges of iowave)
@@ -402,18 +397,17 @@ void nhflow_curv::bc_fluxes(lexer *p, fdm_nhf *d, int comp, double *Fx, double *
         const int openp = (p->open_yp==1 && p->origin_j+jj+1==p->gknoy-1) ? 1 : 0;
         
         if(p->flag2(ii,jj-1,kk)<0 && (comp<4 || openm==1))
-        Fy[C(ii,jj-1,kk)] = flux(2,ii,jj-1,C(ii,jj-1,kk),d->eta(ii,jj-1),d->dfy(ii,jj),openm);
+        Fy[cijk(p,ii,jj-1,kk)] = flux(2,ii,jj-1,cijk(p,ii,jj-1,kk),d->eta(ii,jj-1),d->dfy(ii,jj),openm);
         
         if(p->flag2(ii,jj+1,kk)<0 && (comp<4 || openp==1))
-        Fy[C(ii,jj+1,kk)] = flux(2,ii,jj+1,C(ii,jj+2,kk),d->eta(ii,jj+2),d->dfy(ii,jj+1),openp);
+        Fy[cijk(p,ii,jj+1,kk)] = flux(2,ii,jj+1,cijk(p,ii,jj+2,kk),d->eta(ii,jj+2),d->dfy(ii,jj+1),openp);
     }
 }
 
 void nhflow_curv::grad_dsig(lexer *p, const double *f, int ii, int jj, int kk, double &qx, double &qy)
 {
-    auto C = [&](int a, int b, int c) { return (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + c-p->kmin; };
     const double ds = p->DZP[kk+marge] + p->DZP[kk-1+marge];
-    auto q = [&](int a, int b) { return (f[C(a,b,kk+1)] - f[C(a,b,kk-1)])/ds; };
+    auto q = [&](int a, int b) { return (f[cijk(p,a,b,kk+1)] - f[cijk(p,a,b,kk-1)])/ds; };
     grad5(p,ii,jj,q(ii+1,jj),q(ii-1,jj),q(ii,jj+1),q(ii,jj-1),qx,qy);
 }
 
@@ -422,7 +416,6 @@ static std::vector<double> curv_diff_D;
 
 void nhflow_curv::diff_div(lexer *p, const double *UH, const double *VH)
 {
-    auto C = [&](int a, int b, int c) { return (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + c-p->kmin; };
     std::vector<double> &D = curv_diff_D;
     D.assign(size_t(p->imax)*size_t(p->jmax)*size_t(p->kmax),0.0);
     
@@ -431,18 +424,17 @@ void nhflow_curv::diff_div(lexer *p, const double *UH, const double *VH)
     for(int kk=0; kk<p->knoz; ++kk)
     {
         double ux,uy,vx,vy;
-        grad5(p,ii,jj,UH[C(ii+1,jj,kk)],UH[C(ii-1,jj,kk)],UH[C(ii,jj+1,kk)],UH[C(ii,jj-1,kk)],ux,uy);
-        grad5(p,ii,jj,VH[C(ii+1,jj,kk)],VH[C(ii-1,jj,kk)],VH[C(ii,jj+1,kk)],VH[C(ii,jj-1,kk)],vx,vy);
-        D[C(ii,jj,kk)] = ux + vy;
+        grad5(p,ii,jj,UH[cijk(p,ii+1,jj,kk)],UH[cijk(p,ii-1,jj,kk)],UH[cijk(p,ii,jj+1,kk)],UH[cijk(p,ii,jj-1,kk)],ux,uy);
+        grad5(p,ii,jj,VH[cijk(p,ii+1,jj,kk)],VH[cijk(p,ii-1,jj,kk)],VH[cijk(p,ii,jj+1,kk)],VH[cijk(p,ii,jj-1,kk)],vx,vy);
+        D[cijk(p,ii,jj,kk)] = ux + vy;
     }
 }
 
 double nhflow_curv::kflux3(lexer *p, const double *f, int ii, int jj, int kk)
 {
-    auto C = [&](int a, int b, int c) { return (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + c-p->kmin; };
-    auto lay = [&](int a, int b) { return f[C(a,b,kk)]; };
+    auto lay = [&](int a, int b) { return f[cijk(p,a,b,kk)]; };
     auto g = [&](int a, int b, double &gx, double &gy) { grad5(p,a,b,lay(a+1,b),lay(a-1,b),lay(a,b+1),lay(a,b-1),gx,gy); };
-    auto ok = [&](int a, int b) { const int n = C(a,b,kk); return p->flag4[n]>0 && p->DF[n]>0; };
+    auto ok = [&](int a, int b) { const int n = cijk(p,a,b,kk); return p->flag4[n]>0 && p->DF[n]>0; };
     double gx0,gy0,gx,gy;
     g(ii,jj,gx0,gy0);
     const int di[4]={1,-1,0,0}, dj[4]={0,0,1,-1};
@@ -462,15 +454,14 @@ double nhflow_curv::kflux3(lexer *p, const double *f, int ii, int jj, int kk)
         sk += sg*0.5*((gx0+gx)*kx + (gy0+gy)*ky);
     }
     
-    return sk/p->AREA2D[(ii-p->imin)*p->jmax + (jj-p->jmin)];
+    return sk/p->AREA2D[lij(p,ii,jj)];
 }
 
 double nhflow_curv::diff_explicit(lexer *p, int comp, int ii, int jj, int kk, const double *UH, const double *VH, const double *WH)
 {
-    auto C = [&](int a, int b, int c) { return (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + c-p->kmin; };
     const double *f = (comp==1) ? UH : ((comp==2) ? VH : WH);
-    const int q2 = (ii-p->imin)*p->jmax + (jj-p->jmin);
-    const int fl = (ii-p->imin)*p->jmax*p->kmaxF + (jj-p->jmin)*p->kmaxF + kk-p->kmin, flp = fl+1;
+    const int q2 = lij(p,ii,jj);
+    const int fl = fijk(p,ii,jj,kk), flp = fl+1;
     double r = 0.0;
     
     // non-orthogonal part of the horizontal Laplacian (faces to fluid cells)
@@ -482,7 +473,7 @@ double nhflow_curv::diff_explicit(lexer *p, int comp, int ii, int jj, int kk, co
     {
     const std::vector<double> &D = curv_diff_D;
     double Dx,Dy;
-    grad5(p,ii,jj,D[C(ii+1,jj,kk)],D[C(ii-1,jj,kk)],D[C(ii,jj+1,kk)],D[C(ii,jj-1,kk)],Dx,Dy);
+    grad5(p,ii,jj,D[cijk(p,ii+1,jj,kk)],D[cijk(p,ii-1,jj,kk)],D[cijk(p,ii,jj+1,kk)],D[cijk(p,ii,jj-1,kk)],Dx,Dy);
     r += (comp==1) ? Dx : Dy;
     
     // vertical transpose stress (leading order, as the Cartesian kernels)
@@ -510,10 +501,9 @@ double nhflow_curv::diff_explicit_hv(lexer *p, int comp, int ii, int jj, int kk,
     if(comp==3)
     return visc_v*diff_explicit(p,comp,ii,jj,kk,UH,VH,WH);
     
-    auto C = [&](int a, int b, int c) { return (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + c-p->kmin; };
     const double *f = (comp==1) ? UH : VH;
-    const int q2 = (ii-p->imin)*p->jmax + (jj-p->jmin);
-    const int fl = (ii-p->imin)*p->jmax*p->kmaxF + (jj-p->jmin)*p->kmaxF + kk-p->kmin, flp = fl+1;
+    const int q2 = lij(p,ii,jj);
+    const int fl = fijk(p,ii,jj,kk), flp = fl+1;
     double rh = 0.0, rv = 0.0, qx, qy;
     
     // horizontal: non-orthogonal Laplacian part, d/dx d/dy of the horizontal divergence, sigma cross terms
@@ -521,7 +511,7 @@ double nhflow_curv::diff_explicit_hv(lexer *p, int comp, int ii, int jj, int kk,
     
     const std::vector<double> &D = curv_diff_D;
     double Dx,Dy;
-    grad5(p,ii,jj,D[C(ii+1,jj,kk)],D[C(ii-1,jj,kk)],D[C(ii,jj+1,kk)],D[C(ii,jj-1,kk)],Dx,Dy);
+    grad5(p,ii,jj,D[cijk(p,ii+1,jj,kk)],D[cijk(p,ii-1,jj,kk)],D[cijk(p,ii,jj+1,kk)],D[cijk(p,ii,jj-1,kk)],Dx,Dy);
     rh += (comp==1) ? Dx : Dy;
     
     grad_dsig(p,f,ii,jj,kk,qx,qy);
@@ -536,7 +526,6 @@ double nhflow_curv::diff_explicit_hv(lexer *p, int comp, int ii, int jj, int kk,
 
 void nhflow_curv::ediff(lexer *p, fdm_nhf *d, int comp, double *F, double *UH, double *VH, double *WH)
 {
-    auto C = [&](int a, int b, int c) { return (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + c-p->kmin; };
     const double *f = (comp==1) ? UH : ((comp==2) ? VH : WH);
     
     if(comp<3)
@@ -549,8 +538,8 @@ void nhflow_curv::ediff(lexer *p, fdm_nhf *d, int comp, double *F, double *UH, d
     for(int jj=0; jj<p->knoy; ++jj)
     for(int kk=0; kk<p->knoz; ++kk)
     {
-        const int c = C(ii,jj,kk);
-        const int q2 = (ii-p->imin)*p->jmax + (jj-p->jmin);
+        const int c = cijk(p,ii,jj,kk);
+        const int q2 = lij(p,ii,jj);
         
         if(p->flag4[c]<0 || p->wet[q2]==0 || p->DF[c]<0)
         continue;
@@ -559,21 +548,21 @@ void nhflow_curv::ediff(lexer *p, fdm_nhf *d, int comp, double *F, double *UH, d
         // HLES split (A 561): u, v horizontal stresses with nu_h = EVH (w: all stresses nu_v)
         const bool split = (p->A561>0 && comp<3);
         const double visch = split ? d->VISC[c] + d->EVH[c] : visc;
-        const int fl = (ii-p->imin)*p->jmax*p->kmaxF + (jj-p->jmin)*p->kmaxF + kk-p->kmin, flp = fl+1;
+        const int fl = fijk(p,ii,jj,kk), flp = fl+1;
         const double sz2 = (comp==3 ? 2.0 : 1.0)*pow(p->sigz[q2],2.0);
         const double s2b = pow(p->sigx[fl],2.0) + pow(p->sigy[fl],2.0) + sz2;
         const double s2t = pow(p->sigx[flp],2.0) + pow(p->sigy[flp],2.0) + sz2;
         
         const double fc = f[c];
         // A 518 2 resolved no-slip bed: u, v = 0 on the bed face (ghost -u of the cell), as nhflow_ediff
-        const double fkm = (comp<3 && p->A518==2 && p->flag4[C(ii,jj,kk-1)]<0) ? -fc : nb(c,C(ii,jj,kk-1));
-        const double fkp = nb(c,C(ii,jj,kk+1));
+        const double fkm = (comp<3 && p->A518==2 && p->flag4[cijk(p,ii,jj,kk-1)]<0) ? -fc : nb(c,cijk(p,ii,jj,kk-1));
+        const double fkp = nb(c,cijk(p,ii,jj,kk+1));
         
         // compact horizontal Laplacian
         double cE,cW,cN,cS;
         lapcoef(p,ii,jj,cE,cW,cN,cS);
-        const double lh = cE*(nb(c,C(ii+1,jj,kk))-fc) + cW*(nb(c,C(ii-1,jj,kk))-fc)
-                        + cN*(nb(c,C(ii,jj+1,kk))-fc) + cS*(nb(c,C(ii,jj-1,kk))-fc);
+        const double lh = cE*(nb(c,cijk(p,ii+1,jj,kk))-fc) + cW*(nb(c,cijk(p,ii-1,jj,kk))-fc)
+                        + cN*(nb(c,cijk(p,ii,jj+1,kk))-fc) + cS*(nb(c,cijk(p,ii,jj-1,kk))-fc);
         
         if(!split)
         F[c] += visc*lh

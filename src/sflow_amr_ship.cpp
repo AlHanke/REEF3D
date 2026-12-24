@@ -25,6 +25,7 @@ Author: Hans Bihs
 #include"lexer.h"
 #include"fdm2D.h"
 #include"ghostcell.h"
+#include"cell_index.h"
 
 sflow_amr_ship::sflow_amr_ship(lexer *p) : press(p), draft(p), press_n(p), press_r(p)
 {
@@ -69,7 +70,7 @@ double sflow_amr_ship::cellwidth(lexer *p, int ii, int jj)
 {
     if(ii>p->imin && jj>p->jmin)
     return p->geo_width(ii,jj);
-    return sqrt(p->AREA2D[(ii-p->imin)*p->jmax + (jj-p->jmin)]);
+    return sqrt(p->AREA2D[lij(p,ii,jj)]);
 }
 
 // X 10 2: direct forcing of the body velocity (the body is moved on level 0)
@@ -507,7 +508,6 @@ void sflow_amr::ship_fields_curv(sflow_amr_patch &c, bool withpress)
 
     const int i0 = pp->imin, i1 = pp->imin+pp->imax;
     const int j0 = pp->jmin, j1 = pp->jmin+pp->jmax;
-    auto q = [&](int ii, int jj) { return (ii-pp->imin)*pp->jmax + (jj-pp->jmin); };
 
     const double th = ship_th;
     for(int n=0; n<6; ++n)
@@ -521,8 +521,8 @@ void sflow_amr::ship_fields_curv(sflow_amr_patch &c, bool withpress)
     for(int ii=i0; ii<i1; ++ii)
     for(int jj=j0; jj<j1; ++jj)
     {
-        px0 = MIN(px0,pp->XC2D[q(ii,jj)]); px1 = MAX(px1,pp->XC2D[q(ii,jj)]);
-        py0 = MIN(py0,pp->YC2D[q(ii,jj)]); py1 = MAX(py1,pp->YC2D[q(ii,jj)]);
+        px0 = MIN(px0,pp->XC2D[lij(pp,ii,jj)]); px1 = MAX(px1,pp->XC2D[lij(pp,ii,jj)]);
+        py0 = MIN(py0,pp->YC2D[lij(pp,ii,jj)]); py1 = MAX(py1,pp->YC2D[lij(pp,ii,jj)]);
     }
 
     const double psi = 1.0e-8*p0->DXM;
@@ -559,7 +559,7 @@ void sflow_amr::ship_fields_curv(sflow_amr_patch &c, bool withpress)
             for(int ii=i0; ii<i1; ++ii)
             for(int jj=j0; jj<j1; ++jj)
             {
-                const double x = pp->XC2D[q(ii,jj)], y = pp->YC2D[q(ii,jj)];
+                const double x = pp->XC2D[lij(pp,ii,jj)], y = pp->YC2D[lij(pp,ii,jj)];
                 if(x<xs || x>xe || y<ys || y>ye)
                 continue;
 
@@ -591,7 +591,7 @@ void sflow_amr::ship_fields_curv(sflow_amr_patch &c, bool withpress)
 
         for(int ii=i0; ii<i1; ++ii)
         for(int jj=j0; jj<j1; ++jj)
-        bp->fs(ii,jj) = 10.0*sqrt(pp->AREA2D[q(ii,jj)]);
+        bp->fs(ii,jj) = 10.0*sqrt(pp->AREA2D[lij(pp,ii,jj)]);
 
         for(int nb=0; nb<ship6->objects(); ++nb)
         {
@@ -601,8 +601,8 @@ void sflow_amr::ship_fields_curv(sflow_amr_patch &c, bool withpress)
             for(int ii=i0; ii<i1; ++ii)
             for(int jj=j0; jj<j1; ++jj)
             {
-                dist[q(ii,jj)] = 10.0*sqrt(pp->AREA2D[q(ii,jj)]);
-                par[q(ii,jj)] = 0;
+                dist[lij(pp,ii,jj)] = 10.0*sqrt(pp->AREA2D[lij(pp,ii,jj)]);
+                par[lij(pp,ii,jj)] = 0;
             }
 
             bool any = false;
@@ -638,7 +638,7 @@ void sflow_amr::ship_fields_curv(sflow_amr_patch &c, bool withpress)
                 for(int ii=i0; ii<i1; ++ii)
                 for(int jj=j0; jj<j1; ++jj)
                 {
-                    const int c = q(ii,jj);
+                    const int c = lij(pp,ii,jj);
                     const double xc = pp->XC2D[c], yc = pp->YC2D[c];
 
                     // parity: the segment crosses the ray from the centre in +x (half-open in y)
@@ -660,7 +660,7 @@ void sflow_amr::ship_fields_curv(sflow_amr_patch &c, bool withpress)
             for(int ii=i0; ii<i1; ++ii)
             for(int jj=j0; jj<j1; ++jj)
             {
-                const int c = q(ii,jj);
+                const int c = lij(pp,ii,jj);
                 const double v = (par[c]%2==1) ? -dist[c] : dist[c];
                 bp->fs(ii,jj) = MIN(bp->fs(ii,jj), v);
             }
@@ -688,8 +688,8 @@ void sflow_amr::ship_fields_curv(sflow_amr_patch &c, bool withpress)
     {
         i=ii; j=jj;
         double H = s->Hsolid(pp,bp->fs);
-        double xpos = pp->XC2D[q(ii,jj)] - p0->xg;
-        double ypos = pp->YC2D[q(ii,jj)] - p0->yg;
+        double xpos = pp->XC2D[lij(pp,ii,jj)] - p0->xg;
+        double ypos = pp->YC2D[lij(pp,ii,jj)] - p0->yg;
         double pr = 0.0;
 
         if(p0->X400==2)
@@ -698,8 +698,8 @@ void sflow_amr::ship_fields_curv(sflow_amr_patch &c, bool withpress)
             // several ships (X 20): one box each
             if(ship6->objects()>1)
             {
-            xpos = pp->XC2D[q(ii,jj)] - ship6->object(nb)->amr_c(0);
-            ypos = pp->YC2D[q(ii,jj)] - ship6->object(nb)->amr_c(1);
+            xpos = pp->XC2D[lij(pp,ii,jj)] - ship6->object(nb)->amr_c(0);
+            ypos = pp->YC2D[lij(pp,ii,jj)] - ship6->object(nb)->amr_c(1);
             }
 
             const int nq = nb<p0->X110 ? nb : 0;
@@ -724,8 +724,8 @@ void sflow_amr::ship_fields_curv(sflow_amr_patch &c, bool withpress)
                 double dnorm = sqrt(dfdx*dfdx + dfdy*dfdy);
                 double nx = dfdx/(dnorm>1.0e-20?dnorm:1.0e20);
                 double ny = dfdy/(dnorm>1.0e-20?dnorm:1.0e20);
-                double xc = pp->XC2D[q(ii,jj)] + p0->X41*nx*w;
-                double yc = pp->YC2D[q(ii,jj)] + p0->X41*ny*w;
+                double xc = pp->XC2D[lij(pp,ii,jj)] + p0->X41*nx*w;
+                double yc = pp->YC2D[lij(pp,ii,jj)] + p0->X41*ny*w;
                 double fbval = ipol(bp->fs,xc,yc);
                 if(fbval>-0.6*w)
                 etaval = ipol(bp->eta,xc,yc);
@@ -951,7 +951,6 @@ void sflow_amr::ship_parts(ghostcell *pgc, bool level)
     vector<sflow_hull_part> &G = ship6->loads_parts();
     G.clear();
 
-    auto cell = [](lexer *q, int ii, int jj) {return (ii-q->imin)*q->jmax + (jj-q->jmin);};
 
     sflow_hull_part g;
     g.p = p0;
@@ -1009,7 +1008,7 @@ void sflow_amr::ship_parts(ghostcell *pgc, bool level)
         for(i=q.i0; i<q.i1; ++i)
         for(j=q.j0; j<q.j1; ++j)
         {
-            const int k = cell(pp,i,j);
+            const int k = lij(pp,i,j);
 
             if(m>0)
             shhb[m-1][k] = SP(lev[0][m-1])->pship->Hsolid(pp,q.b->fs);
@@ -1027,18 +1026,18 @@ void sflow_amr::ship_parts(ghostcell *pgc, bool level)
               [&](const reefamr_fill &f, double *v)
               {
                   if(f.kind==0)
-                  v[0] = Z[f.g<0 ? 0 : part[f.g]][cell(f.g<0 ? p0 : P[f.g]->pp,f.si,f.sj)];
+                  v[0] = Z[f.g<0 ? 0 : part[f.g]][lij(f.g<0 ? p0 : P[f.g]->pp,f.si,f.sj)];
 
                   else
                   v[0] = none;
               },
               [&](reefamr_patch *q, int id, const reefamr_fill &f, const double *w)
               {
-                  Z[part[id]][cell(q->pp,f.di,f.dj)] = w[0];
+                  Z[part[id]][lij(q->pp,f.di,f.dj)] = w[0];
               },
               [&](const reefamr_fill &f, const double *w)
               {
-                  Z[0][cell(p0,f.di,f.dj)] = w[0];
+                  Z[0][lij(p0,f.di,f.dj)] = w[0];
               });
 
     if(p0->mpi_size>1)

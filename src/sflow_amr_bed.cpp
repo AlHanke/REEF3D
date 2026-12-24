@@ -25,6 +25,7 @@ Architect: Hans Bihs
 #include"fdm2D.h"
 #include"ghostcell.h"
 #include"geo_mesh.h"
+#include"cell_index.h"
 #include<algorithm>
 #include<cmath>
 #include<fstream>
@@ -401,8 +402,8 @@ void sflow_amr::fbed_geometry(lexer *p, ghostcell *pgc, vector<fbed_tile> &fb)
         vector<double> gb((size_t)p->gknox*p->gknoy,0.0);
         for(int i=0; i<p->knox; ++i)
         for(int j=0; j<p->knoy; ++j)
-        gb[(size_t)(i+p->origin_i)*p->gknoy + (j+p->origin_j)] = (G==nullptr) ? p->bed[(i-p->imin)*p->jmax + (j-p->jmin)]
-                                                                                : p->geobed[(i-p->imin)*p->jmax + (j-p->jmin)];
+        gb[(size_t)(i+p->origin_i)*p->gknoy + (j+p->origin_j)] = (G==nullptr) ? p->bed[lij(p,i,j)]
+                                                                                : p->geobed[lij(p,i,j)];
         pgc->globalsum_n(gb.data(),gb.size());
 
         for(int j=0; j<t.ny; ++j)

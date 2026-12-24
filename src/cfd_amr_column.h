@@ -69,7 +69,7 @@ inline bool cfd_amr_column_shift(lexer *q, field &phi, int i, int j, int ktop, d
     const int klo = -m+1, khi = q->knoz+m-2;
     if(ktop-1<klo || ktop>khi || i<-m+1 || i>q->knox+m-2 || (q->j_dir==1 && (j<-m+1 || j>q->knoy+m-2)))
     return false;
-    if(q->flag4[cell_index(q,i,j,ktop)]<=0 || q->flag4[cell_index(q,i,j,ktop-1)]<=0)
+    if(q->flag4[cijk(q,i,j,ktop)]<=0 || q->flag4[cijk(q,i,j,ktop-1)]<=0)
     return false;
 
     auto rho = [&](double ph, double e) { const double H = heaviside(ph,e); return q->W1*H + q->W3*(1.0-H); };
@@ -118,7 +118,7 @@ inline bool cfd_amr_column_shift(lexer *q, field &phi, int i, int j, int ktop, d
         // up to the air
         for(int k=ktop; k+1<=khi && k<ktop+8; ++k)
         {
-            if(q->flag4[cell_index(q,i,j,k+1)]<=0)
+            if(q->flag4[cijk(q,i,j,k+1)]<=0)
             break;
             del += pair(k);
             if(phi(i,j,k+1)<=-wd(k+1))
@@ -133,7 +133,7 @@ inline bool cfd_amr_column_shift(lexer *q, field &phi, int i, int j, int ktop, d
             del = 0.0;
             for(int k=ktop-1; k>=klo && k>ktop-9; --k)
             {
-                if(q->flag4[cell_index(q,i,j,k)]<=0)
+                if(q->flag4[cijk(q,i,j,k)]<=0)
                 break;
                 del -= pair(k);
                 if(phi(i,j,k)>=wd(k))

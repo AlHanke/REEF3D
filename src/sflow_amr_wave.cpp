@@ -47,8 +47,6 @@ Architect: Hans Bihs
 
 namespace
 {
-typedef reefamr_comms_off comms_off;
-
 const int NWF = 5;      // Fw, Gw, divM, Hsw, Tpw
 
 slice4* wfield(seastate_sflow *w, int n)

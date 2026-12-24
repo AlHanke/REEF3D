@@ -22,6 +22,7 @@ Author: Hans Bihs
 
 #include"reefamr.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"ghostcell.h"
 #include"geo_mesh.h"
 #include"ioflow_amr_block.h"
@@ -39,7 +40,6 @@ Author: Hans Bihs
 
 namespace
 {
-inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
 // floor(a/2^l) for negative a as well
 inline int fsh(int a, int l) { return (a>=0) ? (a>>l) : -(((-a)-1)>>l)-1; }
 }
@@ -1030,7 +1030,7 @@ void reefamr::blocks_plans(ghostcell *pgc)
         {
             if(ii>=EXT && ii<EXT+c->nx && jj>=EXT && jj<EXT+c->ny)
             continue;
-            if(pp->flagslice4[(ii-pp->imin)*pp->jmax + (jj-pp->jmin)]<0)
+            if(pp->flagslice4[lij(pp,ii,jj)]<0)
             continue;
             add(c->blk,ii-EXT,jj-EXT,ii,jj,id,c->fill);
         }

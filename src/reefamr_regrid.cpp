@@ -23,6 +23,7 @@ Author: Hans Bihs
 #include<array>
 #include"reefamr.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"ghostcell.h"
 #include<mpi.h>
 #include<cmath>
@@ -415,8 +416,8 @@ void reefamr::regrid(lexer *p, ghostcell *pgc, bool initial)
         SLICEBASELOOP
         {
             // curvilinear grid: the cell centres (as F 72), not the logical coordinates
-            const double xc = (p->geo_curv==1) ? p->XC2D[(i-p->imin)*p->jmax+(j-p->jmin)] : p->XP[IP];
-            const double yc = (p->geo_curv==1) ? p->YC2D[(i-p->imin)*p->jmax+(j-p->jmin)] : p->YP[JP];
+            const double xc = (p->geo_curv==1) ? p->XC2D[lij(p,i,j)] : p->XP[IP];
+            const double yc = (p->geo_curv==1) ? p->YC2D[lij(p,i,j)] : p->YP[JP];
             if(xc>=par.rbox[q] && xc<=par.rbox[q+1] && yc>=par.rbox[q+2] && yc<=par.rbox[q+3])
             {
                 int I=i+O0i, J=j+O0j;
@@ -437,7 +438,7 @@ void reefamr::regrid(lexer *p, ghostcell *pgc, bool initial)
             for(int ii=EXT; ii<EXT+c->nx; ++ii)
             for(int jj=EXT; jj<EXT+c->ny; ++jj)
             {
-                const int k = (ii-pp->imin)*pp->jmax+(jj-pp->jmin);
+                const int k = lij(pp,ii,jj);
                 if(pp->XC2D[k]>=par.rbox[q] && pp->XC2D[k]<=par.rbox[q+1] && pp->YC2D[k]>=par.rbox[q+2] && pp->YC2D[k]<=par.rbox[q+3])
                 {
                     int I=ii-EXT+c->I0, J=jj-EXT+c->J0;
@@ -450,7 +451,7 @@ void reefamr::regrid(lexer *p, ghostcell *pgc, bool initial)
 
         if(par.zones)
         SLICELOOP4
-        if(p->geo_curv==1 ? zone_test(p->XC2D[(i-p->imin)*p->jmax+(j-p->jmin)],p->YC2D[(i-p->imin)*p->jmax+(j-p->jmin)])
+        if(p->geo_curv==1 ? zone_test(p->XC2D[lij(p,i,j)],p->YC2D[lij(p,i,j)])
                           : zone_test(p->XP[IP],p->YP[JP]))
         {
             // curvilinear grid: the cell centres (as the boxes above); multi-block: not the ring
@@ -471,7 +472,7 @@ void reefamr::regrid(lexer *p, ghostcell *pgc, bool initial)
             for(int ii=EXT; ii<EXT+c->nx; ++ii)
             for(int jj=EXT; jj<EXT+c->ny; ++jj)
             {
-                const int k = (ii-pp->imin)*pp->jmax+(jj-pp->jmin);
+                const int k = lij(pp,ii,jj);
                 if(zone_test(pp->XC2D[k],pp->YC2D[k]))
                 {
                     int I=ii-EXT+c->I0, J=jj-EXT+c->J0;
@@ -821,7 +822,7 @@ void reefamr::build_plans(ghostcell *pgc)
                 if(ii>=EXT && ii<EXT+c->nx && jj>=EY && jj<EY+c->ny)
                 continue;
 
-                if(pp->flagslice4[(ii-pp->imin)*pp->jmax + (jj-pp->jmin)]<0)
+                if(pp->flagslice4[lij(pp,ii,jj)]<0)
                 continue;
 
                 int I = ii-EXT+c->I0, J = jj-EY+c->J0;

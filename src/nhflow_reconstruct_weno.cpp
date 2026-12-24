@@ -25,6 +25,7 @@ Author: Hans Bihs
 #include"ghostcell.h"
 #include"fdm_nhf.h"
 #include"patchBC_interface.h"
+#include"cell_index.h"
 
 namespace
 {
@@ -720,7 +721,7 @@ void nhflow_reconstruct_weno::jqmax_sl(lexer *p, slice& f)
 // zero in a dry cell and next to one.  Away from the shore nothing changes.
 double nhflow_reconstruct_weno::slope_wd(lexer *p, double fm, double f0, double fp, double dm, double dp, int ii, int jj)
 {
-    const int q = (ii-p->imin)*p->jmax + (jj-p->jmin);
+    const int q = lij(p,ii,jj);
     if(p->wet[q]==0 || p->wet[q+p->jmax]==0 || p->wet[q-p->jmax]==0 || (p->j_dir==1 && (p->wet[q+1]==0 || p->wet[q-1]==0)))
     return 0.0;
 

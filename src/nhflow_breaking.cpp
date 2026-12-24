@@ -25,6 +25,7 @@ Author: Hans Bihs
 #include"fdm_nhf.h"
 #include"ghostcell.h"
 #include"ioflow.h"
+#include"cell_index.h"
 #include<vector>
 #include"breaking_crest3d.h"
 
@@ -582,7 +583,7 @@ void nhflow_breaking::onset_filter(lexer *p, fdm_nhf *d, ghostcell *pgc, slice &
             
             auto coef = [&](int ii, int jj, double dx)
             {
-                if(p->wet[(ii-p->imin)*p->jmax + (jj-p->jmin)]!=1 || brkzone(ii,jj)!=0)
+                if(p->wet[lij(p,ii,jj)]!=1 || brkzone(ii,jj)!=0)
                 return 0.0;
                 
                 const double ln = 0.5*(l + p->A542*MAX(WL(ii,jj),0.0));
@@ -867,8 +868,8 @@ void nhflow_breaking::breaking_zones(lexer *p, ioflow *pflow)
     
     SLICELOOP4
     {
-    const double x = (p->geo_curv==1) ? p->XC2D[(i-p->imin)*p->jmax + (j-p->jmin)] : p->XP[IP];
-    const double y = (p->geo_curv==1) ? p->YC2D[(i-p->imin)*p->jmax + (j-p->jmin)] : p->YP[JP];
+    const double x = (p->geo_curv==1) ? p->XC2D[lij(p,i,j)] : p->XP[IP];
+    const double y = (p->geo_curv==1) ? p->YC2D[lij(p,i,j)] : p->YP[JP];
     
     brkzone(i,j) = 0;
     

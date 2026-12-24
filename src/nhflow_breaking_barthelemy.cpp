@@ -66,6 +66,7 @@ Architect: Hans Bihs
 #include"lexer.h"
 #include"fdm_nhf.h"
 #include"ghostcell.h"
+#include"cell_index.h"
 #include<sys/stat.h>
 
 void nhflow_breaking::breaking_barthelemy(lexer *p, fdm_nhf *d, ghostcell *pgc, slice &eta_n)
@@ -121,20 +122,19 @@ void nhflow_breaking::breaking_barthelemy(lexer *p, fdm_nhf *d, ghostcell *pgc, 
     // horizontal velocity at the surface: the top layer extrapolated linearly from the two top layers
     const int kt = p->knoz-1;
 
-    auto idx = [&](int ii, int jj, int kk) { return (ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin; };
 
     SLICELOOP4
     {
-        double u1 = d->U[idx(i,j,kt)];
-        double v1 = d->V[idx(i,j,kt)];
+        double u1 = d->U[cijk(p,i,j,kt)];
+        double v1 = d->V[cijk(p,i,j,kt)];
 
         if(kt>0)
         {
             const double z1 = p->ZP[kt+marge], z0 = p->ZP[kt-1+marge];
             const double f = (1.0-z1)/(z1-z0);
 
-            u1 += (u1 - d->U[idx(i,j,kt-1)])*f;
-            v1 += (v1 - d->V[idx(i,j,kt-1)])*f;
+            u1 += (u1 - d->U[cijk(p,i,j,kt-1)])*f;
+            v1 += (v1 - d->V[cijk(p,i,j,kt-1)])*f;
         }
 
         bt_us(i,j) = (p->wet[IJ]==1) ? u1 : 0.0;
@@ -230,9 +230,9 @@ void nhflow_breaking::breaking_barthelemy(lexer *p, fdm_nhf *d, ghostcell *pgc, 
                     continue;
                     
                     const double *A = F3[c];
-                    const double ax = (A[idx(ii+1,jc,kk)] - A[idx(ii-1,jc,kk)])/dxx;
-                    const double ay = (p->j_dir==1) ? (A[idx(ii,jc+1,kk)] - A[idx(ii,jc-1,kk)])/dyy : 0.0;
-                    const double az = (kp>km && dz>0.0) ? (A[idx(ii,jc,kp)] - A[idx(ii,jc,km)])/dz : 0.0;
+                    const double ax = (A[cijk(p,ii+1,jc,kk)] - A[cijk(p,ii-1,jc,kk)])/dxx;
+                    const double ay = (p->j_dir==1) ? (A[cijk(p,ii,jc+1,kk)] - A[cijk(p,ii,jc-1,kk)])/dyy : 0.0;
+                    const double az = (kp>km && dz>0.0) ? (A[cijk(p,ii,jc,kp)] - A[cijk(p,ii,jc,km)])/dz : 0.0;
                     
                     phi += ((c==0) ? fn : 1.0)*ax*ax + ((c==1) ? fn : 1.0)*ay*ay + ((c==2) ? fn : 1.0)*az*az;
                 }

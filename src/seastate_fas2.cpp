@@ -31,6 +31,7 @@ Architect: Hans Bihs
 #include"slice4.h"
 #include"lexer.h"
 #include"ghostcell.h"
+#include"cell_index.h"
 #include<algorithm>
 #include<cmath>
 #include<mpi.h>
@@ -248,9 +249,6 @@ void seastate_fas2::build_lexer(lexer *p, ghostcell *pgc)
     pc->Iarray(pc->wet_n,nsl);
     pc->Iarray(pc->deep,nsl);
 
-    auto cij = [&](int I, int J) {return (I-pc->imin)*pc->jmax + (J-pc->jmin);};
-    auto fij = [&](int ii, int jj) {return (ii-p->imin)*p->jmax + (jj-p->jmin);};
-
     for(int I=pc->imin; I<pc->imin+pc->imax; ++I)
     for(int J=pc->jmin; J<pc->jmin+pc->jmax; ++J)
     {
@@ -260,26 +258,26 @@ void seastate_fas2::build_lexer(lexer *p, ghostcell *pgc)
         for(int a=0; a<na; ++a)
         for(int b=0; b<nb; ++b)
         {
-        const int v = p->flagslice4[fij(ci[a],cj[b])];
+        const int v = p->flagslice4[lij(p,ci[a],cj[b])];
         if(a==0 && b==0)
         f = v;
         if(v>0)
         f = std::max(f,v);
         }
-    pc->flagslice4[cij(I,J)] = f;
+    pc->flagslice4[lij(pc,I,J)] = f;
     }
 
     for(int I=pc->imin; I<pc->imin+pc->imax; ++I)
     for(int J=pc->jmin; J<pc->jmin+pc->jmax; ++J)
     {
-    const int q = cij(I,J);
+    const int q = lij(pc,I,J);
     const int f4 = pc->flagslice4[q];
     pc->flagslice1[q] = f4;
     pc->flagslice2[q] = f4;
-    if(f4>0 && I+1<pc->imin+pc->imax && pc->flagslice4[cij(I+1,J)]<0)
-    pc->flagslice1[q] = pc->flagslice4[cij(I+1,J)];
-    if(f4>0 && J+1<pc->jmin+pc->jmax && pc->flagslice4[cij(I,J+1)]<0)
-    pc->flagslice2[q] = pc->flagslice4[cij(I,J+1)];
+    if(f4>0 && I+1<pc->imin+pc->imax && pc->flagslice4[lij(pc,I+1,J)]<0)
+    pc->flagslice1[q] = pc->flagslice4[lij(pc,I+1,J)];
+    if(f4>0 && J+1<pc->jmin+pc->jmax && pc->flagslice4[lij(pc,I,J+1)]<0)
+    pc->flagslice2[q] = pc->flagslice4[lij(pc,I,J+1)];
     pc->wet[q] = pc->wet_n[q] = pc->deep[q] = 0;
     }
 

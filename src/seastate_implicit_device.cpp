@@ -32,6 +32,7 @@ Architect: Hans Bihs
 #include"sliceint.h"
 #include"slice.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include<algorithm>
 #include<atomic>
 #include<chrono>
@@ -1093,7 +1094,7 @@ bool seastate_implicit::device_hs(lexer *p, fdm_seastate *e, std::vector<double>
     const int ns = int(c.ci.size());
     auto counted = [&](int i, int j) -> bool
     {
-        return p->flagslice4[(i-p->imin)*p->jmax + (j-p->jmin)]>0 && e->wet(i,j)==1;
+        return p->flagslice4[lij(p,i,j)]>0 && e->wet(i,j)==1;
     };
 
     // every wet cell has a slot (device_sweep_step); else from the pool. Once per step (dsw.key)

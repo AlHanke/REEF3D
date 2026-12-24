@@ -21,7 +21,6 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"cfd_amr.h"
-#include"cell_index.h"
 #include"reef3d_mpmd.h"
 #include"lexer.h"
 #include"fdm.h"

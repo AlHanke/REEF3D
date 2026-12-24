@@ -35,6 +35,7 @@ Architect: Hans Bihs
 #include"sflow_print_max.h"
 #include"reef3d_mpmd.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm2D.h"
 #include"ghostcell.h"
 #include"met_forcing.h"
@@ -48,10 +49,6 @@ Architect: Hans Bihs
 
 using namespace std;
 using enum sflow_print_max::field;
-namespace
-{
-    inline int mlij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
-}
 
 bool sflow_amr::max_on(lexer *p) const
 {
@@ -102,15 +99,15 @@ void sflow_amr::max_update(lexer *p)
                 for(int ii=EXT; ii<EXT+c->nx; ++ii)
                 for(int jj=EY; jj<EY+c->ny; ++jj)
                 {
-                    c->mx[WIND][mlij(pp,ii,jj)] = 0.0;
-                    c->mx[PA][mlij(pp,ii,jj)] = -sflow_print_max::unset();
+                    c->mx[WIND][lij(pp,ii,jj)] = 0.0;
+                    c->mx[PA][lij(pp,ii,jj)] = -sflow_print_max::unset();
                 }
                 c->mxwp = true;
             }
             for(int ii=EXT; ii<EXT+c->nx; ++ii)
             for(int jj=EY; jj<EY+c->ny; ++jj)
             {
-                const int q = mlij(pp,ii,jj);
+                const int q = lij(pp,ii,jj);
                 if(pp->flagslice4[q]<=0)
                     continue;
                 if(mf->wind)
@@ -146,7 +143,7 @@ void sflow_amr::max_update(lexer *p)
         {
             for(int ii=EXT; ii<EXT+c->nx && !c->mxst; ++ii)
             for(int jj=EY; jj<EY+c->ny; ++jj)
-            if(m[CLASS][mlij(pp,ii,jj)]>0.5)
+            if(m[CLASS][lij(pp,ii,jj)]>0.5)
             {
                 c->mxst = true;
                 break;
@@ -156,7 +153,7 @@ void sflow_amr::max_update(lexer *p)
             for(int ii=EXT; ii<EXT+c->nx; ++ii)
             for(int jj=EY; jj<EY+c->ny; ++jj)
             {
-                const int q = mlij(pp,ii,jj);
+                const int q = lij(pp,ii,jj);
                 m[ETA][q] = m[TETA][q] = m[TSPEED][q] = m[FIRST][q] = un;
                 m[DEPTH][q] = m[SPEED][q] = m[DUR][q] = m[WIND][q] = 0.0;
                 m[PA][q] = -un;
@@ -169,7 +166,7 @@ void sflow_amr::max_update(lexer *p)
         for(int ii=EXT; ii<EXT+c->nx; ++ii)
         for(int jj=EY; jj<EY+c->ny; ++jj)
         {
-            const int q = mlij(pp,ii,jj);
+            const int q = lij(pp,ii,jj);
             if(pp->flagslice4[q]<=0)
                 continue;
 
@@ -278,7 +275,7 @@ void sflow_amr::max_write(lexer *p, ghostcell *pgc, bool hw, bool hpa)
             for(int jj=EY; jj<EY+ny; ++jj)
             for(int ii=EXT; ii<EXT+nx; ++ii)
             {
-                const int q = mlij(pp,ii,jj);
+                const int q = lij(pp,ii,jj);
                 for(int f=0; f<nfield; ++f)
                     mv[f] = c->mx[f][q];
                 sflow_print_max::outvalues(mv, c->mxst && pp->flagslice4[q]>0, ov);
@@ -375,7 +372,7 @@ void sflow_amr::max_store(lexer *p, vector<lagoon_amr::grid> &grids, bool hw, bo
         for(int jj=EY; jj<EY+c->ny; ++jj)
         for(int ii=EXT; ii<EXT+c->nx; ++ii)
         {
-            const int q = mlij(pp,ii,jj);
+            const int q = lij(pp,ii,jj);
             for(int f=0; f<nfield; ++f)
             mv[f] = c->mx[f][q];
             sflow_print_max::outvalues(mv, c->mxst && pp->flagslice4[q]>0, ov);
@@ -396,7 +393,7 @@ bool sflow_amr::max_point(lexer *p, double x, double y, double *v)
         int ii, jj;
         if(!find_cell(c->pp,EXT,EXT+c->nx-1,EY,EY+c->ny-1,x,y,ii,jj))
             continue;
-        const int q = mlij(c->pp,ii,jj);
+        const int q = lij(c->pp,ii,jj);
         if(c->pp->flagslice4[q]<=0)
             continue;
         double mv[nfield];
@@ -421,7 +418,7 @@ void sflow_amr::max_emax(lexer *p, double &e, double &x, double &y, double &t)
         for(int ii=EXT; ii<EXT+c->nx; ++ii)
         for(int jj=EY; jj<EY+c->ny; ++jj)
         {
-            const int q = mlij(pp,ii,jj);
+            const int q = lij(pp,ii,jj);
             if(pp->flagslice4[q]>0 && c->mx[ETA][q]>e)
             {
                 e = c->mx[ETA][q];

@@ -24,6 +24,7 @@ Author: Hans Bihs
 #include"CPM.h"
 #include"lexer.h"
 #include"ghostcell.h"
+#include"cell_index.h"
 
 /*--------------------------------------------------------------------
 periodic boundaries for the parcels (DIVEMesh C 21 x, C 22 y)
@@ -250,7 +251,6 @@ void CPM::periodic_wrap(lexer *p, double *PX0, double *PY0, double *PX1, double 
 // periodic ghost values next to the periodic side
 void CPM::periodic_flags(lexer *p)
 {
-    auto id = [&](int ii, int jj, int kk) {return (ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin;};
     int *fl[4] = {p->flag1.data(),p->flag2.data(),p->flag3.data(),p->flag4.data()};
     
     if(perx==1)
@@ -259,8 +259,8 @@ void CPM::periodic_flags(lexer *p)
     for(int q=1;q<=-p->imin;++q)
     for(int f=0;f<4;++f)
     {
-        fl[f][id(-q,jj,kk)] = fl[f][id(p->knox-q,jj,kk)];
-        fl[f][id(p->knox-1+q,jj,kk)] = fl[f][id(q-1,jj,kk)];
+        fl[f][cijk(p,-q,jj,kk)] = fl[f][cijk(p,p->knox-q,jj,kk)];
+        fl[f][cijk(p,p->knox-1+q,jj,kk)] = fl[f][cijk(p,q-1,jj,kk)];
     }
     
     if(pery==1)
@@ -269,7 +269,7 @@ void CPM::periodic_flags(lexer *p)
     for(int q=1;q<=-p->imin;++q)
     for(int f=0;f<4;++f)
     {
-        fl[f][id(ii,-q,kk)] = fl[f][id(ii,p->knoy-q,kk)];
-        fl[f][id(ii,p->knoy-1+q,kk)] = fl[f][id(ii,q-1,kk)];
+        fl[f][cijk(p,ii,-q,kk)] = fl[f][cijk(p,ii,p->knoy-q,kk)];
+        fl[f][cijk(p,ii,p->knoy-1+q,kk)] = fl[f][cijk(p,ii,q-1,kk)];
     }
 }

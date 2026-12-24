@@ -137,7 +137,7 @@ public:
         for(int j=0; j<p->knoy-vl; ++j)
         for(int k=0; k<p->knoz-wl; ++k)
         {
-            const int q = cell_index(p,i,j,k);
+            const int q = cijk(p,i,j,k);
             if(flag[q]<=0)
             continue;
             if(ed!=nullptr && !std::isnan((*ed)[q]))
@@ -587,7 +587,7 @@ void cfd_amr::hierarchy(bool first)
         cfd_amr_patch *c = CP(id);
         c->mkind.assign(c->pp->imax*c->pp->jmax*c->pp->kmax,-1);
         for(const r3fill &f : c->fill)
-        c->mkind[cell_index(c->pp,f.d[0],f.d[1],f.d[2])] = (signed char)f.kind;
+        c->mkind[cijk(c->pp,f.d[0],f.d[1],f.d[2])] = (signed char)f.kind;
     }
 
     pr_setup();
@@ -686,7 +686,7 @@ int cfd_amr::finest_id(double x, double y, double z) const
         for(int ii=i-2; ii<=i+2 && ok; ++ii)
         for(int jj=j-jw; jj<=j+jw && ok; ++jj)
         for(int kk=k-2; kk<=k+2 && ok; ++kk)
-        if(c->mkind[cell_index(pp,ii,jj,kk)]==1)
+        if(c->mkind[cijk(pp,ii,jj,kk)]==1)
         ok = false;
         if(!ok)
         continue;
@@ -1095,7 +1095,7 @@ void cfd_amr::fill(int l, vector<fspec> &fs, bool siblings_only, int maxdepth)
              [&](int kind, int g, const int *s, const int *o, double *v)
              {
                  const lexer *q = glex(g);
-                 const long qs = cell_index(q,s[0],s[1],s[2]);
+                 const long qs = cijk(q,s[0],s[1],s[2]);
                  if(kind==0)
                  {
                      for(int m=0; m<nv; ++m)
@@ -1130,7 +1130,7 @@ void cfd_amr::fill(int l, vector<fspec> &fs, bool siblings_only, int maxdepth)
              },
              [&](r3patch *c, int id, const r3fill &f, const double *v)
              {
-                 const long qd = cell_index(c->pp,f.d[0],f.d[1],f.d[2]);
+                 const long qd = cijk(c->pp,f.d[0],f.d[1],f.d[2]);
                  for(int m=0; m<nv; ++m)
                  D(m,id).data()[qd] = v[m];
              },
@@ -1193,7 +1193,7 @@ cfd_amr::cfill_plan& cfd_amr::cfp_get(int l, bool sib, int maxdepth)
         {
             if(f.kind==3 || f.depth>maxdepth || (sib && f.kind==1))
             continue;
-            const int d = cell_index(q,f.d[0],f.d[1],f.d[2]);
+            const int d = cijk(q,f.d[0],f.d[1],f.d[2]);
             if(f.kind==2)
             {
                 C.rg.push_back(gslot(id));
@@ -1205,7 +1205,7 @@ cfd_amr::cfill_plan& cfd_amr::cfp_get(int l, bool sib, int maxdepth)
             C.dg.push_back(gslot(id));
             C.dq.push_back(d);
             C.sg.push_back(gslot(f.g));
-            C.sq.push_back(cell_index(glex(f.g),f.s[0],f.s[1],f.s[2]));
+            C.sq.push_back(cijk(glex(f.g),f.s[0],f.s[1],f.s[2]));
             C.pz.push_back(f.kind==1 && (f.o[0]!=0 || f.o[1]!=0 || f.o[2]!=0) ? 1 : 0);
         }
     }
@@ -1228,7 +1228,7 @@ cfd_amr::cfill_plan& cfd_amr::cfp_get(int l, bool sib, int maxdepth)
             {
                 const r3serve &S = X.serve[m];
                 C.vg.push_back(gslot(S.g));
-                C.vq.push_back(cell_index(glex(S.g),S.s[0],S.s[1],S.s[2]));
+                C.vq.push_back(cijk(glex(S.g),S.s[0],S.s[1],S.s[2]));
                 ++C.scnt[r];
             }
             for(int m=X.rdsp[r]; m<X.rdsp[r]+X.rcnt[r]; ++m)
@@ -1400,8 +1400,8 @@ void cfd_amr::restrict_level(int l, const vector<std::function<field&(int)>> &ce
 
                 if(nc>0)
                 {
-                    const long qf0 = cell_index(qf,f0[0],f0[1],f0[2]);
-                    const long qp = cell_index(qc,pl[0],pl[1],pl[2]);
+                    const long qf0 = cijk(qf,f0[0],f0[1],f0[2]);
+                    const long qp = cijk(qc,pl[0],pl[1],pl[2]);
                     for(size_t m=0; m<nc; ++m)
                     {
                         const double *src = csrc[m];
@@ -1761,7 +1761,7 @@ void cfd_amr::timestep(lexer *p, fdm *a, ghostcell *pgc)
         for(int j=-jl; j<pp->knoy+jl; ++j)
         for(int k=-1; k<=pp->knoz; ++k)
         {
-            const int q = cell_index(pp,i,j,k);
+            const int q = cijk(pp,i,j,k);
             const double au = (pp->flag1[q]>0) ? fabs(fa->u(i,j,k)) : 0.0;
             const double av = (pp->flag2[q]>0) ? fabs(fa->v(i,j,k)) : 0.0;
             const double aw = (pp->flag3[q]>0) ? fabs(fa->w(i,j,k)) : 0.0;
@@ -2010,7 +2010,7 @@ void cfd_amr::edge_faces(int l, int s)
         for(int t=0; t<3; ++t)
         if(t!=F.d)
         v += cell_slope(fc,F.gface,F.cf,t,1)*(F.o[t]==0 ? -0.25 : 0.25);
-        c->edge[F.d][cell_index(c->pp,F.ff[0],F.ff[1],F.ff[2])] = v;
+        c->edge[F.d][cijk(c->pp,F.ff[0],F.ff[1],F.ff[2])] = v;
     }
 }
 
@@ -2074,7 +2074,7 @@ void cfd_amr::restrict_press_walls(int l)
             for(P[2]=B.lo[2]; P[2]<=B.hi[2]; ++P[2])
             {
                 const int i = P[0]-og[0], j = P[1]-og[1], k = P[2]-og[2];
-                if(q->flag4[cell_index(q,i,j,k)]<=0)
+                if(q->flag4[cijk(q,i,j,k)]<=0)
                 continue;
 
                 double pw = 0.0;
@@ -2085,7 +2085,7 @@ void cfd_amr::restrict_press_walls(int l)
                 {
                     const int fi = P[0]*rr[0]+a-c->lo[0], fj = P[1]*rr[1]+b-c->lo[1], fk = P[2]*rr[2]+e-c->lo[2];
                     ++n;
-                    if(pp->flag4[cell_index(pp,fi,fj,fk)]<=0 || solid_closed_inside(p0,af,fi,fj,fk))
+                    if(pp->flag4[cijk(pp,fi,fj,fk)]<=0 || solid_closed_inside(p0,af,fi,fj,fk))
                     continue;
                     pw += af->press(fi,fj,fk) - af->ro(fi,fj,fk)*(p0->W20*(pp->XP[fi+marge]-q->XP[i+marge])
                                                                 + p0->W21*(pp->YP[fj+marge]-q->YP[j+marge])
@@ -2219,7 +2219,7 @@ void cfd_amr::restrict_press_hydro(int l)
                         for(int b=0; b<rr[1]; ++b)
                         {
                             const int fi = P[0]*rr[0]+a-c->lo[0], fj = P[1]*rr[1]+b-c->lo[1], fk = pp->knoz-1;
-                            if(pp->flag4[cell_index(pp,fi,fj,fk)]>0)
+                            if(pp->flag4[cijk(pp,fi,fj,fk)]>0)
                             {
                                 Af += g*rho(pp,af->phi(fi,fj,fk),interface_width(pp,af->phi,fi,fj,fk))*0.5*pp->DZN[fk+marge];
                                 ++nf;

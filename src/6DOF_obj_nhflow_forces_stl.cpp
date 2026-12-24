@@ -31,6 +31,7 @@ Author: Hans Bihs
 #include"nhflow_hullbody.h"
 #include"nhflow_thinbody.h"
 #include"6DOF_prof.h"
+#include"cell_index.h"
 
 void sixdof_obj_nhflow::hydrodynamic_forces_nhflow(lexer *p, fdm_nhf *d, ghostcell *pgc, slice &WL, bool finalize)
 {
@@ -766,7 +767,7 @@ double sixdof_obj_nhflow::cell_depth_nhflow(lexer *pl, fdm_nhf *dl, slice &WLl, 
     const int ii = MAX(0, MIN(pl->knox-1, pl->posc_i(x)));
     const int jj = (pl->j_dir==1) ? MAX(0, MIN(pl->knoy-1, pl->posc_j(y))) : 0;
     const int kk = MAX(0, MIN(pl->knoz-1, pl->posc_sig(ii,jj,z)));
-    const int q = (ii-pl->imin)*pl->jmax*pl->kmax + (jj-pl->jmin)*pl->kmax + kk-pl->kmin;
+    const int q = cijk(pl,ii,jj,kk);
     
     const double fb = dl->FB[q];
     const double dd = MAX(doff,1.0e-12);

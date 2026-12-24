@@ -171,7 +171,7 @@ void cfd_pocket_core(lexer *p0, std::vector<cfd_pocket_grid> &G, const std::vect
         node[g].assign((size_t)p->imax*p->jmax*p->kmax,-1);
         for(const auto &c : G[g].cells)
         if(G[g].a->phi(c[0],c[1],c[2])<pic_gfm_wet_level(p))
-        node[g][cell_index(p,c[0],c[1],c[2])] = nn++;
+        node[g][cijk(p,c[0],c[1],c[2])] = nn++;
     }
 
     dsu D(nn);
@@ -180,14 +180,14 @@ void cfd_pocket_core(lexer *p0, std::vector<cfd_pocket_grid> &G, const std::vect
         lexer *p = G[g].p;
         for(const auto &c : G[g].cells)
         {
-            const int n = node[g][cell_index(p,c[0],c[1],c[2])];
+            const int n = node[g][cijk(p,c[0],c[1],c[2])];
             if(n<0)
             continue;
             for(int s=0; s<6; s+=2)
             {
                 if(s==2 && jd==0)
                 continue;
-                const int m = node[g][cell_index(p,c[0]+nb[s][0],c[1]+nb[s][1],c[2]+nb[s][2])];
+                const int m = node[g][cijk(p,c[0]+nb[s][0],c[1]+nb[s][1],c[2]+nb[s][2])];
                 if(m>=0)
                 D.join(n,m);
             }
@@ -195,8 +195,8 @@ void cfd_pocket_core(lexer *p0, std::vector<cfd_pocket_grid> &G, const std::vect
     }
     for(const cfd_pocket_edge &e : E)
     {
-        const int n1 = node[e.g1][cell_index(G[e.g1].p,e.c1[0],e.c1[1],e.c1[2])];
-        const int n2 = node[e.g2][cell_index(G[e.g2].p,e.c2[0],e.c2[1],e.c2[2])];
+        const int n1 = node[e.g1][cijk(G[e.g1].p,e.c1[0],e.c1[1],e.c1[2])];
+        const int n2 = node[e.g2][cijk(G[e.g2].p,e.c2[0],e.c2[1],e.c2[2])];
         if(n1>=0 && n2>=0)
         D.join(n1,n2);
     }
@@ -219,7 +219,7 @@ void cfd_pocket_core(lexer *p0, std::vector<cfd_pocket_grid> &G, const std::vect
         std::fill(L.begin(),L.end(),-1.0);
         for(const auto &c : G[g].cells)
         {
-            const int n = node[g][cell_index(p,c[0],c[1],c[2])];
+            const int n = node[g][cijk(p,c[0],c[1],c[2])];
             L(c[0],c[1],c[2]) = (n>=0) ? double(off + cidx[D.find(n)]) : WATER;
         }
     }

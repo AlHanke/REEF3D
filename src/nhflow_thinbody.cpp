@@ -410,7 +410,7 @@ void nhflow_thinbody::update_etaL(lexer *p, fdm_nhf *d, int iter)
             
             auto add = [&](int ii, int jj, double dl)
             {
-                const int qq = (ii-p->imin)*p->jmax + (jj-p->jmin);
+                const int qq = lij(p,ii,jj);
                 
                 if(p->wet[qq]==0)
                 return;
@@ -1315,7 +1315,7 @@ void nhflow_thinbody::lid_correction(lexer *p, fdm_nhf *d, double *Fx, double *F
     // rose by 0.5 m within 0.4 s and the run failed; Ship Hydrodynamics validation 32)
     if(lid_outflow)
     {
-        auto actc = [&](int ii, int jj) {return fp(ii,jj)>0.5 && p->wet[(ii-p->imin)*p->jmax + (jj-p->jmin)]==1;};
+        auto actc = [&](int ii, int jj) {return fp(ii,jj)>0.5 && p->wet[lij(p,ii,jj)]==1;};
         int nout=0;
         std::vector<std::pair<int,int>> inx, iny;
         
@@ -1371,7 +1371,7 @@ void nhflow_thinbody::lid_correction(lexer *p, fdm_nhf *d, double *Fx, double *F
     // operator only needs the ghost columns of the search direction), warm start from the last stage, relative
     // residual 1e-8
     auto ph = [&](int ii, int jj) {return fp(ii,jj)>0.5 ? phi(ii,jj) : 0.0;};
-    auto act = [&](int ii, int jj) {return fp(ii,jj)>0.5 && p->wet[(ii-p->imin)*p->jmax + (jj-p->jmin)]==1;};
+    auto act = [&](int ii, int jj) {return fp(ii,jj)>0.5 && p->wet[lij(p,ii,jj)]==1;};
     
     // groups of footprint columns without an open lower face to a column outside of the footprint (pockets of a folded
     // fabric): their potential has no reference value and their imbalance no way out, the system is singular and the
@@ -1921,9 +1921,9 @@ void nhflow_thinbody::projection_rhs_cut(lexer *p, fdm_nhf *d, double *U, double
                 const double cx = 2.0/((p->DXP[IP]+p->DXP[IM1])*adt);
                 const double cy = 2.0/((p->DYP[JP]+p->DYP[JM1])*adt);
                 
-                const int q  = cidx(p,i,j,kk);
-                const int qe = cidx(p,i+1,j,kk);
-                const int qw = cidx(p,i-1,j,kk);
+                const int q  = cijk(p,i,j,kk);
+                const int qe = cijk(p,i+1,j,kk);
+                const int qw = cijk(p,i-1,j,kk);
                 
                 const double ae = c==0 ? axl[q]  : axh[q];
                 const double aw = c==0 ? axl[qw] : axh[qw];
@@ -1933,8 +1933,8 @@ void nhflow_thinbody::projection_rhs_cut(lexer *p, fdm_nhf *d, double *U, double
                 
                 if(p->j_dir==1)
                 {
-                const int qn = cidx(p,i,j+1,kk);
-                const int qs = cidx(p,i,j-1,kk);
+                const int qn = cijk(p,i,j+1,kk);
+                const int qs = cijk(p,i,j-1,kk);
                 
                 const double an = c==0 ? ayl[q]  : ayh[q];
                 const double as = c==0 ? ayl[qs] : ayh[qs];

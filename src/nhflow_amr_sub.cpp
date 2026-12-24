@@ -23,6 +23,7 @@ Architect: Hans Bihs
 #include"nhflow_amr.h"
 #include"nhflow_amr_fill.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm_nhf.h"
 #include"ghostcell.h"
 #include"nhflow_pressure.h"
@@ -65,12 +66,6 @@ Architect: Hans Bihs
 //  (G 31 1 needs all grids at the same time).  Turbulence (A 560): every level steps its model at the
 //  start of each of its steps with its own time step (turb_level), the finer levels restricted into the
 //  coarser ones after their steps (turb_sync, nhflow_amr_turb.cpp).
-
-namespace
-{
-typedef reefamr_comms_off comms_off;
-using nhflow_amr_detail::lij;
-}
 
 double nhflow_amr::rkw(int s) const
 {
@@ -160,13 +155,13 @@ void nhflow_amr::tc_pack(int g, int n, double *v)
     v[3] = (p0->A550==1) ? d->vb(ii,jj) : 0.0;
     for(int k=0; k<K; ++k)
     {
-        const int c = cidx(q,ii,jj,k);
+        const int c = cijk(q,ii,jj,k);
         v[4+k] = d->U[c];
         v[4+K+k] = d->V[c];
         v[4+2*K+k] = d->W[c];
     }
     for(int k=0; k<=K; ++k)
-    v[4+3*K+k] = d->P[fidx(q,ii,jj,k)];
+    v[4+3*K+k] = d->P[fijk(q,ii,jj,k)];
 }
 
 void nhflow_amr::tc_unpack(int g, int n, const double *v)
@@ -184,13 +179,13 @@ void nhflow_amr::tc_unpack(int g, int n, const double *v)
     d->vb(ii,jj) = v[3];
     for(int k=0; k<K; ++k)
     {
-        const int c = cidx(q,ii,jj,k);
+        const int c = cijk(q,ii,jj,k);
         d->U[c] = v[4+k];
         d->V[c] = v[4+K+k];
         d->W[c] = v[4+2*K+k];
     }
     for(int k=0; k<=K; ++k)
-    d->P[fidx(q,ii,jj,k)] = v[4+3*K+k];
+    d->P[fijk(q,ii,jj,k)] = v[4+3*K+k];
 }
 
 // state of grid g at the start of its step (the columns the fills of the next level read)
@@ -310,7 +305,7 @@ void nhflow_amr::sub_preg(int l, int s)
     const double w = rkw(s)*dtlev[l];
 
     // the pressure of layer k between its two nodes
-    auto pm = [&](lexer *q, const double *f, int ii, int jj, int k) { return 0.5*(f[fidx(q,ii,jj,k)] + f[fidx(q,ii,jj,k+1)]); };
+    auto pm = [&](lexer *q, const double *f, int ii, int jj, int k) { return 0.5*(f[fijk(q,ii,jj,k)] + f[fijk(q,ii,jj,k+1)]); };
 
     if(l<maxlev)
     for(int g : level_grids(l))
@@ -857,7 +852,7 @@ void nhflow_amr::sub_press_level(lexer *p, ghostcell *pgc, int l, int k, int s)
             for(const reefamr_fill &f : c->fill)
             for(int kk=0; kk<=pp->knoz; ++kk)
             {
-                const int q = fidx(pp,f.di,f.dj,kk);
+                const int q = fijk(pp,f.di,f.dj,kk);
                 c->ptgt[q] -= c->d->P[q];
             }
         }
@@ -1009,7 +1004,7 @@ void nhflow_amr::sub_reflux(int l)
 
             for(int k=0; k<K; ++k)
             {
-                const int c = cidx(q,ii,jj,k);
+                const int c = cijk(q,ii,jj,k);
                 d->UH[c] += f*dlt[k];
                 d->VH[c] += f*dlt[K+k];
                 d->WH[c] += f*dlt[2*K+k];
@@ -1032,7 +1027,7 @@ void nhflow_amr::sub_reflux(int l)
                 else
                 gy = (s2==2 ? dp : -dp)/(q->DYP[jj+marge]+q->DYP[jj-1+marge]);
 
-                const int c = cidx(q,ii,jj,k);
+                const int c = cijk(q,ii,jj,k);
                 d->UH[c] -= d->WL(ii,jj)/p0->W1*gx;
                 d->VH[c] -= d->WL(ii,jj)/p0->W1*gy;
             }
@@ -1043,7 +1038,7 @@ void nhflow_amr::sub_reflux(int l)
             d->eta(ii,jj) = wl - d->depth(ii,jj);
             for(int k=0; k<K; ++k)
             {
-                const int c = cidx(q,ii,jj,k);
+                const int c = cijk(q,ii,jj,k);
                 d->U[c] = d->UH[c]/wlvl;
                 d->V[c] = d->VH[c]/wlvl;
                 d->W[c] = d->WH[c]/wlvl;

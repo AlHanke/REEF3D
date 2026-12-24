@@ -27,6 +27,7 @@ Architect: Hans Bihs
 #include"ghostcell.h"
 #include"reefckpt.h"
 #include"sflow_subgrid.h"
+#include"cell_index.h"
 #include<algorithm>
 #include<iomanip>
 #include<iostream>
@@ -351,7 +352,6 @@ void sflow_structures::trace(lexer *p, fdm2D *b, ghostcell *pgc, int n)
     double total = 0.0;
     int count = 0;
 
-    auto id = [&](int a, int c) {return (a-p->imin)*p->jmax + c-p->jmin;};
 
     for(int dir=1; dir<=2; ++dir)
     for(int a=(dir==1 ? -1 : 0); a<p->knox; ++a)
@@ -359,7 +359,7 @@ void sflow_structures::trace(lexer *p, fdm2D *b, ghostcell *pgc, int n)
     {
         const int a2 = dir==1 ? a+1 : a, c2 = dir==2 ? c+1 : c;
 
-        if(p->flagslice4[id(a,c)]<=0 || p->flagslice4[id(a2,c2)]<=0)
+        if(p->flagslice4[lij(p,a,c)]<=0 || p->flagslice4[lij(p,a2,c2)]<=0)
         continue;
 
         const double xa = p->XP[a+marge], ya = p->YP[c+marge], xb = p->XP[a2+marge], yb = p->YP[c2+marge];

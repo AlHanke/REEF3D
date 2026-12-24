@@ -81,7 +81,7 @@ void pic_f::pockets(lexer *p, fdm *a, ghostcell *pgc)
 
         for(int i=0; i<p->knox; ++i)
         for(int j=0; j<p->knoy; ++j)
-        for(int f=cell_index(p,i,j,0), e=f+p->knoz; f<e; ++f)
+        for(int f=cijk(p,i,j,0), e=f+p->knoz; f<e; ++f)
         {
             if(mk.data()[f]>0.5 || p->flag4[f]<=0)
             continue;

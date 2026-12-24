@@ -28,6 +28,7 @@ Architect: Hans Bihs
 #include"fdm_nhf.h"
 #include"ghostcell.h"
 #include"increment.h"
+#include"cell_index.h"
 #include<cmath>
 #include<iostream>
 
@@ -42,7 +43,6 @@ namespace
     const int &marge = increment::marge;
     const double FILL = 9.969209968386869e36;       // NC_FILL_FLOAT
 
-    int ij(const lexer *p, int i, int j) {return (i-p->imin)*p->jmax + (j-p->jmin);}
 }
 
 bool netcdf_output::on(const lexer *p)
@@ -153,7 +153,7 @@ void netcdf_output::gather(lexer *p, ghostcell *pgc, const value &f, int nk)
     for(int k=0; k<nk; ++k)
     for(int j=0; j<p->knoy; ++j)
     for(int i=0; i<p->knox; ++i)
-    mine[m++] = float(p->flagslice4[ij(p,i,j)]>0 ? f(i,j,k) : FILL);
+    mine[m++] = float(p->flagslice4[lij(p,i,j)]>0 ? f(i,j,k) : FILL);
 
     vector<int> num(p->mpi_size,0), off(p->mpi_size,0);
     vector<float> got;
@@ -211,7 +211,7 @@ void netcdf_output::open(lexer *p, ghostcell *pgc, const value &bed)
     // coordinates and bed
     auto xy = [&](int i, int j, int c)
     {
-        double x = p->geo_curv==1 ? p->XC2D[ij(p,i,j)] : p->XP[i+marge], y = p->geo_curv==1 ? p->YC2D[ij(p,i,j)] : p->YP[j+marge];
+        double x = p->geo_curv==1 ? p->XC2D[lij(p,i,j)] : p->XP[i+marge], y = p->geo_curv==1 ? p->YC2D[lij(p,i,j)] : p->YP[j+marge];
         p->XYout(x,y);
         return c==0 ? x : y;
     };
@@ -316,7 +316,7 @@ void netcdf_output::start(lexer *p, fdm2D *b, ghostcell *pgc)
 
     if(!ready)
     {
-        auto wet = [p,b](int i, int j) {return p->wet[ij(p,i,j)]==1 && b->WL(i,j)>p->A244;};
+        auto wet = [p,b](int i, int j) {return p->wet[lij(p,i,j)]==1 && b->WL(i,j)>p->A244;};
         define(p,pgc);
 
         add("water_level","m","sea_surface_height_above_geoid","water level",false,[=](int i, int j, int) {return wet(i,j) ? b->eta(i,j)+p->wd : FILL;});
@@ -354,15 +354,14 @@ void netcdf_output::start(lexer *p, fdm_nhf *d, ghostcell *pgc)
 
     if(!ready)
     {
-        auto wet = [p](int i, int j) {return p->wet[ij(p,i,j)]==1;};
-        auto id = [p](int i, int j, int k) {return (i-p->imin)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin;};
+        auto wet = [p](int i, int j) {return p->wet[lij(p,i,j)]==1;};
         define(p,pgc);
 
         auto mean = [=](const double *a, int i, int j)
         {
             double s = 0.0;
             for(int k=0; k<p->knoz; ++k)
-            s += a[id(i,j,k)]*p->DZN[k+marge];
+            s += a[cijk(p,i,j,k)]*p->DZN[k+marge];
             return s;
         };
 
@@ -370,15 +369,15 @@ void netcdf_output::start(lexer *p, fdm_nhf *d, ghostcell *pgc)
         add("water_depth","m","sea_floor_depth_below_sea_surface","water depth",false,[=](int i, int j, int) {return d->WL(i,j);});
         add("u_mean","m/s","","depth mean velocity along x",false,[=,this](int i, int j, int) {return wet(i,j) ? ca*mean(d->U,i,j)-sa*mean(d->V,i,j) : FILL;});
         add("v_mean","m/s","","depth mean velocity along y",false,[=,this](int i, int j, int) {return wet(i,j) ? sa*mean(d->U,i,j)+ca*mean(d->V,i,j) : FILL;});
-        add("u","m/s","","velocity along x",true,[=,this](int i, int j, int k) {return wet(i,j) ? ca*d->U[id(i,j,k)]-sa*d->V[id(i,j,k)] : FILL;});
-        add("v","m/s","","velocity along y",true,[=,this](int i, int j, int k) {return wet(i,j) ? sa*d->U[id(i,j,k)]+ca*d->V[id(i,j,k)] : FILL;});
-        add("w","m/s","upward_sea_water_velocity","vertical velocity",true,[=](int i, int j, int k) {return wet(i,j) ? d->W[id(i,j,k)] : FILL;});
+        add("u","m/s","","velocity along x",true,[=,this](int i, int j, int k) {return wet(i,j) ? ca*d->U[cijk(p,i,j,k)]-sa*d->V[cijk(p,i,j,k)] : FILL;});
+        add("v","m/s","","velocity along y",true,[=,this](int i, int j, int k) {return wet(i,j) ? sa*d->U[cijk(p,i,j,k)]+ca*d->V[cijk(p,i,j,k)] : FILL;});
+        add("w","m/s","upward_sea_water_velocity","vertical velocity",true,[=](int i, int j, int k) {return wet(i,j) ? d->W[cijk(p,i,j,k)] : FILL;});
 
         if(d->SALT!=nullptr)
-        add("salinity","1e-3","sea_water_salinity","salinity",true,[=](int i, int j, int k) {return wet(i,j) ? d->SALT[id(i,j,k)] : FILL;});
+        add("salinity","1e-3","sea_water_salinity","salinity",true,[=](int i, int j, int k) {return wet(i,j) ? d->SALT[cijk(p,i,j,k)] : FILL;});
 
         if(d->TEMP!=nullptr)
-        add("temperature","degree_Celsius","sea_water_temperature","temperature",true,[=](int i, int j, int k) {return wet(i,j) ? d->TEMP[id(i,j,k)] : FILL;});
+        add("temperature","degree_Celsius","sea_water_temperature","temperature",true,[=](int i, int j, int k) {return wet(i,j) ? d->TEMP[cijk(p,i,j,k)] : FILL;});
 
         open(p,pgc,[=](int i, int j, int) {return d->bed(i,j);});
 

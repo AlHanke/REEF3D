@@ -29,6 +29,7 @@ Author: Hans Bihs
 #include"sandslide.h"
 #include"lexer.h"
 #include"ghostcell.h"
+#include"cell_index.h"
 #include<memory>
 #include<functional>
 #include<iostream>
@@ -161,7 +162,6 @@ void reefamr_sed_slide(R &amr, ghostcell *pgc, reefamr_sedgrids &G, int tag)
         for(int t=0; t<n; ++t)
         G.scope(t-1,[&]() { fn(t); });
     };
-    auto cell = [](lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); };
 
     // the bed (after the Exner step) and the angle of repose around the grids
     amr.xslice(1,tag,[&](int g, int k) -> slice* { return &G.S[g+1]->s->bedzh; });
@@ -178,7 +178,7 @@ void reefamr_sed_slide(R &amr, ghostcell *pgc, reefamr_sedgrids &G, int tag)
         D[t].reset(new slice4(q));
         for(int ii=q->imin; ii<q->imin+q->imax; ++ii)
         for(int jj=q->jmin; jj<q->jmin+q->jmax; ++jj)
-        (*D[t])(ii,jj) = ((*G.mask[t])(ii,jj)>0.5) ? double(G.S[t]->s->DFBED[cell(q,ii,jj)]) : -1.0;
+        (*D[t])(ii,jj) = ((*G.mask[t])(ii,jj)>0.5) ? double(G.S[t]->s->DFBED[lij(q,ii,jj)]) : -1.0;
     }
 
     amr.xslice(1,tag,[&](int g, int k) -> slice* { return D[g+1].get(); });
@@ -189,7 +189,7 @@ void reefamr_sed_slide(R &amr, ghostcell *pgc, reefamr_sedgrids &G, int tag)
         for(int ii=q->imin; ii<q->imin+q->imax; ++ii)
         for(int jj=q->jmin; jj<q->jmin+q->jmax; ++jj)
         {
-            const int c = cell(q,ii,jj);
+            const int c = lij(q,ii,jj);
             const int v = int((*D[t])(ii,jj));
             if(G.S[t]->s->DFBED[c]!=v)
             {

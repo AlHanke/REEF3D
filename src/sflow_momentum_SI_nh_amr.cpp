@@ -46,6 +46,7 @@ Author: Hans Bihs
 #include"reefmg2D.h"
 #include"matrix2D.h"
 #include"vec2D.h"
+#include"cell_index.h"
 #include<vector>
 #include<memory>
 
@@ -176,7 +177,7 @@ void sflow_momentum_SI::nh_amr_leaf(lexer *p, const std::vector<int> &leaf)
     for(size_t k=0; k<leaf.size(); k+=2)
     {
     const int ii = leaf[k], jj = leaf[k+1];
-    nh_lq.push_back((ii-p->imin)*p->jmax + (jj-p->jmin));
+    nh_lq.push_back(lij(p,ii,jj));
     nh_ldx.push_back(p->DXN[ii+marge]);
     nh_ldy.push_back(p->j_dir==1 ? p->DYN[jj+marge] : 1.0);
     }
@@ -225,8 +226,7 @@ void sflow_momentum_SI::nh_amr_prec_setup(lexer *p, ghostcell *pgc, const std::f
     const double dt = p->dt;
     const double tdt = theta*dt;
     const bool yd = (p->j_dir==1);
-    auto id = [&](int a, int c) { return (a-p->imin)*p->jmax + (c-p->jmin); };
-    auto in = [&](int a, int c) { return p->flagslice4[id(a,c)]>0; };
+    auto in = [&](int a, int c) { return p->flagslice4[lij(p,a,c)]>0; };
     auto ac = [&](int a, int c) { return in(a,c) && nA(a,c)>0.5; };
     auto &S = *nhlu;
 
@@ -311,7 +311,7 @@ void sflow_momentum_SI::nh_amr_prec_setup(lexer *p, ghostcell *pgc, const std::f
         return;
         }
 
-        const int k = dir==1 ? S.bfx[id(a,c)] : S.bfy[id(a,c)];
+        const int k = dir==1 ? S.bfx[lij(p,a,c)] : S.bfy[lij(p,a,c)];
         if(k<0)
         return;
 
@@ -357,7 +357,7 @@ void sflow_momentum_SI::nh_amr_prec_setup(lexer *p, ghostcell *pgc, const std::f
         S.h3c.assign((size_t)p->imax*p->jmax,-1.0);
         auto h3of = [&](int a, int c)
         {
-            double &v = S.h3c[id(a,c)];
+            double &v = S.h3c[lij(p,a,c)];
             if(v<0.0)
             v = pow(WLh(a,c),3.0);
             return v;

@@ -321,7 +321,7 @@ void pic_f_amr::step_begin(lexer*, fdm*, ghostcell*)
             for(int k=0; k<p->knoz; ++k)
             if(T.rim[f.lid(p,i,j,k)])
             {
-                double &x = f.excess[c][cell_index(p,i,j,k)];
+                double &x = f.excess[c][cijk(p,i,j,k)];
                 x *= 0.5;
                 f.ext(c)(i,j,k) -= x;
             }
@@ -614,7 +614,7 @@ void pic_f_amr::velocity(const vfield &src, const vfield &dst, bool walls)
 
                     for(int i=-f.fmarg; i<p->knox+f.fmarg; ++i)
                     for(int j=j0; j<j1; ++j)
-                    for(int n=cell_index(p,i,j,-f.fmarg), e=n+p->knoz+2*f.fmarg; n<e; ++n)
+                    for(int n=cijk(p,i,j,-f.fmarg), e=n+p->knoz+2*f.fmarg; n<e; ++n)
                     if(set)
                     M[n] = f.kn1[n] ? 1.0 : 0.0;
                     else
@@ -861,7 +861,7 @@ void pic_f_amr::column_momentum()
                 return;
                 }
 
-                if((i<0 || j<0) && pamr->CP(g)->mkind[cell_index(p,i,j,k)]!=1)
+                if((i<0 || j<0) && pamr->CP(g)->mkind[cijk(p,i,j,k)]!=1)
                 return;
 
                 long q[2];
@@ -907,7 +907,7 @@ void pic_f_amr::column_momentum()
 
                 if(d!=0.0)
                 for(int k=0; k<p->knoz; ++k)
-                if(flag[cell_index(p,i,j,k)]>0)
+                if(flag[cijk(p,i,j,k)]>0)
                 e(i,j,k) += d*f.column_weight(p,a,i,j,k,c==0,c==1);
             }
         });

@@ -23,6 +23,7 @@ Architect: Hans Bihs
 
 #include"fnpf_amr.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm_fnpf.h"
 #include"ghostcell.h"
 #include"slice4.h"
@@ -62,10 +63,6 @@ Architect: Hans Bihs
 
 namespace
 {
-typedef reefamr_comms_off comms_off;
-
-inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
-
 enum { NR=REEFAMR_NR, NRH=REEFAMR_NRH, NPV=REEFAMR_NPV, NVV=REEFAMR_NVV, NS=REEFAMR_NS, NT=REEFAMR_NT,
        NPH=REEFAMR_NPH, NSH=REEFAMR_NSH, NRP=REEFAMR_NTMP, NPRE=REEFAMR_NVEC };
 
@@ -141,7 +138,7 @@ void fnpf_amr::tc_pack(int g, int n, double *v)
     v[0] = c->eta(ii,jj);
     v[1] = c->Fifsf(ii,jj);
     for(int k=0; k<=q->knoz; ++k)
-    v[2+k] = c->Fi[fidx(q,ii,jj,k)];
+    v[2+k] = c->Fi[fijk(q,ii,jj,k)];
 }
 
 void fnpf_amr::tc_unpack(int g, int n, const double *v)
@@ -153,7 +150,7 @@ void fnpf_amr::tc_unpack(int g, int n, const double *v)
     c->eta(ii,jj) = v[0];
     c->Fifsf(ii,jj) = v[1];
     for(int k=0; k<=q->knoz; ++k)
-    c->Fi[fidx(q,ii,jj,k)] = v[2+k];
+    c->Fi[fijk(q,ii,jj,k)] = v[2+k];
 }
 
 // state of grid g at the start of its step (the columns the fills of the next level read)
@@ -243,7 +240,7 @@ void fnpf_amr::sub_psi_edges(int l, double **f)
             const double *O = &T.old[n*nv];
             for(int k=0; k<=q->knoz; ++k)
             {
-                const int m = fidx(q,T.ci[n],T.cj[n],k);
+                const int m = fijk(q,T.ci[n],T.cj[n],k);
                 T.pt[m] = (c->Fi[m] - O[2+k])*r;
             }
         }
@@ -688,7 +685,7 @@ void fnpf_amr::lap_prec_win(int kr, int kz)
         {
             const long lq = L.idx(ii,jj,kk);
             if(L.act[lq])
-            L.f[lq] = r[fidx(p0,ii,jj,kk)];
+            L.f[lq] = r[fijk(p0,ii,jj,kk)];
         }
 
         lap_l0solve();
@@ -698,7 +695,7 @@ void fnpf_amr::lap_prec_win(int kr, int kz)
         for(int kk=0; kk<p0->knoz; ++kk)
         {
             const long lq = L.idx(ii,jj,kk);
-            z[fidx(p0,ii,jj,kk)] = L.act[lq] ? L.u[lq] : 0.0;
+            z[fijk(p0,ii,jj,kk)] = L.act[lq] ? L.u[lq] : 0.0;
         }
 
         if(p0->mpi_size>1)
@@ -751,7 +748,7 @@ void fnpf_amr::lap_prec_win(int kr, int kz)
             for(int jj=EY; jj<EY+c->ny; ++jj)
             for(int kk=0; kk<=pp->knoz; ++kk)
             {
-                const int qq = fidx(pp,ii,jj,kk);
+                const int qq = fijk(pp,ii,jj,kk);
                 z[qq] += t[qq];
             }
         }

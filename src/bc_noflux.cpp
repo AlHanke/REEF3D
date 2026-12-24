@@ -23,6 +23,7 @@ Author: Hans Bihs
 #include"bc_noflux.h"
 #include"lexer.h"
 #include"patchBC_codes.h"
+#include"cell_index.h"
 
 void bc_noflux_mask(lexer *p, std::vector<int> &mask, int what)
 {
@@ -65,7 +66,7 @@ void bc_noflux_mask(lexer *p, std::vector<int> &mask, int what)
         int j=p->gcb4[n][1];
         int k=p->gcb4[n][2];
 
-        mask[(i-p->imin)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin] |= (1<<(cs-1));
+        mask[cijk(p,i,j,k)] |= (1<<(cs-1));
         }
     }
 }

@@ -139,7 +139,7 @@ void sediment_exner::amr_flux(lexer *p, ghostcell *pgc, sediment_fdm *s, slice &
         return bend_turn(vy,-uy,ua,bend_td(p,s,2,ii,jj));
     };
 
-    auto dfbed = [&](int ii, int jj) { return s->DFBED[(ii-p->imin)*p->jmax + (jj-p->jmin)]; };
+    auto dfbed = [&](int ii, int jj) { return s->DFBED[lij(p,ii,jj)]; };
 
     // flux per unit length through the face between (ii,jj) and (ia,ja), direction sg
     auto flux = [&](int dir, int ii, int jj, int ia, int ja, double sg) -> double

@@ -31,6 +31,7 @@ Architect: Hans Bihs
 #include "fnpf_prof.h"
 #include "reefmg_device.h"
 #include "matrix_diag_hash.h"
+#include "cell_index.h"
 #ifdef REEF3D_USE_HYPRE
 #include "hypre_struct.h"
 #endif
@@ -1092,7 +1093,7 @@ void reefmg::fine_vectors(const sc_level &L,int i,int j,double *u,double *b) con
     //  FIJK, IJK, IJ at k = 0 (i, j: the local indices of ILOOP, JLOOP and of the fine level)
     const long fc=(long)(i-p->imin)*p->jmax*p->kmaxF + (long)(j-p->jmin)*p->kmaxF - p->kmin;
     const long cc=(long)(i-p->imin)*p->jmax*p->kmax + (long)(j-p->jmin)*p->kmax - p->kmin;
-    const int w=p->wet[(i-p->imin)*p->jmax + (j-p->jmin)];
+    const int w=p->wet[lij(p,i,j)];
     const int *const flag7=p->flag7;
     bool nan=false;
     for(int kk=0;kk<L.nz;++kk)
@@ -1114,7 +1115,7 @@ void reefmg::fine_solution(const sc_level &L,int i,int j,const double *u)
 {
     const lexer *p=pcur;
     const long fc=(long)(i-p->imin)*p->jmax*p->kmaxF + (long)(j-p->jmin)*p->kmaxF - p->kmin;
-    const int w=p->wet[(i-p->imin)*p->jmax + (j-p->jmin)];
+    const int w=p->wet[lij(p,i,j)];
     const int *const flag7=p->flag7;
     for(int kk=0;kk<L.nz;++kk)
     if(flag7[fc+kk]>0 && w>0)

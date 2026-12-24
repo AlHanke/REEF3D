@@ -43,6 +43,7 @@ Author: Hans Bihs
 #include"lexer.h"
 #include"fdm_nhf.h"
 #include"increment.h"
+#include"cell_index.h"
 #include<algorithm>
 
 namespace nhflow_poisson_cross
@@ -94,8 +95,8 @@ inline bool unknown(lexer *p, int a, int b, int kk)
     if(kk<0 || kk>p->knoz-1)
     return false;
 
-    const int fq = (a-p->imin)*p->jmax*p->kmaxF + (b-p->jmin)*p->kmaxF + kk-p->kmin;
-    const int q  = (a-p->imin)*p->jmax + (b-p->jmin);
+    const int fq = fijk(p,a,b,kk);
+    const int q  = lij(p,a,b);
 
     return p->flag7[fq]>0 && p->wet[q]==1 && p->deep[q]==1;
 }

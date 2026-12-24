@@ -62,6 +62,7 @@ Architect: Hans Bihs
 #include"nhflow_forcing.h"
 #include"nhflow_fsf_body.h"
 #include"nhflow_ice.h"
+#include"cell_index.h"
 #include<cstring>
 #include<sys/stat.h>
 #include<sys/types.h>
@@ -2047,7 +2048,6 @@ void nhflow_momentum_SI::bc_setup(lexer *p, fdm_nhf *d, ghostcell *pgc)
         gf(f.fi,f.fj) = 0.0;
 
         auto Qface = [&](int kk) -> double& { return Qf[PIX(f.fi,f.fj,kk)]; };
-        auto cidx = [&](int ii, int jj, int kk) { return (ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin; };
 
         // boundary type
         f.type = 0;
@@ -2134,8 +2134,8 @@ void nhflow_momentum_SI::bc_setup(lexer *p, fdm_nhf *d, ghostcell *pgc)
 
         for(k=0;k<K;++k)
         {
-        const int g0 = cidx(f.gi,f.gj,k);
-        const int c0 = cidx(i,j,k);
+        const int g0 = cijk(p,f.gi,f.gj,k);
+        const int c0 = cijk(p,i,j,k);
 
         f.ug[k] = d->U[g0];
         f.vg[k] = d->V[g0]*p->y_dir;
@@ -2173,7 +2173,7 @@ void nhflow_momentum_SI::bc_setup(lexer *p, fdm_nhf *d, ghostcell *pgc)
 
             for(k=0;k<K && ok;++k)
             {
-            const int c = ghost ? cidx(f.gi,f.gj,k) : cidx(i,j,k);
+            const int c = ghost ? cijk(p,f.gi,f.gj,k) : cijk(p,i,j,k);
             w[k] = f.s*(d->U[c]*f.nx + d->V[c]*f.ny)/ubar;
 
             if(w[k]<0.0 || w[k]>3.0)
@@ -2191,7 +2191,7 @@ void nhflow_momentum_SI::bc_setup(lexer *p, fdm_nhf *d, ghostcell *pgc)
 
             for(k=0;k<K;++k)
             {
-            const int g0 = cidx(f.gi,f.gj,k);
+            const int g0 = cijk(p,f.gi,f.gj,k);
             f.Qg[k] = f.s*(d->U[g0]*f.nx + d->V[g0]*f.ny)*h;
             f.qin += p->DZN[KP]*f.Qg[k];
             }
@@ -2231,7 +2231,7 @@ void nhflow_momentum_SI::bc_setup(lexer *p, fdm_nhf *d, ghostcell *pgc)
 
                 for(k=0;k<K;++k)
                 {
-                Qface(k) = hi*(d->U[cidx(i,j,k)]*f.nx + d->V[cidx(i,j,k)]*f.ny);
+                Qface(k) = hi*(d->U[cijk(p,i,j,k)]*f.nx + d->V[cijk(p,i,j,k)]*f.ny);
                 qf(f.fi,f.fj) += p->DZN[KP]*Qface(k);
                 }
             }
@@ -2286,7 +2286,7 @@ void nhflow_momentum_SI::bc_setup(lexer *p, fdm_nhf *d, ghostcell *pgc)
             k=0;
             const double ds0 = p->DZN[KP];
             const double un = Qface(0)/h;
-            const int c0 = cidx(i,j,0);
+            const int c0 = cijk(p,i,j,0);
             const double ut = (-f.ny*d->U[c0] + f.nx*d->V[c0])*p->y_dir;
 
             gmf(f.fi,f.fj) = bed_gamma(p,sqrt(un*un + ut*ut),ds0*h,d->ks(i,j));
@@ -2535,7 +2535,7 @@ void nhflow_momentum_SI::advection(lexer *p, fdm_nhf *d, ghostcell *pgc, nhflow_
         for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
         for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
         {
-        const int q = (ii-p->imin)*p->jmax + (jj-p->jmin);
+        const int q = lij(p,ii,jj);
         tA(ii,jj) = (p->flagslice4[q]>0 && p->wet[q]==1) ? 1.0 : 0.0;
         }
 
@@ -2655,7 +2655,6 @@ void nhflow_momentum_SI::advection_bcg(lexer *p, fdm_nhf *d, ghostcell *pgc, dou
     const bool cv = (p->geo_curv==1);
     auto dn = [&](int dir, int a, int b) { const double r = sflow_curv::dnorm(p,dir,a,b); return r>1.0e-12 ? r : 1.0e-12; };
 
-    auto ix = [&](int a, int b, int c) { return (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + c-p->kmin; };
     auto ok = [&](int a, int b) { return tA(a,b)>0.5; };
 
     // the normal velocity of the face for its Courant number: the depth-weighted mean of the cell velocities (T/H_f
@@ -2673,12 +2672,12 @@ void nhflow_momentum_SI::advection_bcg(lexer *p, fdm_nhf *d, ghostcell *pgc, dou
         {
         double nx,ny,len;
         nhflow_curv::normal(p,dir,a,b,nx,ny,len);
-        const double ul = d->U[ix(a,b,c)]*nx + d->V[ix(a,b,c)]*ny, ur = d->U[ix(a2,b2,c)]*nx + d->V[ix(a2,b2,c)]*ny;
+        const double ul = d->U[cijk(p,a,b,c)]*nx + d->V[cijk(p,a,b,c)]*ny, ur = d->U[cijk(p,a2,b2,c)]*nx + d->V[cijk(p,a2,b2,c)]*ny;
         return (hl*ul + hr*ur)/(hl + hr);
         }
 
         const double *u = dir==1 ? d->U : d->V;
-        return (hl*u[ix(a,b,c)] + hr*u[ix(a2,b2,c)])/(hl + hr);
+        return (hl*u[cijk(p,a,b,c)] + hr*u[cijk(p,a2,b2,c)])/(hl + hr);
     };
 
     // the limited slope of the cell from the values and centre distances on its two sides (one-sided: 0)
@@ -2728,7 +2727,7 @@ void nhflow_momentum_SI::advection_bcg(lexer *p, fdm_nhf *d, ghostcell *pgc, dou
         for(int a=p->imin; a<p->imin+p->imax; ++a)
         for(int b=b0; b<b1; ++b)
         {
-        const int q = ix(a,b,0);
+        const int q = cijk(p,a,b,0);
         for(int c=0; c<K; ++c)
         bcgF[q+c] = f[q+c];
         }
@@ -2737,7 +2736,7 @@ void nhflow_momentum_SI::advection_bcg(lexer *p, fdm_nhf *d, ghostcell *pgc, dou
         for(int b=lrng[2]; b<lrng[3]; ++b)
         if(ok(a,b))
         for(int c=0; c<K; ++c)
-        bcgF[ix(a,b,c)] = f[ix(a,b,c)] + 0.5*dt*(acc[PIX(a,b,c)] - (va!=nullptr ? va[PIX(a,b,c)] : 0.0));
+        bcgF[cijk(p,a,b,c)] = f[cijk(p,a,b,c)] + 0.5*dt*(acc[PIX(a,b,c)] - (va!=nullptr ? va[PIX(a,b,c)] : 0.0));
 
         f = bcgF.data();
     }
@@ -2745,7 +2744,6 @@ void nhflow_momentum_SI::advection_bcg(lexer *p, fdm_nhf *d, ghostcell *pgc, dou
     // the transverse term of the vertical direction (with va, A 510 11 and tl2): -dt/2 (omega/h) df/dsigma of the
     // upwind cell, omega the sigma velocity of the cell centre (the mean of its two interfaces, at t^{n+1/2}: nh_begin),
     // the slope limited as the horizontal ones, none at the bed and the surface layer edges
-    auto fxo = [&](int a, int b, int c) { return (a-p->imin)*p->jmax*p->kmaxF + (b-p->jmin)*p->kmaxF + c-p->kmin; };
 
     auto vtrans = [&](int a, int b, int c) -> double
     {
@@ -2754,9 +2752,9 @@ void nhflow_momentum_SI::advection_bcg(lexer *p, fdm_nhf *d, ghostcell *pgc, dou
         if(va==nullptr || h<=10.0*p->A544)
         return 0.0;
 
-        const double w = 0.5*(d->omegaF[fxo(a,b,c)] + d->omegaF[fxo(a,b,c+1)]);
+        const double w = 0.5*(d->omegaF[fijk(p,a,b,c)] + d->omegaF[fijk(p,a,b,c+1)]);
         const double dm = c>0 ? p->DZP[c-1+marge]*h : 1.0, dp = c<K-1 ? p->DZP[c+marge]*h : 1.0;
-        const double gz = slope(c>0 ? f[ix(a,b,c-1)] : 0.0,f[ix(a,b,c)],c<K-1 ? f[ix(a,b,c+1)] : 0.0,dm,dp,c>0,c<K-1);
+        const double gz = slope(c>0 ? f[cijk(p,a,b,c-1)] : 0.0,f[cijk(p,a,b,c)],c<K-1 ? f[cijk(p,a,b,c+1)] : 0.0,dm,dp,c>0,c<K-1);
         return -0.5*dt*w*gz;
     };
 
@@ -2771,15 +2769,15 @@ void nhflow_momentum_SI::advection_bcg(lexer *p, fdm_nhf *d, ghostcell *pgc, dou
 
         if(!ok(iu,j))
         {
-        Fx[IJK] = t*f[ix(iu,j,k)];
+        Fx[IJK] = t*f[cijk(p,iu,j,k)];
         continue;
         }
 
         const double dx = cv ? 1.0 : p->DXN[iu+marge];
         const double c = MIN(fabs(uface(1,i,j,k))*dt/(cv ? dn(1,i,j) : dx),1.0);
-        const double g = slope(f[ix(iu-1,j,k)],f[ix(iu,j,k)],f[ix(iu+1,j,k)],cv ? 1.0 : p->DXP[iu-1+marge],cv ? 1.0 : p->DXP[iu+marge],ok(iu-1,j),ok(iu+1,j));
+        const double g = slope(f[cijk(p,iu-1,j,k)],f[cijk(p,iu,j,k)],f[cijk(p,iu+1,j,k)],cv ? 1.0 : p->DXP[iu-1+marge],cv ? 1.0 : p->DXP[iu+marge],ok(iu-1,j),ok(iu+1,j));
 
-        double ff = f[ix(iu,j,k)] + a*(1.0 - c)*g*0.5*dx + vtrans(iu,j,k);
+        double ff = f[cijk(p,iu,j,k)] + a*(1.0 - c)*g*0.5*dx + vtrans(iu,j,k);
 
         if(yd)
         {
@@ -2788,7 +2786,7 @@ void nhflow_momentum_SI::advection_bcg(lexer *p, fdm_nhf *d, ghostcell *pgc, dou
             if(hs>p->A544)
             {
             const double v = (Ty[PIX(iu,j-1,k)] + Ty[PIX(iu,j,k)])/hs;
-            const double gt = slope(f[ix(iu,j-1,k)],f[ix(iu,j,k)],f[ix(iu,j+1,k)],cv ? 1.0 : p->DYP[j-1+marge],cv ? 1.0 : p->DYP[j+marge],ok(iu,j-1),ok(iu,j+1));
+            const double gt = slope(f[cijk(p,iu,j-1,k)],f[cijk(p,iu,j,k)],f[cijk(p,iu,j+1,k)],cv ? 1.0 : p->DYP[j-1+marge],cv ? 1.0 : p->DYP[j+marge],ok(iu,j-1),ok(iu,j+1));
             const double ds = cv ? 0.5*(dn(2,iu,j-1) + dn(2,iu,j)) : 1.0;
             ff -= 0.5*dt*v*gt/ds;
             }
@@ -2809,22 +2807,22 @@ void nhflow_momentum_SI::advection_bcg(lexer *p, fdm_nhf *d, ghostcell *pgc, dou
 
         if(!ok(i,ju))
         {
-        Fy[IJK] = t*f[ix(i,ju,k)];
+        Fy[IJK] = t*f[cijk(p,i,ju,k)];
         continue;
         }
 
         const double dy = cv ? 1.0 : p->DYN[ju+marge];
         const double c = MIN(fabs(uface(2,i,j,k))*dt/(cv ? dn(2,i,j) : dy),1.0);
-        const double g = slope(f[ix(i,ju-1,k)],f[ix(i,ju,k)],f[ix(i,ju+1,k)],cv ? 1.0 : p->DYP[ju-1+marge],cv ? 1.0 : p->DYP[ju+marge],ok(i,ju-1),ok(i,ju+1));
+        const double g = slope(f[cijk(p,i,ju-1,k)],f[cijk(p,i,ju,k)],f[cijk(p,i,ju+1,k)],cv ? 1.0 : p->DYP[ju-1+marge],cv ? 1.0 : p->DYP[ju+marge],ok(i,ju-1),ok(i,ju+1));
 
-        double ff = f[ix(i,ju,k)] + a*(1.0 - c)*g*0.5*dy + vtrans(i,ju,k);
+        double ff = f[cijk(p,i,ju,k)] + a*(1.0 - c)*g*0.5*dy + vtrans(i,ju,k);
 
         const double hs = Hx(i-1,ju) + Hx(i,ju);
 
         if(hs>p->A544)
         {
         const double u = (Tx[PIX(i-1,ju,k)] + Tx[PIX(i,ju,k)])/hs;
-        const double gt = slope(f[ix(i-1,ju,k)],f[ix(i,ju,k)],f[ix(i+1,ju,k)],cv ? 1.0 : p->DXP[i-1+marge],cv ? 1.0 : p->DXP[i+marge],ok(i-1,ju),ok(i+1,ju));
+        const double gt = slope(f[cijk(p,i-1,ju,k)],f[cijk(p,i,ju,k)],f[cijk(p,i+1,ju,k)],cv ? 1.0 : p->DXP[i-1+marge],cv ? 1.0 : p->DXP[i+marge],ok(i-1,ju),ok(i+1,ju));
         const double ds = cv ? 0.5*(dn(1,i-1,ju) + dn(1,i,ju)) : 1.0;
         ff -= 0.5*dt*u*gt/ds;
         }
@@ -3670,7 +3668,6 @@ void nhflow_momentum_SI::si_assemble(lexer *p, fdm_nhf *d, ghostcell *pgc)
         col_solve(p,wcu.data(),wcl.data(),wcd.data(),dt*gmf(f.fi,f.fj),wb.data(),wr.data());
 
         const int fi=f.fi, fj=f.fj;
-        auto fidx = [&](int kk) { return (fi-p->imin)*p->jmax*p->kmax + (fj-p->jmin)*p->kmax + kk-p->kmin; };
 
         qh = 0.0;
         for(k=0;k<p->knoz;++k)
@@ -4144,7 +4141,7 @@ double nhflow_momentum_SI::wall(lexer *p, int ii, int jj, int side)
     if(p->flagslice4[(ai-p->imin)*p->jmax + (aj-p->jmin)]>0 && !df_col(p,ai,aj))
     return 0.0;
 
-    return (wSide[(ii-p->imin)*p->jmax + (jj-p->jmin)] & bit) ? 0.0 : 1.0;
+    return (wSide[lij(p,ii,jj)] & bit) ? 0.0 : 1.0;
 }
 
 void nhflow_momentum_SI::cell_update(lexer *p, fdm_nhf *d, ghostcell *pgc)
@@ -5183,7 +5180,7 @@ double nhflow_momentum_SI::flen(lexer *p, int dir, int ii, int jj)
 {
     // length of face i+1/2 (dir 1) or j+1/2 (dir 2) of cell (ii,jj)
     if(p->geo_curv==1)
-    return dir==1 ? p->LEN1[(ii-p->imin)*p->jmax + (jj-p->jmin)] : p->LEN2[(ii-p->imin)*p->jmax + (jj-p->jmin)];
+    return dir==1 ? p->LEN1[lij(p,ii,jj)] : p->LEN2[lij(p,ii,jj)];
 
     if(dir==1)
     return p->j_dir==1 ? p->DYN[jj+marge] : 1.0;
@@ -5206,7 +5203,7 @@ double nhflow_momentum_SI::fdn(lexer *p, int dir, int ii, int jj)
 double nhflow_momentum_SI::carea(lexer *p, int ii, int jj)
 {
     if(p->geo_curv==1)
-    return p->AREA2D[(ii-p->imin)*p->jmax + (jj-p->jmin)];
+    return p->AREA2D[lij(p,ii,jj)];
 
     return p->DXN[ii+marge]*(p->j_dir==1 ? p->DYN[jj+marge] : 1.0);
 }
@@ -5231,11 +5228,10 @@ void nhflow_momentum_SI::cgrad(lexer *p, slice &f, int ii, int jj, double &fx, d
     // neighbours only: one-sided at a wall or a dry cell (the eta of a dry cell is its bed level),
     // without the ghost cells behind a wall (their values and centres are not the same on every block
     // of a multi-block grid); no wet neighbour along an index direction: no gradient along it
-    auto lij = [&](int a, int b) { return (a-p->imin)*p->jmax + (b-p->jmin); };
-    auto in  = [&](int a, int b) { return p->flagslice4[lij(a,b)]>0; };
-    auto wt  = [&](int a, int b) { return in(a,b) && p->wet[lij(a,b)]==1; };
-    auto xc  = [&](int a, int b) { return p->XC2D[lij(a,b)]; };
-    auto yc  = [&](int a, int b) { return p->YC2D[lij(a,b)]; };
+    auto in  = [&](int a, int b) { return p->flagslice4[lij(p,a,b)]>0; };
+    auto wt  = [&](int a, int b) { return in(a,b) && p->wet[lij(p,a,b)]==1; };
+    auto xc  = [&](int a, int b) { return p->XC2D[lij(p,a,b)]; };
+    auto yc  = [&](int a, int b) { return p->YC2D[lij(p,a,b)]; };
 
     // values: the wet neighbours; geometry of a direction without them: the fluid neighbours
     const int iE = wt(ii+1,jj) ? ii+1 : ii, iW = wt(ii-1,jj) ? ii-1 : ii;
@@ -5480,7 +5476,6 @@ void nhflow_momentum_SI::patch_ghosts(lexer *p, fdm_nhf *d, double *U, double *V
     return;
 
     const int K = p->knoz;
-    auto cidx = [&](int ii, int jj, int kk) { return (ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin; };
 
     for(int qq=0;qq<pBC->obj_count;++qq)
     {
@@ -5503,7 +5498,7 @@ void nhflow_momentum_SI::patch_ghosts(lexer *p, fdm_nhf *d, double *U, double *V
             {
             pt->velocity(cs,Un,u,v,w);
 
-                if(pt->Q_flag==1 && p->wet[(ii-p->imin)*p->jmax + (jj-p->jmin)]==0)
+                if(pt->Q_flag==1 && p->wet[lij(p,ii,jj)]==0)
                 u = v = w = 0.0;
 
             v *= p->y_dir;
@@ -5515,8 +5510,8 @@ void nhflow_momentum_SI::patch_ghosts(lexer *p, fdm_nhf *d, double *U, double *V
             for(int q=1;q<=3;++q)
             for(int kk=0;kk<K;++kk)
             {
-            const int g = cidx(ii+q*di,jj+q*dj,kk);
-            const int c = cidx(ii,jj,kk);
+            const int g = cijk(p,ii+q*di,jj+q*dj,kk);
+            const int c = cijk(p,ii,jj,kk);
 
                 if(inlet)
                 {

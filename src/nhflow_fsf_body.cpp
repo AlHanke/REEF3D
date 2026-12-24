@@ -27,6 +27,7 @@ Author: Hans Bihs
 #include"fdm_nhf.h"
 #include"ghostcell.h"
 #include"slice.h"
+#include"cell_index.h"
 #include<cmath>
 #include<sys/stat.h>
 #include"definitions.h"
@@ -566,7 +567,7 @@ void nhflow_fsf_body::solve(lexer *p, fdm_nhf *d, ghostcell *pgc)
             return;
         }
 
-        if(p->wet[(ii-p->imin)*p->jmax + (jj-p->jmin)]==0)
+        if(p->wet[lij(p,ii,jj)]==0)
         return;
 
         s  += w*(Hb(ii,jj)>0.0 ? etaext(ii,jj) : d->eta(ii,jj));

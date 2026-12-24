@@ -30,6 +30,7 @@ Author: Hans Bihs
 #include"reefckpt.h"
 #include"sflow_boussinesq.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm2D.h"
 #include"ghostcell.h"
 #include"lagoon_output.h"
@@ -77,12 +78,6 @@ inline double mmod(double a, double b)
     return 0.0;
     return fabs(a)<fabs(b)?a:b;
 }
-
-// index of cell (i,j) in the lexer 2D arrays (wet, flagslice4)
-inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
-
-// switches the MPI exchange of the ghostcell class off while patch kernels run
-typedef reefamr_comms_off comms_off;
 }
 
 sflow_amr::sflow_amr(lexer *p, fdm2D *b, ghostcell *pgc, patchBC_interface *ppBC, sixdof *pp6dof, ioflow *ppflow,

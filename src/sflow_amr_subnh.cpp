@@ -23,6 +23,7 @@ Architect: Hans Bihs
 #include"sflow_curv.h"
 #include"sflow_amr.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm2D.h"
 #include"ghostcell.h"
 #include"slice.h"
@@ -67,10 +68,6 @@ Architect: Hans Bihs
 
 namespace
 {
-inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
-
-typedef reefamr_comms_off comms_off;
-
 // times of the RK3 stage outputs in the step (SSP RK3: t+dt, t+dt/2, t+dt)
 const double rko[3] = {1.0, 0.5, 1.0};
 

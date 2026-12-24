@@ -28,6 +28,7 @@ Architect: Hans Bihs
 #include"fdm2D.h"
 #include"ghostcell.h"
 #include"reefckpt.h"
+#include"cell_index.h"
 #include<algorithm>
 #include<climits>
 #include<cmath>
@@ -62,15 +63,15 @@ void hydro_couple::stop(lexer *p, ghostcell *pgc, const string &msg) const
 // world coordinates of the centre of an SFLOW cell
 double hydro_couple::xw(lexer *p, int ii, int jj) const
 {
-    const double x = p->geo_curv==1 ? p->XC2D[(ii-p->imin)*p->jmax + (jj-p->jmin)] : p->XP[ii+p->marge];
-    const double y = p->geo_curv==1 ? p->YC2D[(ii-p->imin)*p->jmax + (jj-p->jmin)] : p->YP[jj+p->marge];
+    const double x = p->geo_curv==1 ? p->XC2D[lij(p,ii,jj)] : p->XP[ii+p->marge];
+    const double y = p->geo_curv==1 ? p->YC2D[lij(p,ii,jj)] : p->YP[jj+p->marge];
     return p->Xout(x,y);
 }
 
 double hydro_couple::yw(lexer *p, int ii, int jj) const
 {
-    const double x = p->geo_curv==1 ? p->XC2D[(ii-p->imin)*p->jmax + (jj-p->jmin)] : p->XP[ii+p->marge];
-    const double y = p->geo_curv==1 ? p->YC2D[(ii-p->imin)*p->jmax + (jj-p->jmin)] : p->YP[jj+p->marge];
+    const double x = p->geo_curv==1 ? p->XC2D[lij(p,ii,jj)] : p->XP[ii+p->marge];
+    const double y = p->geo_curv==1 ? p->YC2D[lij(p,ii,jj)] : p->YP[jj+p->marge];
     return p->Yout(x,y);
 }
 

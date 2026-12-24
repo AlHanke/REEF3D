@@ -768,7 +768,7 @@ void cfd_amr::cpm_plans()
         C->lev_of[((size_t)i*q->knoy+j)*q->knoz+k] = (signed char)l;
         const int it[5] = {lid,l,J[0],J[1],J[2]};
         req[rank].insert(req[rank].end(),it,it+5);
-        pos[rank].push_back(cell_index(q,i,j,k));
+        pos[rank].push_back(cijk(q,i,j,k));
     }
 
     C->nipol_all = C->nipol;
@@ -823,7 +823,7 @@ void cfd_amr::cpm_plans()
 
         if(l==L)
         {
-            C->sv_q[t] = cell_index(gq,Jf[0]-og[0],Jf[1]-og[1],Jf[2]-og[2]);
+            C->sv_q[t] = cijk(gq,Jf[0]-og[0],Jf[1]-og[1],Jf[2]-og[2]);
             continue;
         }
 
@@ -861,7 +861,7 @@ void cfd_amr::cpm_plans()
             {
                 const int jj = (gq->j_dir==0) ? 0 : i0[1]+b;
                 const double wy = (gq->j_dir==0) ? (b==0 ? 1.0 : 0.0) : (b==0 ? w0[1] : 1.0-w0[1]);
-                C->st_i.push_back(cell_index(gq,i0[0]+a,jj,i0[2]+c));
+                C->st_i.push_back(cijk(gq,i0[0]+a,jj,i0[2]+c));
                 C->st_w.push_back((a==0 ? w0[0] : 1.0-w0[0])*wy*(c==0 ? w0[2] : 1.0-w0[2]));
             }
         }
@@ -917,7 +917,7 @@ void cfd_amr::cpm_bplans()
             }
             const int t = (int)C->tg.size();
             C->tg.push_back(g);
-            C->tq.push_back(cell_index(gq,i,j,k));
+            C->tq.push_back(cijk(gq,i,j,k));
             C->tleaf.push_back(leaf ? 1 : 0);
             C->tcnt.push_back(double(R[0])*R[1]*R[2]);
 
@@ -1093,7 +1093,7 @@ void cfd_amr::cpm_push()
             for(int i=B[0]; i<=B[3]; ++i)
             for(int j=B[1]; j<=B[4]; ++j)
             for(int k=B[2]; k<=B[5]; ++k)
-            s += V[cell_index(q,i,j,k)];
+            s += V[cijk(q,i,j,k)];
             sb[(size_t)t*nf+f] = s;
         }
     }
@@ -1209,7 +1209,7 @@ void cfd_amr::cpm_forcing(lexer *pp, double alpha, field &u, field &v, field &w)
     for(int j=0; j<pp->knoy; ++j)
     for(int k=0; k<pp->knoz; ++k)
     {
-        const int c = cell_index(pp,i,j,k);
+        const int c = cijk(pp,i,j,k);
         if(pp->flag1[c]>0)
         u.data()[c] = (u.data()[c] + adt*0.5*(Kx[c]+Kx[c+di]))/(1.0 + adt*0.5*(Kc[c]+Kc[c+di]));
     }
@@ -1219,7 +1219,7 @@ void cfd_amr::cpm_forcing(lexer *pp, double alpha, field &u, field &v, field &w)
     for(int j=0; j<pp->knoy-pp->vlast; ++j)
     for(int k=0; k<pp->knoz; ++k)
     {
-        const int c = cell_index(pp,i,j,k);
+        const int c = cijk(pp,i,j,k);
         if(pp->flag2[c]>0)
         v.data()[c] = (v.data()[c] + adt*0.5*(Ky[c]+Ky[c+dj]))/(1.0 + adt*0.5*(Kc[c]+Kc[c+dj]));
     }
@@ -1228,7 +1228,7 @@ void cfd_amr::cpm_forcing(lexer *pp, double alpha, field &u, field &v, field &w)
     for(int j=0; j<pp->knoy; ++j)
     for(int k=0; k<pp->knoz-pp->wlast; ++k)
     {
-        const int c = cell_index(pp,i,j,k);
+        const int c = cijk(pp,i,j,k);
         if(pp->flag3[c]>0)
         w.data()[c] = (w.data()[c] + adt*0.5*(Kz[c]+Kz[c+1]))/(1.0 + adt*0.5*(Kc[c]+Kc[c+1]));
     }

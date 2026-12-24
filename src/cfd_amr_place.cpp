@@ -88,7 +88,7 @@ void cfd_amr::sh_plans()
     auto sidx = [&](int g, const int *I) -> int
     {
         const r3patch *c = P[g];
-        return cell_index(c->pp,I[0]-c->lo[0],I[1]-c->lo[1],I[2]-c->lo[2]);
+        return cijk(c->pp,I[0]-c->lo[0],I[1]-c->lo[1],I[2]-c->lo[2]);
     };
     auto push = [&](vector<vector<int>> &it, int r, int g, int q, const int *I, int tag)
     {
@@ -170,7 +170,7 @@ void cfd_amr::sh_plans()
 
         const int Cf[3] = {F.cf[0]+og[0],F.cf[1]+og[1],F.cf[2]+og[2]};
         if(sf.insert(std::make_tuple(g,F.d,Cf[0],Cf[1],Cf[2])).second)
-        push_face(icf[F.d],g,cell_index(P[g]->pp,F.cf[0],F.cf[1],F.cf[2]),Cf,F.d);
+        push_face(icf[F.d],g,cijk(P[g]->pp,F.cf[0],F.cf[1],F.cf[2]),Cf,F.d);
 
         const int C[3] = {F.ci[0]+og[0],F.ci[1]+og[1],F.ci[2]+og[2]};
         if(scc.insert(std::make_tuple(g,C[0],C[1],C[2],0)).second)
@@ -219,7 +219,7 @@ void cfd_amr::sh_plans()
             const r3patch *c = P[id];
             for(const r3fill &f : c->fill)
             if(f.kind==1 && f.depth<=1)
-            need(f.g,cell_index(glex(f.g),f.s[0],f.s[1],f.s[2]));
+            need(f.g,cijk(glex(f.g),f.s[0],f.s[1],f.s[2]));
         }
         for(const cfd_amr_cf &F : cf)
         {

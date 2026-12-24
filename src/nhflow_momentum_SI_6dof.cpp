@@ -235,9 +235,6 @@ void nhflow_momentum_SI::fb_walls_set(lexer *p, fdm_nhf *d, ghostcell *pgc)
     fbQy.assign(lN,0.0);
     }
 
-    auto sidx = [&](int ii, int jj) { return (ii-p->imin)*p->jmax + (jj-p->jmin); };
-    auto cidx = [&](int ii, int jj, int kk) { return (ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin; };
-
     // a column of a body: a wall column with a body cell and no solid cell
     auto bcol = [&](int ii, int jj)
     {
@@ -248,7 +245,7 @@ void nhflow_momentum_SI::fb_walls_set(lexer *p, fdm_nhf *d, ghostcell *pgc)
 
         for(int kk=0; kk<p->knoz; ++kk)
         {
-        const int f = p->DF[cidx(ii,jj,kk)];
+        const int f = p->DF[cijk(p,ii,jj,kk)];
 
             if(f==-1)
             return false;
@@ -262,7 +259,7 @@ void nhflow_momentum_SI::fb_walls_set(lexer *p, fdm_nhf *d, ghostcell *pgc)
 
     auto water = [&](int ii, int jj)
     {
-        const int q = sidx(ii,jj);
+        const int q = lij(p,ii,jj);
         return p->flagslice4[q]>0 && p->wet[q]==1 && !df_col(p,ii,jj);
     };
 
@@ -284,7 +281,7 @@ void nhflow_momentum_SI::fb_walls_set(lexer *p, fdm_nhf *d, ghostcell *pgc)
         ++n;
 
         for(k=0;k<p->knoz;++k)
-        fbQx[PIJK] = fbU[cidx(ib,j,k)]*WL0(iw,j);
+        fbQx[PIJK] = fbU[cijk(p,ib,j,k)]*WL0(iw,j);
     }
 
     if(p->j_dir==1)
@@ -304,7 +301,7 @@ void nhflow_momentum_SI::fb_walls_set(lexer *p, fdm_nhf *d, ghostcell *pgc)
         ++n;
 
         for(k=0;k<p->knoz;++k)
-        fbQy[PIJK] = fbV[cidx(i,jb,k)]*WL0(i,jw);
+        fbQy[PIJK] = fbV[cijk(p,i,jb,k)]*WL0(i,jw);
     }
 
     fbwalls = pgc->globalisum(n)>0;

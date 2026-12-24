@@ -97,6 +97,7 @@ Author: Hans Bihs
 
 #include"sflow_momentum_SI_nh.h"
 #include"sflow_curv.h"
+#include"cell_index.h"
 
 void sflow_momentum_SI::nh_ini(lexer *p)
 {
@@ -226,16 +227,15 @@ void sflow_momentum_SI::nh_levels(lexer *p, fdm2D *b, ghostcell *pgc)
 int sflow_momentum_SI::nh_active(lexer *p, fdm2D *b, int ii, int jj)
 {
     // wet, deep, the neighbours in the domain wet (as sflow_pjm_quad::active without its breaking switch; a wall is no dry cell)
-    auto id = [&](int a, int c) { return (a-p->imin)*p->jmax + (c-p->jmin); };
-    auto dry = [&](int a, int c) { return p->flagslice4[id(a,c)]>0 && p->wet[id(a,c)]==0; };
+    auto dry = [&](int a, int c) { return p->flagslice4[lij(p,a,c)]>0 && p->wet[lij(p,a,c)]==0; };
 
     // breaking cells keep the pressure: switched off, the edges of the breaking regions radiated spurious waves and
     // drove the waves up on the Mase & Kirby slope; the breaking dissipation is the eddy viscosity (A 246 4 or 2)
-    if(p->wet[id(ii,jj)]==0 || WL0(ii,jj)<=10.0*p->A244)
+    if(p->wet[lij(p,ii,jj)]==0 || WL0(ii,jj)<=10.0*p->A244)
     return 0;
 
     // shallow cells next to the shoreline (sflow_eta::wetdrydeep: dry cells within two cells): hydrostatic
-    if(p->deep[id(ii,jj)]==0)
+    if(p->deep[lij(p,ii,jj)]==0)
     return 0;
 
     // next to a dry cell: hydrostatic; A 221 2: dry land above the water of a deep cell is a wall (drywall_cells)
@@ -251,7 +251,7 @@ int sflow_momentum_SI::nh_active(lexer *p, fdm2D *b, int ii, int jj)
 double sflow_momentum_SI::nh_slope(lexer *p, int ii, int jj, slice &f)
 {
     // the slope term of nh_sz applied to a cell field f (the affine part of eta^n)
-    const double *z = &nh_sz[5*(size_t)((ii-p->imin)*p->jmax + (jj-p->jmin))];
+    const double *z = &nh_sz[5*(size_t)(lij(p,ii,jj))];
     return z[0]*f(ii,jj) + z[1]*f(ii+1,jj) + z[2]*f(ii-1,jj) + (p->j_dir==1 ? z[3]*f(ii,jj+1) + z[4]*f(ii,jj-1) : 0.0);
 }
 
@@ -261,8 +261,7 @@ void sflow_momentum_SI::nh_predictor(lexer *p, fdm2D *b, ghostcell *pgc)
     const double dt = p->dt;
     const bool yd = (p->j_dir==1);
     const bool cv = (p->geo_curv==1);
-    auto id = [&](int a, int c) { return (a-p->imin)*p->jmax + (c-p->jmin); };
-    auto in = [&](int a, int c) { return p->flagslice4[id(a,c)]>0; };
+    auto in = [&](int a, int c) { return p->flagslice4[lij(p,a,c)]>0; };
 
     // L = h^3 lap(eta), compact, mirrored at the domain edges (b->eta: eta^n with the halo of the last step) and at a
     // wall of dry land (A 221 2). X 10 3: the term corrects the long-wave acceleration -g grad(eta), which holds the
@@ -489,8 +488,7 @@ void sflow_momentum_SI::nh_assemble(lexer *p, fdm2D *b, ghostcell *pgc)
     const double tdt = theta*dt;
     const bool yd = (p->j_dir==1);
 
-    auto id = [&](int a, int c) { return (a-p->imin)*p->jmax + (c-p->jmin); };
-    auto in = [&](int a, int c) { return p->flagslice4[id(a,c)]>0; };
+    auto in = [&](int a, int c) { return p->flagslice4[lij(p,a,c)]>0; };
 
     if(!nhlu)
     nhlu = std::make_shared<sflow_si_nh_lu>();
@@ -506,8 +504,8 @@ void sflow_momentum_SI::nh_assemble(lexer *p, fdm2D *b, ghostcell *pgc)
         for(int k=0; k<(int)bcf.size(); ++k)
         {
         const bc_face &f = bcf[k];
-        if(f.cs==1 || f.cs==4) S.bfx[id(f.fi,f.fj)] = k;
-        else                   S.bfy[id(f.fi,f.fj)] = k;
+        if(f.cs==1 || f.cs==4) S.bfx[lij(p,f.fi,f.fj)] = k;
+        else                   S.bfy[lij(p,f.fi,f.fj)] = k;
         }
 
     S.nbcf = (int)bcf.size();
@@ -683,7 +681,7 @@ void sflow_momentum_SI::nh_assemble(lexer *p, fdm2D *b, ghostcell *pgc)
         return;
         }
 
-        const int k = dir==1 ? S.bfx[id(a,c)] : S.bfy[id(a,c)];
+        const int k = dir==1 ? S.bfx[lij(p,a,c)] : S.bfy[lij(p,a,c)];
 
         if(k<0)
         return;
@@ -741,8 +739,7 @@ void sflow_momentum_SI::nh_solve(lexer *p, fdm2D *b, ghostcell *pgc)
     const double tdt = theta*dt;
     const bool yd = (p->j_dir==1);
 
-    auto id = [&](int a, int c) { return (a-p->imin)*p->jmax + (c-p->jmin); };
-    auto in = [&](int a, int c) { return p->flagslice4[id(a,c)]>0; };
+    auto in = [&](int a, int c) { return p->flagslice4[lij(p,a,c)]>0; };
 
     nh_assemble(p,b,pgc);
 
@@ -1578,8 +1575,7 @@ void sflow_momentum_SI::nh_cell(lexer *p, fdm2D *b, ghostcell *pgc)
 {
     // UH, VH: the mean of the non-hydrostatic face terms of the open faces (as the gravity term); WH^{n+1}
     const double dt = p->dt;
-    auto id = [&](int a, int c) { return (a-p->imin)*p->jmax + (c-p->jmin); };
-    auto in = [&](int a, int c) { return p->flagslice4[id(a,c)]>0; };
+    auto in = [&](int a, int c) { return p->flagslice4[lij(p,a,c)]>0; };
     auto wn = [&](int a, int c) { return etaI(a,c) + b->depth(a,c) > p->A244; };
 
     SLICELOOP4

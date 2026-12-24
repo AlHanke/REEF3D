@@ -24,6 +24,7 @@ Author: Hans Bihs
 #include"sflow_boussinesq.h"
 #include"sflow_momentum_RK3.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm2D.h"
 #include"ghostcell.h"
 #include"slice4.h"
@@ -48,10 +49,6 @@ Author: Hans Bihs
 
 namespace
 {
-inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
-
-typedef reefamr_comms_off comms_off;
-
 // Krylov vectors per grid (in nh_vec storage; the non-hydrostatic solve is not used with A 220 4)
 enum { BX=0, BB, BR, BRH, BPV, BVV, BS, BT, BPH, BSH, BNV };
 

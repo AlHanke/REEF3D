@@ -28,6 +28,7 @@ Architect: Hans Bihs
 #include"lexer.h"
 #include"fdm_nhf.h"
 #include"ghostcell.h"
+#include"cell_index.h"
 #include<cmath>
 #include<cstring>
 #include<iomanip>
@@ -148,16 +149,6 @@ double* nhflow_tracer_SI::field(fdm_nhf *d, int mm)
     return mm==0 ? d->SALT : d->TEMP;
 }
 
-int nhflow_tracer_SI::cidx(lexer *p, int ii, int jj, int kk) const
-{
-    return (ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin;
-}
-
-int nhflow_tracer_SI::sidx(lexer *p, int ii, int jj) const
-{
-    return (ii-p->imin)*p->jmax + (jj-p->jmin);
-}
-
 bool nhflow_tracer_SI::fluid(lexer *p, int ii, int jj) const
 {
     // the fluid cells of the grid and of its neighbours (partition halo, cells around a block): the mask,
@@ -165,7 +156,7 @@ bool nhflow_tracer_SI::fluid(lexer *p, int ii, int jj) const
     if(ii<p->imin || ii>=p->imin+p->imax || jj<p->jmin || jj>=p->jmin+p->jmax)
     return false;
 
-    return mask[cidx(p,ii,jj,0)]>0.5;
+    return mask[cijk(p,ii,jj,0)]>0.5;
 }
 
 void nhflow_tracer_SI::mask_own(lexer *p)
@@ -175,9 +166,9 @@ void nhflow_tracer_SI::mask_own(lexer *p)
 
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
-    if(p->flagslice4[sidx(p,ii,jj)]>0)
+    if(p->flagslice4[lij(p,ii,jj)]>0)
     for(int kk=0; kk<K; ++kk)
-    mask[cidx(p,ii,jj,kk)] = 1.0;
+    mask[cijk(p,ii,jj,kk)] = 1.0;
 }
 
 // ---- initial values (A 601, A 602, A 603), all cells of the grid
@@ -205,8 +196,8 @@ void nhflow_tracer_SI::initial(lexer *p, fdm_nhf *d)
 
             if(p->geo_curv==1)
             {
-            x = p->XC2D[sidx(p,ii,jj)];
-            y = p->YC2D[sidx(p,ii,jj)];
+            x = p->XC2D[lij(p,ii,jj)];
+            y = p->YC2D[lij(p,ii,jj)];
             }
 
             else
@@ -220,7 +211,7 @@ void nhflow_tracer_SI::initial(lexer *p, fdm_nhf *d)
             t = t<0.0 ? 0.0 : (t>1.0 ? 1.0 : t);
 
             for(int kk=0; kk<K; ++kk)
-            C[cidx(p,ii,jj,kk)] = c1 + t*(c2-c1);
+            C[cijk(p,ii,jj,kk)] = c1 + t*(c2-c1);
         }
 
         // A 611 / A 612: a function of z, linear between the points (sorted by z), constant beyond them; at the
@@ -256,7 +247,7 @@ void nhflow_tracer_SI::initial(lexer *p, fdm_nhf *d)
                     break;
                 }
 
-                C[cidx(p,ii,jj,kk)] = v;
+                C[cijk(p,ii,jj,kk)] = v;
             }
         }
     }
@@ -276,7 +267,7 @@ double nhflow_tracer_SI::displacement(lexer *p, int ii, int jj) const
     return 0.0;
 
     const int mg = increment::marge;
-    const double x = p->geo_curv==1 ? p->XC2D[sidx(p,ii,jj)] : p->XP[ii+mg];
+    const double x = p->geo_curv==1 ? p->XC2D[lij(p,ii,jj)] : p->XP[ii+mg];
 
     if(p->A614==1)
     return p->A614_a*cos(M_PI*(x - p->A614_x0)/p->A614_l);
@@ -321,7 +312,7 @@ double nhflow_tracer_SI::face_value(lexer *p, int mm, int dir, int ii, int jj, i
     const double *C = Co[mm];
 
     // open boundary face: inflow the boundary value, outflow the cell value
-    const int b = (dir==1 ? bfx : bfy)[sidx(p,ii,jj)];
+    const int b = (dir==1 ? bfx : bfy)[lij(p,ii,jj)];
 
     if(b>=0)
     {
@@ -330,7 +321,7 @@ double nhflow_tracer_SI::face_value(lexer *p, int mm, int dir, int ii, int jj, i
         if(f.s*T>0.0)
         return bval[mm][(size_t)b*K+kk];
 
-        const int ci = cidx(p,f.i,f.j,kk);
+        const int ci = cijk(p,f.i,f.j,kk);
         return (cx_on && Cx[mm][ci]>-1.0e29) ? Cx[mm][ci] : C[ci];
     }
 
@@ -351,17 +342,17 @@ double nhflow_tracer_SI::face_value(lexer *p, int mm, int dir, int ii, int jj, i
     uui = ii+2*di; uuj = jj+2*dj;
     }
 
-    const double cu = C[cidx(p,ui,uj,kk)];
+    const double cu = C[cijk(p,ui,uj,kk)];
 
     // a flushed upwind cell: its mixed content
-    if(cx_on && Cx[mm][cidx(p,ui,uj,kk)]>-1.0e29)
-    return Cx[mm][cidx(p,ui,uj,kk)];
+    if(cx_on && Cx[mm][cijk(p,ui,uj,kk)]>-1.0e29)
+    return Cx[mm][cijk(p,ui,uj,kk)];
 
     if(scheme==1)
     return cu;
 
-    const double cd = fluid(p,dni,dnj) ? C[cidx(p,dni,dnj,kk)] : cu;
-    const double cuu = fluid(p,uui,uuj) ? C[cidx(p,uui,uuj,kk)] : cu;
+    const double cd = fluid(p,dni,dnj) ? C[cijk(p,dni,dnj,kk)] : cu;
+    const double cuu = fluid(p,uui,uuj) ? C[cijk(p,uui,uuj,kk)] : cu;
 
     // Courant number of the face for the substep, relative to the content of the upwind cell: the
     // limited correction (1 - nu)/2 (Lax-Wendroff in the smooth part, Sweby 1984), second order in time
@@ -506,7 +497,7 @@ double nhflow_tracer_SI::prepare_step(lexer *p, fdm_nhf *d, int phase)
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     {
-        if(p->flagslice4[sidx(p,ii,jj)]<0)
+        if(p->flagslice4[lij(p,ii,jj)]<0)
         {
         wl1(ii,jj) = wn0(ii,jj);
         continue;
@@ -516,10 +507,10 @@ double nhflow_tracer_SI::prepare_step(lexer *p, fdm_nhf *d, int phase)
 
         for(int kk=0; kk<K; ++kk)
         {
-            double v = tx[cidx(p,ii,jj,kk)]*lx(ii,jj) - tx[cidx(p,ii-1,jj,kk)]*lx(ii-1,jj);
+            double v = tx[cijk(p,ii,jj,kk)]*lx(ii,jj) - tx[cijk(p,ii-1,jj,kk)]*lx(ii-1,jj);
 
             if(p->j_dir==1)
-            v += ty[cidx(p,ii,jj,kk)]*ly(ii,jj) - ty[cidx(p,ii,jj-1,kk)]*ly(ii,jj-1);
+            v += ty[cijk(p,ii,jj,kk)]*ly(ii,jj) - ty[cijk(p,ii,jj-1,kk)]*ly(ii,jj-1);
 
             dv += p->DZN[kk+mg]*v;
         }
@@ -532,12 +523,12 @@ double nhflow_tracer_SI::prepare_step(lexer *p, fdm_nhf *d, int phase)
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     {
-        const size_t o = (size_t)sidx(p,ii,jj)*(K+1);
+        const size_t o = (size_t)lij(p,ii,jj)*(K+1);
 
         for(int kk=0; kk<=K; ++kk)
         om[o+kk] = 0.0;
 
-        if(p->flagslice4[sidx(p,ii,jj)]<0)
+        if(p->flagslice4[lij(p,ii,jj)]<0)
         continue;
 
         const double dw = (wl1(ii,jj) - wl0(ii,jj))/dt;
@@ -545,10 +536,10 @@ double nhflow_tracer_SI::prepare_step(lexer *p, fdm_nhf *d, int phase)
 
         for(int kk=0; kk<K; ++kk)
         {
-            double dv = tx[cidx(p,ii,jj,kk)]*lx(ii,jj) - tx[cidx(p,ii-1,jj,kk)]*lx(ii-1,jj);
+            double dv = tx[cijk(p,ii,jj,kk)]*lx(ii,jj) - tx[cijk(p,ii-1,jj,kk)]*lx(ii-1,jj);
 
             if(p->j_dir==1)
-            dv += ty[cidx(p,ii,jj,kk)]*ly(ii,jj) - ty[cidx(p,ii,jj-1,kk)]*ly(ii,jj-1);
+            dv += ty[cijk(p,ii,jj,kk)]*ly(ii,jj) - ty[cijk(p,ii,jj-1,kk)]*ly(ii,jj-1);
 
             w -= p->DZN[kk+mg]*(dw + dv/ar(ii,jj));
             om[o+kk+1] = w;
@@ -569,14 +560,14 @@ double nhflow_tracer_SI::prepare_step(lexer *p, fdm_nhf *d, int phase)
         const auto &f = bcf[b];
         const bool xf = (f.cs==1 || f.cs==4);
 
-        (xf ? bfx : bfy)[sidx(p,f.fi,f.fj)] = int(b);
+        (xf ? bfx : bfy)[lij(p,f.fi,f.fj)] = int(b);
 
         const double *T = xf ? tx : ty;
 
         for(int kk=0; kk<K; ++kk)
         {
-            const int c = cidx(p,f.i,f.j,kk);
-            const bool in = f.s*T[cidx(p,f.fi,f.fj,kk)]>0.0;
+            const int c = cijk(p,f.i,f.j,kk);
+            const bool in = f.s*T[cijk(p,f.fi,f.fj,kk)]>0.0;
 
             // the Thatcher-Harleman state: the step only (the predictor uses it as it is)
             if(phase==0)
@@ -604,7 +595,7 @@ double nhflow_tracer_SI::prepare_step(lexer *p, fdm_nhf *d, int phase)
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     {
-        const int c2 = sidx(p,ii,jj);
+        const int c2 = lij(p,ii,jj);
 
         if(p->flagslice4[c2]<0)
         continue;
@@ -635,13 +626,13 @@ double nhflow_tracer_SI::prepare_step(lexer *p, fdm_nhf *d, int phase)
 
         for(int kk=0; kk<K; ++kk)
         {
-            const double te = tx[cidx(p,ii,jj,kk)]*lx(ii,jj), tw = tx[cidx(p,ii-1,jj,kk)]*lx(ii-1,jj);
+            const double te = tx[cijk(p,ii,jj,kk)]*lx(ii,jj), tw = tx[cijk(p,ii-1,jj,kk)]*lx(ii-1,jj);
             double out = fmax(te,0.0) + fmax(-tw,0.0);
             double in = fmax(-te,0.0) + fmax(tw,0.0);
 
             if(p->j_dir==1)
             {
-            const double tn = ty[cidx(p,ii,jj,kk)]*ly(ii,jj), ts = ty[cidx(p,ii,jj-1,kk)]*ly(ii,jj-1);
+            const double tn = ty[cijk(p,ii,jj,kk)]*ly(ii,jj), ts = ty[cijk(p,ii,jj-1,kk)]*ly(ii,jj-1);
             out += fmax(tn,0.0) + fmax(-ts,0.0);
             in += fmax(-tn,0.0) + fmax(ts,0.0);
             }
@@ -686,7 +677,7 @@ void nhflow_tracer_SI::flushed(lexer *p, fdm_nhf *d, int s, int nsub)
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     {
-        const int c2 = sidx(p,ii,jj);
+        const int c2 = lij(p,ii,jj);
 
         if(p->flagslice4[c2]<0)
         continue;
@@ -725,7 +716,7 @@ void nhflow_tracer_SI::flushed(lexer *p, fdm_nhf *d, int s, int nsub)
 
             for(int q=0; q<nf; ++q)
             {
-            const double T = (fd[q]==1 ? tx : ty)[cidx(p,fi[q],fj[q],kk)];
+            const double T = (fd[q]==1 ? tx : ty)[cijk(p,fi[q],fj[q],kk)];
             const double L = fd[q]==1 ? lx(fi[q],fj[q]) : ly(fi[q],fj[q]);
             tq[q] = sg[q]*T*L;
             out += fmax(tq[q],0.0);
@@ -740,13 +731,13 @@ void nhflow_tracer_SI::flushed(lexer *p, fdm_nhf *d, int s, int nsub)
             // flushed: the content mixed with the inflow of the substep
             for(int n=0; n<nt; ++n)
             {
-                const int c = cidx(p,ii,jj,kk);
+                const int c = cijk(p,ii,jj,kk);
                 double num = V*Co[n][c];
 
                 for(int q=0; q<nf; ++q)
                 if(tq[q]<0.0)
                 {
-                const double T = (fd[q]==1 ? tx : ty)[cidx(p,fi[q],fj[q],kk)];
+                const double T = (fd[q]==1 ? tx : ty)[cijk(p,fi[q],fj[q],kk)];
                 num -= dts*tq[q]*face_value(p,n,fd[q],fi[q],fj[q],kk,T);
                 }
 
@@ -767,7 +758,7 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
     cx_on = true;
 
     // the range of every fluid column (bounds) and the face values of the faces of the own cells, once
-    auto own = [&](int a, int b) { return a>=0 && a<p->knox && b>=0 && b<p->knoy && p->flagslice4[sidx(p,a,b)]>0; };
+    auto own = [&](int a, int b) { return a>=0 && a<p->knox && b>=0 && b<p->knoy && p->flagslice4[lij(p,a,b)]>0; };
 
     for(int n=0; n<nt; ++n)
     {
@@ -775,34 +766,34 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
         for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
         if(fluid(p,ii,jj))
         {
-            double lo = Co[n][cidx(p,ii,jj,0)], hi = lo;
+            double lo = Co[n][cijk(p,ii,jj,0)], hi = lo;
             for(int kk=1; kk<K; ++kk)
             {
-            lo = fmin(lo,Co[n][cidx(p,ii,jj,kk)]);
-            hi = fmax(hi,Co[n][cidx(p,ii,jj,kk)]);
+            lo = fmin(lo,Co[n][cijk(p,ii,jj,kk)]);
+            hi = fmax(hi,Co[n][cijk(p,ii,jj,kk)]);
             }
-            cmn[n][sidx(p,ii,jj)] = lo;
-            cmx[n][sidx(p,ii,jj)] = hi;
+            cmn[n][lij(p,ii,jj)] = lo;
+            cmx[n][lij(p,ii,jj)] = hi;
         }
 
         for(int ii=-1; ii<p->knox; ++ii)
         for(int jj=0; jj<p->knoy; ++jj)
         if(own(ii,jj) || own(ii+1,jj))
         for(int kk=0; kk<K; ++kk)
-        fvx[n][cidx(p,ii,jj,kk)] = face_value(p,n,1,ii,jj,kk,tx[cidx(p,ii,jj,kk)]);
+        fvx[n][cijk(p,ii,jj,kk)] = face_value(p,n,1,ii,jj,kk,tx[cijk(p,ii,jj,kk)]);
 
         if(p->j_dir==1)
         for(int ii=0; ii<p->knox; ++ii)
         for(int jj=-1; jj<p->knoy; ++jj)
         if(own(ii,jj) || own(ii,jj+1))
         for(int kk=0; kk<K; ++kk)
-        fvy[n][cidx(p,ii,jj,kk)] = face_value(p,n,2,ii,jj,kk,ty[cidx(p,ii,jj,kk)]);
+        fvy[n][cijk(p,ii,jj,kk)] = face_value(p,n,2,ii,jj,kk,ty[cijk(p,ii,jj,kk)]);
     }
 
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     {
-        const int c2 = sidx(p,ii,jj);
+        const int c2 = lij(p,ii,jj);
 
         if(p->flagslice4[c2]<0)
         continue;
@@ -818,7 +809,7 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
             for(int n=0; n<nt; ++n)
             for(int kk=0; kk<K; ++kk)
             {
-            const int c = cidx(p,ii,jj,kk);
+            const int c = cijk(p,ii,jj,kk);
             if(Cx[n][c]>-1.0e29)
             field(d,n)[c] = Cx[n][c];
             }
@@ -829,8 +820,8 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
         const size_t o = (size_t)c2*(K+1);
 
         // the open faces of the cell (boundary inflow)
-        const int bx[2] = {bfx[c2], bfx[sidx(p,ii-1,jj)]};
-        const int by[2] = {p->j_dir==1 ? bfy[c2] : -1, p->j_dir==1 ? bfy[sidx(p,ii,jj-1)] : -1};
+        const int bx[2] = {bfx[c2], bfx[lij(p,ii-1,jj)]};
+        const int by[2] = {p->j_dir==1 ? bfy[c2] : -1, p->j_dir==1 ? bfy[lij(p,ii,jj-1)] : -1};
 
         // vertical operator of the column: implicit upwind advection with omega, diffusion
         for(int kk=0; kk<K; ++kk)
@@ -844,8 +835,8 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
         {
             const double w = om[o+kk+1];
             const double wp = fmax(w,0.0), wm = fmax(-w,0.0);
-            const double ev = 0.5*(d->EV[cidx(p,ii,jj,kk)] + d->EV[cidx(p,ii,jj,kk+1)]);
-            const double kv = (m->KV!=nullptr ? 0.5*(m->KV[cidx(p,ii,jj,kk)] + m->KV[cidx(p,ii,jj,kk+1)]) : ev/sigt) + k0;
+            const double ev = 0.5*(d->EV[cijk(p,ii,jj,kk)] + d->EV[cijk(p,ii,jj,kk+1)]);
+            const double kv = (m->KV!=nullptr ? 0.5*(m->KV[cijk(p,ii,jj,kk)] + m->KV[cijk(p,ii,jj,kk+1)]) : ev/sigt) + k0;
             const double dz = wb*(p->ZP[kk+1+mg] - p->ZP[kk+mg]);
             const double D = dz>0.0 ? kv/dz : 0.0;
 
@@ -869,7 +860,7 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
 
             for(int kk=0; kk<K; ++kk)
             {
-                const int c = cidx(p,ii,jj,kk);
+                const int c = cijk(p,ii,jj,kk);
                 const double dz = p->DZN[kk+mg];
 
                 // horizontal flux out of the cell (per unit sigma)
@@ -877,8 +868,8 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
 
                 auto face = [&](int dir, int fi, int fj, double sg)
                 {
-                    const double T = (dir==1 ? tx : ty)[cidx(p,fi,fj,kk)];
-                    const double v = (dir==1 ? fvx : fvy)[n][cidx(p,fi,fj,kk)];
+                    const double T = (dir==1 ? tx : ty)[cijk(p,fi,fj,kk)];
+                    const double v = (dir==1 ? fvx : fvy)[n][cijk(p,fi,fj,kk)];
                     F += sg*T*v*(dir==1 ? lx(fi,fj) : ly(fi,fj));
 
                     if(sg*T<0.0)
@@ -901,16 +892,16 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
                 if(kh>0.0)
                 {
                     if(m->Hx(ii,jj)>0.0 && bx[0]<0)
-                    F -= kh*m->Hx(ii,jj)*(C[cidx(p,ii+1,jj,kk)] - C[c])/dnx(ii,jj)*lx(ii,jj);
+                    F -= kh*m->Hx(ii,jj)*(C[cijk(p,ii+1,jj,kk)] - C[c])/dnx(ii,jj)*lx(ii,jj);
                     if(m->Hx(ii-1,jj)>0.0 && bx[1]<0)
-                    F -= kh*m->Hx(ii-1,jj)*(C[cidx(p,ii-1,jj,kk)] - C[c])/dnx(ii-1,jj)*lx(ii-1,jj);
+                    F -= kh*m->Hx(ii-1,jj)*(C[cijk(p,ii-1,jj,kk)] - C[c])/dnx(ii-1,jj)*lx(ii-1,jj);
 
                     if(p->j_dir==1)
                     {
                     if(m->Hy(ii,jj)>0.0 && by[0]<0)
-                    F -= kh*m->Hy(ii,jj)*(C[cidx(p,ii,jj+1,kk)] - C[c])/dny(ii,jj)*ly(ii,jj);
+                    F -= kh*m->Hy(ii,jj)*(C[cijk(p,ii,jj+1,kk)] - C[c])/dny(ii,jj)*ly(ii,jj);
                     if(m->Hy(ii,jj-1)>0.0 && by[1]<0)
-                    F -= kh*m->Hy(ii,jj-1)*(C[cidx(p,ii,jj-1,kk)] - C[c])/dny(ii,jj-1)*ly(ii,jj-1);
+                    F -= kh*m->Hy(ii,jj-1)*(C[cijk(p,ii,jj-1,kk)] - C[c])/dny(ii,jj-1)*ly(ii,jj-1);
                     }
                 }
 
@@ -924,10 +915,10 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
 
                     const auto &f = m->bcf[b];
                     const bool xf = (f.cs==1 || f.cs==4);
-                    const double Tf = (xf ? tx : ty)[cidx(p,f.fi,f.fj,kk)];
+                    const double Tf = (xf ? tx : ty)[cijk(p,f.fi,f.fj,kk)];
                     const double L = xf ? lx(f.fi,f.fj) : ly(f.fi,f.fj);
 
-                    binc[n][c2] += dts*f.s*Tf*(xf ? fvx : fvy)[n][cidx(p,f.fi,f.fj,kk)]*L*dz;
+                    binc[n][c2] += dts*f.s*Tf*(xf ? fvx : fvy)[n][cijk(p,f.fi,f.fj,kk)]*L*dz;
                 }
 
                 cr[kk] = dz*(wa*C[c] - dts*F/A);
@@ -947,13 +938,13 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
                 continue;
 
                 const int ku = w>0.0 ? kk : kk+1, kd = w>0.0 ? kk+1 : kk, kuu = w>0.0 ? kk-1 : kk+2;
-                const int cu_ = cidx(p,ii,jj,ku), cd_ = cidx(p,ii,jj,kd);
+                const int cu_ = cijk(p,ii,jj,ku), cd_ = cijk(p,ii,jj,kd);
 
                 if(Cx[n][cu_]>-1.0e29 || Cx[n][cd_]>-1.0e29)
                 continue;
 
                 const double cu = C[cu_], cd = C[cd_];
-                const double cuu = (kuu>=0 && kuu<K) ? C[cidx(p,ii,jj,kuu)] : cu;
+                const double cuu = (kuu>=0 && kuu<K) ? C[cijk(p,ii,jj,kuu)] : cu;
                 const double hu = p->DZN[ku+mg]*wa;
                 double nu = hu>1.0e-12 ? fabs(w)*dts/hu : 1.0;
                 nu = nu>1.0 ? 1.0 : nu;
@@ -987,7 +978,7 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
                 for(int q=0; q<(p->j_dir==1 ? 5 : 3); ++q)
                 if(q==0 || fluid(p,ii+nb[q][0],jj+nb[q][1]))
                 {
-                const int s2 = sidx(p,ii+nb[q][0],jj+nb[q][1]);
+                const int s2 = lij(p,ii+nb[q][0],jj+nb[q][1]);
                 lo = fmin(lo,cmn[n][s2]);
                 hi = fmax(hi,cmx[n][s2]);
                 }
@@ -995,7 +986,7 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
 
             for(int kk=0; kk<K; ++kk)
             {
-                const int c = cidx(p,ii,jj,kk);
+                const int c = cijk(p,ii,jj,kk);
                 const double tol = 1.0e-9*(1.0 + fabs(hi) + fabs(lo));
                 double v = cx[kk];
 
@@ -1020,8 +1011,8 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
                 {
                     const double w = om[o+kk+1];
                     const double wp = fmax(w,0.0), wm = fmax(-w,0.0);
-                    const double ev = 0.5*(d->EV[cidx(p,ii,jj,kk)] + d->EV[cidx(p,ii,jj,kk+1)]);
-                    const double kv = (m->KV!=nullptr ? 0.5*(m->KV[cidx(p,ii,jj,kk)] + m->KV[cidx(p,ii,jj,kk+1)]) : ev/sigt) + k0;
+                    const double ev = 0.5*(d->EV[cijk(p,ii,jj,kk)] + d->EV[cijk(p,ii,jj,kk+1)]);
+                    const double kv = (m->KV!=nullptr ? 0.5*(m->KV[cijk(p,ii,jj,kk)] + m->KV[cijk(p,ii,jj,kk+1)]) : ev/sigt) + k0;
                     const double dz = wb*(p->ZP[kk+1+mg] - p->ZP[kk+mg]);
                     const double D = dz>0.0 ? kv/dz : 0.0;
 
@@ -1057,7 +1048,7 @@ void nhflow_tracer_SI::heat(lexer *p, fdm_nhf *d)
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     {
-        const int c2 = sidx(p,ii,jj);
+        const int c2 = lij(p,ii,jj);
 
         if(!fluid(p,ii,jj) || p->wet[c2]==0 || d->WL(ii,jj)<=p->A544)
         continue;
@@ -1070,7 +1061,7 @@ void nhflow_tracer_SI::heat(lexer *p, fdm_nhf *d)
         {
             const double dz = p->DZN[kk+mg]*h;
             const double out = kk>0 ? in*exp(-p->A615*dz) : 0.0;
-            double &q = T[cidx(p,ii,jj,kk)];
+            double &q = T[cijk(p,ii,jj,kk)];
             const double q0 = q;
 
             if(kk==K-1)
@@ -1112,7 +1103,7 @@ void nhflow_tracer_SI::ghosts(lexer *p, fdm_nhf *d)
             if(fluid(p,a,b))
             {
             for(int kk=0; kk<K; ++kk)
-            C[cidx(p,ii,jj,kk)] = C[cidx(p,a,b,kk)];
+            C[cijk(p,ii,jj,kk)] = C[cijk(p,a,b,kk)];
             break;
             }
         }
@@ -1120,8 +1111,8 @@ void nhflow_tracer_SI::ghosts(lexer *p, fdm_nhf *d)
         for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
         for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
         {
-        C[cidx(p,ii,jj,-1)] = C[cidx(p,ii,jj,0)];
-        C[cidx(p,ii,jj,K)] = C[cidx(p,ii,jj,K-1)];
+        C[cijk(p,ii,jj,-1)] = C[cijk(p,ii,jj,0)];
+        C[cijk(p,ii,jj,K)] = C[cijk(p,ii,jj,K-1)];
         }
     }
 }
@@ -1145,7 +1136,7 @@ void nhflow_tracer_SI::sums(lexer *p, fdm_nhf *d, const std::function<bool(int,i
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     {
-        const int c2 = sidx(p,ii,jj);
+        const int c2 = lij(p,ii,jj);
 
         if(p->flagslice4[c2]<0 || !own(ii,jj))
         continue;
@@ -1157,7 +1148,7 @@ void nhflow_tracer_SI::sums(lexer *p, fdm_nhf *d, const std::function<bool(int,i
             const double *C = field(d,n);
 
             for(int kk=0; kk<K; ++kk)
-            s.mass[n] += p->DZN[kk+mg]*d->WL(ii,jj)*C[cidx(p,ii,jj,kk)]*ar(ii,jj);
+            s.mass[n] += p->DZN[kk+mg]*d->WL(ii,jj)*C[cijk(p,ii,jj,kk)]*ar(ii,jj);
 
             s.bin[n] += binc[n][c2];
             s.clip[n] += clipc[n][c2];
@@ -1165,8 +1156,8 @@ void nhflow_tracer_SI::sums(lexer *p, fdm_nhf *d, const std::function<bool(int,i
             if(d->WL(ii,jj)>p->A544)
             for(int kk=0; kk<K; ++kk)
             {
-            s.cmin[n] = fmin(s.cmin[n],C[cidx(p,ii,jj,kk)]);
-            s.cmax[n] = fmax(s.cmax[n],C[cidx(p,ii,jj,kk)]);
+            s.cmin[n] = fmin(s.cmin[n],C[cijk(p,ii,jj,kk)]);
+            s.cmax[n] = fmax(s.cmax[n],C[cijk(p,ii,jj,kk)]);
             }
         }
     }
@@ -1238,7 +1229,7 @@ void nhflow_tracer_SI::gauge_find(lexer *p, const std::function<bool(int,int)> &
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     {
-        const int c2 = sidx(p,ii,jj);
+        const int c2 = lij(p,ii,jj);
 
         if(p->flagslice4[c2]<0 || !own(ii,jj))
         continue;
@@ -1278,11 +1269,11 @@ void nhflow_tracer_SI::gauge_values(lexer *p, fdm_nhf *d, const vector<int> &cel
             double cm = 0.0;
 
             for(int kk=0; kk<K; ++kk)
-            cm += p->DZN[kk+mg]*C[cidx(p,ii,jj,kk)];
+            cm += p->DZN[kk+mg]*C[cijk(p,ii,jj,kk)];
 
             val[(size_t)g*3*nt + 3*n] = cm;
-            val[(size_t)g*3*nt + 3*n + 1] = C[cidx(p,ii,jj,0)];
-            val[(size_t)g*3*nt + 3*n + 2] = C[cidx(p,ii,jj,K-1)];
+            val[(size_t)g*3*nt + 3*n + 1] = C[cijk(p,ii,jj,0)];
+            val[(size_t)g*3*nt + 3*n + 2] = C[cijk(p,ii,jj,K-1)];
         }
     }
 }

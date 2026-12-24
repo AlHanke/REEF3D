@@ -168,7 +168,7 @@ inline double nhflow_cut_gx(lexer *p, fdm_nhf *d, slice &WL, const double *P, in
     const double pc = tb->pcell(p,P,i,j,k);
     const double pe = 0.5*(pc + tb->pcell(p,P,i+1,j,k));
     const double pw = 0.5*(tb->pcell(p,P,i-1,j,k) + pc);
-    const int q = tb->cidx(p,i,j,k), qw = tb->cidx(p,i-1,j,k);
+    const int q = cijk(p,i,j,k), qw = cijk(p,i-1,j,k);
     const double ae = 0.5*(tb->axl[q]+tb->axh[q]), aw = 0.5*(tb->axl[qw]+tb->axh[qw]);
     const double He = 0.5*(WL(i,j)+WL(i+1,j))*p->DZN[KP], Hw = 0.5*(WL(i-1,j)+WL(i,j))*p->DZN[KP];
     
@@ -189,7 +189,7 @@ inline double nhflow_cut_gy(lexer *p, fdm_nhf *d, slice &WL, const double *P, in
     const double pc = tb->pcell(p,P,i,j,k);
     const double pn = 0.5*(pc + tb->pcell(p,P,i,j+1,k));
     const double ps = 0.5*(tb->pcell(p,P,i,j-1,k) + pc);
-    const int q = tb->cidx(p,i,j,k), qs = tb->cidx(p,i,j-1,k);
+    const int q = cijk(p,i,j,k), qs = cijk(p,i,j-1,k);
     const double an = 0.5*(tb->ayl[q]+tb->ayh[q]), as = 0.5*(tb->ayl[qs]+tb->ayh[qs]);
     const double Hn = 0.5*(WL(i,j)+WL(i,j+1))*p->DZN[KP], Hs = 0.5*(WL(i,j-1)+WL(i,j))*p->DZN[KP];
     

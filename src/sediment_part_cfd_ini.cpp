@@ -27,6 +27,7 @@ Authors: Hans Bihs, Alexander Hanke
 #include"fdm.h"
 #include"bedshear.h"
 #include"sediment_fdm.h"
+#include"cell_index.h"
 #include<vector>
 
 void sediment_part::ini_cfd(lexer *p, fdm *a, ghostcell *pgc)
@@ -98,7 +99,6 @@ void sediment_part::ini_cfd(lexer *p, fdm *a, ghostcell *pgc)
 // fluid cell further up in the same column, so periodic and parallel sides keep their flags
 void sediment_part::topo_flags_off(lexer *p, fdm *a, ghostcell *pgc)
 {
-    auto id = [&](int ii, int jj, int kk) {return (ii-p->imin)*p->jmax*p->kmax + (jj-p->jmin)*p->kmax + kk-p->kmin;};
     auto inside = [&](int ii, int jj, int kk) {return ii>=0 && ii<p->knox && jj>=0 && jj<p->knoy && kk>=0 && kk<p->knoz;};
     
     double psi = p->j_dir==1 ? -p->X41*(1.0/3.0)*(p->DXN[0+marge]+p->DYN[0+marge]+p->DZN[0+marge]) : -p->X41*0.5*(p->DXN[0+marge]+p->DZN[0+marge]);
@@ -130,7 +130,7 @@ void sediment_part::topo_flags_off(lexer *p, fdm *a, ghostcell *pgc)
         if(inside(ii+di,jj+dj,kk+dk))
         {
             int f4 = p->flag4(ii,jj,kk);
-            fl[id(ii,jj,kk)] = (f4>0 && p->flag4(ii+di,jj+dj,kk+dk)<0) ? -10 : f4;
+            fl[cijk(p,ii,jj,kk)] = (f4>0 && p->flag4(ii+di,jj+dj,kk+dk)<0) ? -10 : f4;
         }
         else
         {
@@ -140,7 +140,7 @@ void sediment_part::topo_flags_off(lexer *p, fdm *a, ghostcell *pgc)
                 for(int q=p->knoz-1;q>=0;--q)
                 if(p->flag4(ii,jj,q)>0 && q!=kk)
                 {
-                    fl[id(ii,jj,kk)] = fl[id(ii,jj,q)];
+                    fl[cijk(p,ii,jj,kk)] = fl[cijk(p,ii,jj,q)];
                     break;
                 }
             }
@@ -149,7 +149,7 @@ void sediment_part::topo_flags_off(lexer *p, fdm *a, ghostcell *pgc)
                 for(int q=0;q<p->knox;++q)
                 if(p->flag4(q,jj,kk)>0 && q!=ii)
                 {
-                    fl[id(ii,jj,kk)] = fl[id(q,jj,kk)];
+                    fl[cijk(p,ii,jj,kk)] = fl[cijk(p,q,jj,kk)];
                     break;
                 }
             }

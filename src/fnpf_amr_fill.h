@@ -29,14 +29,9 @@ Architect: Hans Bihs
 #include"lexer.h"
 #include"fdm_fnpf.h"
 #include"slice.h"
+#include"cell_index.h"
 #include<cmath>
 #include<limits>
-
-// FIJK of lexer q (inline: the fills, the Laplace rows and vectors take it per node)
-inline int fnpf_amr::fidx(lexer *q, int ii, int jj, int kk) const
-{
-    return (ii-q->imin)*q->jmax*q->kmaxF + (jj-q->jmin)*q->kmaxF + kk - q->kmin;
-}
 
 // --------------------------------------------------------------------- fill, restriction
 // cells around the level-l patches; sel(g,m) gives the slice m of grid g
@@ -89,7 +84,7 @@ inline void fnpf_amr::fill_col(int l, int tag, SEL sel, bool d1)
                      lexer *q = glex(f.g);
                      const double *src = sel(f.g);
                      for(int kk=0; kk<=knf; ++kk)
-                     v[kk] = src[fidx(q,f.si,f.sj,kk)];
+                     v[kk] = src[fijk(q,f.si,f.sj,kk)];
                  }
                  else if(f.kind==1)
                  pcol(f.g,f.si,f.sj,f.ox,f.oy,sel(f.g),knf,v);
@@ -105,11 +100,11 @@ inline void fnpf_amr::fill_col(int l, int tag, SEL sel, bool d1)
                  {
                      if(lap_dir)
                      for(int kk=0; kk<=knf; ++kk)
-                     dst[fidx(pp,f.di,f.dj,kk)] = 0.0;
+                     dst[fijk(pp,f.di,f.dj,kk)] = 0.0;
                      return;
                  }
                  for(int kk=0; kk<=knf; ++kk)
-                 dst[fidx(pp,f.di,f.dj,kk)] = w[kk];
+                 dst[fijk(pp,f.di,f.dj,kk)] = w[kk];
              };
     // (d1: depth 1 on the finest level of the window; the levels below it two columns deep, as far as
     // the stencils of the fills of the next finer level reach around their parent columns)
@@ -133,7 +128,7 @@ inline bool fnpf_amr::rcubic(lexer *pp, int i0, int j0)
     for(int a=-1; a<=2; ++a)
     for(int b=b0; b<=b1; ++b)
     {
-    const int n = (i0+a-pp->imin)*pp->jmax + (j0+b-pp->jmin);
+    const int n = lij(pp,i0+a,j0+b);
     if(pp->flagslice4[n]<0 || (wfill && pp->wet[n]==0))
     return false;
     }
@@ -184,7 +179,7 @@ inline void fnpf_amr::restrict_sl(int ns, SEL sel)
                      for(int a=0; a<2; ++a)
                      for(int b=0; b<=sy; ++b)
                      {
-                     wc[2*a+b] = (pp->wet[(i0+a-pp->imin)*pp->jmax + (j0+b-pp->jmin)]==1) ? 1.0 : 0.0;
+                     wc[2*a+b] = (pp->wet[lij(pp,i0+a,j0+b)]==1) ? 1.0 : 0.0;
                      nw += wc[2*a+b];
                      }
                  }
@@ -235,14 +230,14 @@ inline void fnpf_amr::restrict_col(SEL sel)
                          for(int a=0; a<2; ++a)
                          for(int b=0; b<=sy; ++b)
                          {
-                         wc[2*a+b] = (pp->wet[(i0+a-pp->imin)*pp->jmax + (j0+b-pp->jmin)]==1) ? 1.0 : 0.0;
+                         wc[2*a+b] = (pp->wet[lij(pp,i0+a,j0+b)]==1) ? 1.0 : 0.0;
                          nw += wc[2*a+b];
                          }
                      }
                      for(int K=0; K<=knc; ++K)
                      {
                          const int kf = fz*K;
-                         const int n0 = fidx(pp,i0,j0,kf);
+                         const int n0 = fijk(pp,i0,j0,kf);
                          if(nw==0.0)
                          v[K] = std::numeric_limits<double>::quiet_NaN();
                          else if(hi)
@@ -262,7 +257,7 @@ inline void fnpf_amr::restrict_col(SEL sel)
                      double *dst = sel(B.g);
                      for(int K=0; K<=knc; ++K)
                      if(!std::isnan(v[K]))
-                     dst[fidx(q,B.ic,B.jc,K)] = v[K];
+                     dst[fijk(q,B.ic,B.jc,K)] = v[K];
                  });
     }
 }
@@ -324,7 +319,7 @@ inline void fnpf_amr::prolong_interior_col(int l, ND need, SRC src, DST dst)
                       for(int a=0; a<2; ++a)
                       for(int d=0; d<ncy; ++d)
                       for(int kk=0; kk<=knf; ++kk)
-                      f[fidx(pp,EXT+2*bi+a,EY+ychild(bj)+d,kk)] = v[(ncy*a+d)*nc+kk];
+                      f[fijk(pp,EXT+2*bi+a,EY+ychild(bj)+d,kk)] = v[(ncy*a+d)*nc+kk];
                   });
 }
 

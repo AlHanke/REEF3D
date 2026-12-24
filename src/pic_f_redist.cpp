@@ -80,7 +80,7 @@ void pic_f::redistance(lexer *p, fdm *a, const std::vector<char> &inband)
     for(int j=jlo; j<=jhi; ++j)
     for(int k=klo; k<=khi; ++k)
     {
-        const int f = cell_index(p,i,j,k);
+        const int f = cijk(p,i,j,k);
         const double v0 = V[f];
         const bool w0 = v0>=0.0;
 
@@ -113,7 +113,7 @@ void pic_f::redistance(lexer *p, fdm *a, const std::vector<char> &inband)
                 if(!fluid(ni,nj,nk))
                 continue;
 
-                const double vn = V[cell_index(p,ni,nj,nk)];
+                const double vn = V[cijk(p,ni,nj,nk)];
                 const double xn = ax==0 ? p->XP[ni+marge] : (ax==1 ? p->YP[nj+marge] : p->ZP[nk+marge]);
 
                 if(sd<0)
@@ -165,7 +165,7 @@ void pic_f::redistance(lexer *p, fdm *a, const std::vector<char> &inband)
         if(!inband[l])
         continue;
 
-        const int f = cell_index(p,i,j,k);
+        const int f = cijk(p,i,j,k);
         const double X[3] = {p->XP[i+marge], p->YP[j+marge], p->ZP[k+marge]};
         double dmin2 = 1.0e30;
 
@@ -173,7 +173,7 @@ void pic_f::redistance(lexer *p, fdm *a, const std::vector<char> &inband)
         for(int nj=(d3 ? j-S : 0); nj<=(d3 ? j+S : 0); ++nj)
         for(int nk=k-S; nk<=k+S; ++nk)
         {
-            const int g = cell_index(p,ni,nj,nk);
+            const int g = cijk(p,ni,nj,nk);
 
             if(!iface[g])
             continue;

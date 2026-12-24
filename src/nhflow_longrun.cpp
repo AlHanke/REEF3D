@@ -24,6 +24,7 @@ Author: Hans Bihs
 #include"reef3d_mpmd.h"
 #include"nhflow_amr.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm_nhf.h"
 #include"ghostcell.h"
 #include"increment.h"
@@ -104,9 +105,6 @@ void nodal(int k, double s, double h, double pp, double N, double T, double &f, 
         default: f = fM2;         u = uM2;     V = 2*tau - 2*s + 2*pp;     break;   // 2N2
     }
 }
-
-inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
-inline int lijk(const lexer *q, int ii, int jj, int kk) { return (ii-q->imin)*q->jmax*q->kmax + (jj-q->jmin)*q->kmax + kk-q->kmin; }
 
 // Cholesky solve of the symmetric positive definite n x n system A x = b (A row-major, overwritten)
 bool chol(vector<double> &A, int n)
@@ -278,7 +276,7 @@ void nhflow_longrun::accumulate(grid &g, const double *phi, double w)
         if(wet)
         for(int kk=0; kk<q->knoz; ++kk)
         {
-            const int n = lijk(q,ii,jj,kk);
+            const int n = cijk(q,ii,jj,kk);
             const double dz = q->DZN[kk+m];
             u += dz*d->U[n];
             v += dz*d->V[n];
@@ -311,12 +309,12 @@ void nhflow_longrun::accumulate(grid &g, const double *phi, double w)
                 double cm = 0.0;
 
                 for(int kk=0; kk<q->knoz; ++kk)
-                cm += q->DZN[kk+m]*C[lijk(q,ii,jj,kk)];
+                cm += q->DZN[kk+m]*C[cijk(q,ii,jj,kk)];
 
                 double *t = &s[b+6+5*nn];
                 t[0] += w*cm;
-                t[1] += w*C[lijk(q,ii,jj,0)];
-                t[2] += w*C[lijk(q,ii,jj,q->knoz-1)];
+                t[1] += w*C[cijk(q,ii,jj,0)];
+                t[2] += w*C[cijk(q,ii,jj,q->knoz-1)];
                 t[3] = max(t[3],cm);
                 t[4] = min(t[4],cm);
             }

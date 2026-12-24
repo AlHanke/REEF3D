@@ -25,6 +25,7 @@ Author: Hans Bihs
 
 #include"increment.h"
 #include"lexer.h"
+#include"cell_index.h"
 
 class fdm_nhf;
 class slice;
@@ -58,7 +59,7 @@ public:
     // unit normal (towards +i / +j) and length of face i+1/2 (dir 1) or j+1/2 (dir 2) of cell (i,j)
     static inline void normal(lexer *p, int dir, int ii, int jj, double &nx, double &ny, double &len)
     {
-        const int q = (ii-p->imin)*p->jmax + (jj-p->jmin);
+        const int q = lij(p,ii,jj);
         len = (dir==1) ? p->LEN1[q] : p->LEN2[q];
         if(len>0.0)
         {
@@ -159,7 +160,7 @@ public:
 template<class OK>
 double nhflow_curv::kflux_level(lexer *p, const double *P, int ii, int jj, int kk, OK ok)
 {
-    auto F = [&](int a, int b) { return P[(a-p->imin)*p->jmax*p->kmaxF + (b-p->jmin)*p->kmaxF + kk-p->kmin]; };
+    auto F = [&](int a, int b) { return P[fijk(p,a,b,kk)]; };
     auto g = [&](int a, int b, double &gx, double &gy) { grad5(p,a,b,F(a+1,b),F(a-1,b),F(a,b+1),F(a,b-1),gx,gy); };
     double s=0.0, gx0, gy0, gx, gy;
     g(ii,jj,gx0,gy0);
@@ -177,7 +178,7 @@ double nhflow_curv::kflux_level(lexer *p, const double *P, int ii, int jj, int k
         const double sg = (dd==0 || dd==2) ? 1.0 : -1.0;
         s += sg*0.5*((gx0+gx)*kx + (gy0+gy)*ky);
     }
-    return s/p->AREA2D[(ii-p->imin)*p->jmax + (jj-p->jmin)];
+    return s/p->AREA2D[lij(p,ii,jj)];
 }
 
 #endif

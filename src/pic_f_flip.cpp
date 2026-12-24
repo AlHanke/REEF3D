@@ -154,7 +154,7 @@ void pic_f::p2g(lexer *p, fdm *a, int c, const std::vector<double> &H)
 
         for(int m=0; m<n; ++m)
         {
-            const int g = cell_index(p,ii[m],jj[m],kk[m]);
+            const int g = cijk(p,ii[m],jj[m],kk[m]);
             double v = val;
 
             if(apic)
@@ -189,7 +189,7 @@ void pic_f::p2g(lexer *p, fdm *a, int c, const std::vector<double> &H)
     for(int j=(patch ? -dj : 0); j<p->knoy; ++j)
     for(int k=(patch ? -dk : 0); k<p->knoz; ++k)
     {
-        const int g = cell_index(p,i,j,k);
+        const int g = cijk(p,i,j,k);
 
         if(flag[g]<=0 || sw[g]<=1.0e-12*cellvolume(p,i,j,k))
         continue;
@@ -247,7 +247,7 @@ void pic_f::excess_begin(lexer *p, fdm *a, int c)
     for(int j=0; j<p->knoy; ++j)
     for(int k=0; k<p->knoz; ++k)
     {
-        const int g = cell_index(p,i,j,k);
+        const int g = cijk(p,i,j,k);
 
         if(!carried[c][g] || layer[c][g]!=1)
         continue;
@@ -265,7 +265,7 @@ void pic_f::stage_convection(lexer *p, int c, double w, field &f)
 
     for(int i=0; i<p->knox; ++i)
     for(int j=0; j<p->knoy; ++j)
-    for(int n=cell_index(p,i,j,0), e=n+p->knoz; n<e; ++n)
+    for(int n=cijk(p,i,j,0), e=n+p->knoz; n<e; ++n)
     f.data()[n] += w*conv[c][n];
 }
 
@@ -331,7 +331,7 @@ void pic_f::column_momentum(lexer *p, fdm *a, ghostcell *pgc)
 
             if(d!=0.0)
             for(int k=0; k<p->knoz; ++k)
-            if(flag[cell_index(p,i,j,k)]>0)
+            if(flag[cijk(p,i,j,k)]>0)
             e(i,j,k) += d*column_weight(p,a,i,j,k,di,dj);
         }
 
@@ -458,9 +458,9 @@ void pic_f::column_sum(lexer *p, fdm *a, int c, const std::function<void(int,int
     for(int j=(patch ? -dj : 0); j<p->knoy; ++j)
     for(int k=0; k<p->knoz; ++k)
     {
-        const int n = cell_index(p,i,j,k);
+        const int n = cijk(p,i,j,k);
         const double m = fmass[c][n];
-        const double mb = (k==0 && p->ZN[marge]<=zglo_s) ? fmass[c][cell_index(p,i,j,-1)] : 0.0;
+        const double mb = (k==0 && p->ZN[marge]<=zglo_s) ? fmass[c][cijk(p,i,j,-1)] : 0.0;
 
         if(flag[n]<=0)
         {
@@ -647,7 +647,7 @@ void pic_f::mask_convection(lexer *p, fdm *a, int c, const double *before, field
     for(int k=0; k<p->knoz; ++k)
     if(0.5*(a->phi(i,j,k) + a->phi(i+di,j+dj,k+dk)) >= 0.0)
     {
-        const int g = cell_index(p,i,j,k);
+        const int g = cijk(p,i,j,k);
         F.data()[g] = before[g];
     }
 }

@@ -81,7 +81,7 @@ void cfd_amr::lvc_begin(lexer *p)
         for(int i=-1; i<q->knox+1; ++i)
         for(int j=j0; j<j1; ++j)
         for(int k=-1; k<q->knoz+1; ++k)
-        h[cell_index(q,i,j,k)] = heaviside(f(i,j,k),interface_width(q,f,i,j,k));
+        h[cijk(q,i,j,k)] = heaviside(f(i,j,k),interface_width(q,f,i,j,k));
     }
     lvc_time += MPI_Wtime()-t0;
 }
@@ -128,12 +128,12 @@ void cfd_amr::lvc_correct(lexer *p, ghostcell *pgc)
         vector<char> &E = ex[g+1];
         E.assign(lvc_asize(q),0);
 
-        auto out = [&](int ii, int jj, int kk) { return q->flag4[cell_index(q,ii,jj,kk)]<0; };
+        auto out = [&](int ii, int jj, int kk) { return q->flag4[cijk(q,ii,jj,kk)]<0; };
         for(int i=0; i<q->knox; ++i)
         for(int j=0; j<q->knoy; ++j)
         for(int k=0; k<q->knoz; ++k)
         {
-            const int qq = cell_index(q,i,j,k);
+            const int qq = cijk(q,i,j,k);
             if((out(i-1,j,k) && fabs(U(i-1,j,k))>0.0) || (out(i+1,j,k) && fabs(U(i,j,k))>0.0)
             || (out(i,j,k-1) && fabs(W(i,j,k-1))>0.0) || (out(i,j,k+1) && fabs(W(i,j,k))>0.0)
             || (y && ((out(i,j-1,k) && fabs(V(i,j-1,k))>0.0) || (out(i,j+1,k) && fabs(V(i,j,k))>0.0))))
@@ -150,13 +150,13 @@ void cfd_amr::lvc_correct(lexer *p, ghostcell *pgc)
             for(int j=0; j<q->knoy; ++j)
             for(int k=0; k<q->knoz; ++k)
             {
-                const int qq = cell_index(q,i,j,k);
+                const int qq = cijk(q,i,j,k);
                 if(E[qq])
                 continue;
-                bool nb = (i>0 && E[cell_index(q,i-1,j,k)]) || (i<q->knox-1 && E[cell_index(q,i+1,j,k)])
-                       || (k>0 && E[cell_index(q,i,j,k-1)]) || (k<q->knoz-1 && E[cell_index(q,i,j,k+1)]);
+                bool nb = (i>0 && E[cijk(q,i-1,j,k)]) || (i<q->knox-1 && E[cijk(q,i+1,j,k)])
+                       || (k>0 && E[cijk(q,i,j,k-1)]) || (k<q->knoz-1 && E[cijk(q,i,j,k+1)]);
                 if(y)
-                nb = nb || (j>0 && E[cell_index(q,i,j-1,k)]) || (j<q->knoy-1 && E[cell_index(q,i,j+1,k)]);
+                nb = nb || (j>0 && E[cijk(q,i,j-1,k)]) || (j<q->knoy-1 && E[cijk(q,i,j+1,k)]);
                 if(nb)
                 e2[qq] = 1;
             }
@@ -192,10 +192,10 @@ void cfd_amr::lvc_correct(lexer *p, ghostcell *pgc)
         {
             if(ii<0 || ii>=q->knox || jj<0 || jj>=q->knoy || kk<0 || kk>=q->knoz)
             return true;
-            return q->flagsf4[cell_index(q,ii,jj,kk)]>0;
+            return q->flagsf4[cijk(q,ii,jj,kk)]>0;
         };
         auto up = [&](double u, double hl, double hr, bool open) { return open ? u*(u>0.0 ? hl : hr) : 0.0; };
-        auto H = [&](int ii, int jj, int kk) { return Hn[cell_index(q,ii,jj,kk)]; };
+        auto H = [&](int ii, int jj, int kk) { return Hn[cijk(q,ii,jj,kk)]; };
 
         for(int qq : lq[g+1])
         {

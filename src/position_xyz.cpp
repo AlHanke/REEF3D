@@ -22,12 +22,13 @@ Author: Hans Bihs
 
 #include"position.h"
 #include"lexer.h"
+#include"cell_index.h"
 
 double position::pos_x()
 {
     // curvilinear grid (G 50): physical coordinates of the geometry layer
     if(p->geo_curv==1)
-    pos = p->XC2D[(i-p->imin)*p->jmax + (j-p->jmin)];
+    pos = p->XC2D[lij(p,i,j)];
     else
     pos = p->XP[IP];
 
@@ -38,7 +39,7 @@ double position::pos_y()
 {
     // curvilinear grid (G 50): physical coordinates of the geometry layer
     if(p->geo_curv==1)
-    pos = p->YC2D[(i-p->imin)*p->jmax + (j-p->jmin)];
+    pos = p->YC2D[lij(p,i,j)];
     else
     pos = p->YP[JP];
 
@@ -126,7 +127,7 @@ double position::pos3_x()
 {
     // curvilinear grid (G 50): physical coordinates of the geometry layer
     if(p->geo_curv==1)
-    pos = p->XC2D[(i-p->imin)*p->jmax + (j-p->jmin)];
+    pos = p->XC2D[lij(p,i,j)];
     else
     pos = p->XP[IP];
 
@@ -137,7 +138,7 @@ double position::pos3_y()
 {
     // curvilinear grid (G 50): physical coordinates of the geometry layer
     if(p->geo_curv==1)
-    pos = p->YC2D[(i-p->imin)*p->jmax + (j-p->jmin)];
+    pos = p->YC2D[lij(p,i,j)];
     else
     pos = p->YP[JP];
 

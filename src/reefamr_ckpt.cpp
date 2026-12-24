@@ -38,6 +38,7 @@ Author: Hans Bihs
 #include"reefckpt.h"
 #include"lexer.h"
 #include"geo_mesh.h"
+#include"cell_index.h"
 #include<vector>
 #include<string>
 
@@ -194,7 +195,7 @@ bool reefamr::ckpt_read_patches(reefckpt &ck, const char *tag, const ckpt_fields
             if(best>=0)
             {
                 const ckpatch &c = cp[best];
-                const long long m = (long long)(ii-pp->imin)*pp->jmax + (jj-pp->jmin);
+                const long long m = (long long)lij(pp,ii,jj);
                 src[m] = best;
                 scol[m] = (long long)((I - c.I0 + EXT) - c.imin)*c.jmax + ((J - c.J0 + EY) - c.jmin);
             }

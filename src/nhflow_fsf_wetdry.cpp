@@ -59,7 +59,7 @@ void nhflow_fsf_f::solid_dry(lexer *p)
     ++jj;
     
     if(ii+p->origin_i>=0 && ii+p->origin_i<p->gknox && jj+p->origin_j>=0 && jj+p->origin_j<p->gknoy)
-    p->wet[(ii-p->imin)*p->jmax + (jj-p->jmin)] = 0;
+    p->wet[lij(p,ii,jj)] = 0;
     }
 }
 

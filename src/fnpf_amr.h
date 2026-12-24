@@ -287,7 +287,6 @@ private:
     static fnpf_amr_patch* FP(reefamr_patch *c) { return static_cast<fnpf_amr_patch*>(c); }
 
     fdm_fnpf* gfd(int g) { return (g<0) ? c0 : FP(g)->c; }
-    inline int fidx(lexer*, int, int, int) const;   // FIJK of lexer q (inline: fnpf_amr_fill.h)
     int gknoz(int g);                                // sigma layers of grid g
 
     // patch lexer: sigma grid, 3D flags, bed array

@@ -50,11 +50,6 @@ Architect: Hans Bihs
 //  made consistent between the grids after each update (theta_surface: restriction into the covered columns, the
 //  cells around the patches filled), as the RK3 stages do (stage_surface).
 
-namespace
-{
-typedef reefamr_comms_off comms_off;
-}
-
 struct fnpf_amr_theta
 {
     explicit fnpf_amr_theta(lexer *pp) : wn(pp),Ne(pp),Nf(pp),Neo(pp),Nfo(pp),eko(pp),fko(pp),nEm(pp),nFm(pp),R0(pp),Rs(pp),

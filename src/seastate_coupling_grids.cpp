@@ -25,6 +25,7 @@ Architect: Hans Bihs
 #include"lexer.h"
 #include"ghostcell.h"
 #include"met_forcing.h"
+#include"cell_index.h"
 #include<algorithm>
 #include<iomanip>
 #include<mpi.h>
@@ -116,7 +117,7 @@ void seastate_coupling::remote_ini_grids(lexer *p, ghostcell *pgc, const std::ve
         for(int ii=0; ii<q->knox; ++ii)
         for(int jj=0; jj<q->knoy; ++jj)
         {
-        const int s = (ii-q->imin)*q->jmax + (jj-q->jmin);
+        const int s = lij(q,ii,jj);
 
             if(q->flagslice4[s]<=0)
             continue;
@@ -165,7 +166,7 @@ void seastate_coupling::remote_ini_grids(lexer *p, ghostcell *pgc, const std::ve
             if(ii<0 || ii>=q->knox || jj<0 || jj>=q->knoy)
             continue;
 
-            if(q->flagslice4[(ii-q->imin)*q->jmax + (jj-q->jmin)]<=0)
+            if(q->flagslice4[lij(q,ii,jj)]<=0)
             continue;
 
         hsamp.push_back(int(g));
@@ -215,7 +216,7 @@ void seastate_coupling::remote_step_grids(lexer *p, ghostcell *pgc, const std::v
         S[0][w] += A;
         S[1][w] += A*wl;
 
-            if(q->wet[(ii-q->imin)*q->jmax + (jj-q->jmin)]==1)
+            if(q->wet[lij(q,ii,jj)]==1)
             {
             S[2][w] += A;
             S[3][w] += A*(*H.eta)(ii,jj);
@@ -236,7 +237,7 @@ void seastate_coupling::remote_step_grids(lexer *p, ghostcell *pgc, const std::v
     S[6][w] += 1.0;
     S[7][w] += (*H.WL)(ii,jj);
 
-        if(q->wet[(ii-q->imin)*q->jmax + (jj-q->jmin)]==1)
+        if(q->wet[lij(q,ii,jj)]==1)
         {
         S[8][w] += 1.0;
         S[9][w] += (*H.eta)(ii,jj);

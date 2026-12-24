@@ -49,6 +49,7 @@ Architect: Hans Bihs
 #include"lexer.h"
 #include"fdm_nhf.h"
 #include"increment.h"
+#include"cell_index.h"
 #include<cmath>
 
 namespace nhflow_pjm_ho
@@ -61,13 +62,13 @@ inline bool active(lexer *p, fdm_nhf *d)
 
 inline bool column(lexer *p, int a, int b)
 {
-    const int q = (a-p->imin)*p->jmax + (b-p->jmin);
+    const int q = lij(p,a,b);
     return p->wet[q]==1 && p->deep[q]==1;
 }
 
 inline bool cell(lexer *p, fdm_nhf *d, int a, int b, int c)
 {
-    const int q = (a-p->imin)*p->jmax*p->kmax + (b-p->jmin)*p->kmax + c-p->kmin;
+    const int q = cijk(p,a,b,c);
     return p->flag4(a,b,c)>0 && !(d->SOLID[q]<0.0);   // SOLID: 0 everywhere without solids
 }
 
@@ -110,7 +111,7 @@ inline bool y(lexer *p, fdm_nhf *d, int i, int j, int k)
 inline double gradx(lexer *p, double *P, int i, int j, int k)
 {
     const int marge = increment::marge;
-    auto m = [&](int q) { const int n = (i+q-p->imin)*p->jmax*p->kmaxF + (j-p->jmin)*p->kmaxF + k-p->kmin; return 0.5*(P[n]+P[n+1]); };
+    auto m = [&](int q) { const int n = fijk(p,i+q,j,k); return 0.5*(P[n]+P[n+1]); };
     
     return (8.0*(m(1)-m(-1)) - (m(2)-m(-2)))/(6.0*(p->DXP[IP]+p->DXP[IM1]));
 }
@@ -118,7 +119,7 @@ inline double gradx(lexer *p, double *P, int i, int j, int k)
 inline double grady(lexer *p, double *P, int i, int j, int k)
 {
     const int marge = increment::marge;
-    auto m = [&](int q) { const int n = (i-p->imin)*p->jmax*p->kmaxF + (j+q-p->jmin)*p->kmaxF + k-p->kmin; return 0.5*(P[n]+P[n+1]); };
+    auto m = [&](int q) { const int n = fijk(p,i,j+q,k); return 0.5*(P[n]+P[n+1]); };
     
     return (8.0*(m(1)-m(-1)) - (m(2)-m(-2)))/(6.0*(p->DYP[JP]+p->DYP[JM1]));
 }
@@ -128,7 +129,7 @@ inline double grady(lexer *p, double *P, int i, int j, int k)
 inline double divx(lexer *p, double *U, int i, int j, int k, double fac)
 {
     const int marge = increment::marge;
-    auto m = [&](int q) { const int n = (i+q-p->imin)*p->jmax*p->kmax + (j-p->jmin)*p->kmax + k-p->kmin; return (1.0-fac)*U[n] + (k==0 ? 0.0 : fac*U[n-1]); };
+    auto m = [&](int q) { const int n = cijk(p,i+q,j,k); return (1.0-fac)*U[n] + (k==0 ? 0.0 : fac*U[n-1]); };
     
     return (8.0*(m(1)-m(-1)) - (m(2)-m(-2)))/(6.0*(p->DXP[IP]+p->DXP[IM1]));
 }
@@ -136,7 +137,7 @@ inline double divx(lexer *p, double *U, int i, int j, int k, double fac)
 inline double divy(lexer *p, double *V, int i, int j, int k, double fac)
 {
     const int marge = increment::marge;
-    auto m = [&](int q) { const int n = (i-p->imin)*p->jmax*p->kmax + (j+q-p->jmin)*p->kmax + k-p->kmin; return (1.0-fac)*V[n] + (k==0 ? 0.0 : fac*V[n-1]); };
+    auto m = [&](int q) { const int n = cijk(p,i,j+q,k); return (1.0-fac)*V[n] + (k==0 ? 0.0 : fac*V[n-1]); };
     
     return (8.0*(m(1)-m(-1)) - (m(2)-m(-2)))/(6.0*(p->DYP[JP]+p->DYP[JM1]));
 }

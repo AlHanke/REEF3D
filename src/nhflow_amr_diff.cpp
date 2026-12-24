@@ -23,6 +23,7 @@ Architect: Hans Bihs
 #include"nhflow_amr.h"
 #include"nhflow_amr_fill.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm_nhf.h"
 #include"ghostcell.h"
 #include"solver.h"
@@ -66,8 +67,6 @@ namespace
 {
 enum { DR=REEFAMR_NR, DRH=REEFAMR_NRH, DPV=REEFAMR_NPV, DVV=REEFAMR_NVV, DS=REEFAMR_NS, DT=REEFAMR_NT,
        DPH=REEFAMR_NPH, DSH=REEFAMR_NSH, DX=REEFAMR_NVEC, DNV=REEFAMR_NVEC+1 };
-
-typedef reefamr_comms_off comms_off;
 
 // the solver of phase_D: records the system of the grid instead of solving it
 class df_capture_solver : public solver
@@ -221,7 +220,7 @@ void nhflow_amr::diff_solve(lexer *p, ghostcell *pgc, int s)
             }
             for(int kk=0; kk<q->knoz; ++kk)
             {
-                const int qq = cidx(q,ii,jj,kk);
+                const int qq = cijk(q,ii,jj,kk);
                 if(q->flag4[qq]<=0)
                 continue;
                 D.aq.push_back(qq);
@@ -415,19 +414,19 @@ void nhflow_amr::df_sync(int k)
                          if(pp->geo_curv==1)
                          {
                          for(int kf=fz*kk; kf<fz*kk+fz; ++kf)
-                         r += (sy==0 ? w[0]*f[cidx(pp,i0,j0,kf)]+w[1]*f[cidx(pp,i0+1,j0,kf)] : w[0]*f[cidx(pp,i0,j0,kf)]+w[1]*f[cidx(pp,i0+1,j0,kf)]+w[2]*f[cidx(pp,i0,j0+1,kf)]+w[3]*f[cidx(pp,i0+1,j0+1,kf)]);
+                         r += (sy==0 ? w[0]*f[cijk(pp,i0,j0,kf)]+w[1]*f[cijk(pp,i0+1,j0,kf)] : w[0]*f[cijk(pp,i0,j0,kf)]+w[1]*f[cijk(pp,i0+1,j0,kf)]+w[2]*f[cijk(pp,i0,j0+1,kf)]+w[3]*f[cijk(pp,i0+1,j0+1,kf)]);
                          v[kk] = r/double(fz);
                          continue;
                          }
                          if(sy==0)      // 2D grid: the 2x1 children
                          {
                          for(int kf=fz*kk; kf<fz*kk+fz; ++kf)
-                         r += f[cidx(pp,i0,j0,kf)]+f[cidx(pp,i0+1,j0,kf)];
+                         r += f[cijk(pp,i0,j0,kf)]+f[cijk(pp,i0+1,j0,kf)];
                          v[kk] = 0.5*r/double(fz);
                          continue;
                          }
                          for(int kf=fz*kk; kf<fz*kk+fz; ++kf)
-                         r += f[cidx(pp,i0,j0,kf)]+f[cidx(pp,i0+1,j0,kf)]+f[cidx(pp,i0,j0+1,kf)]+f[cidx(pp,i0+1,j0+1,kf)];
+                         r += f[cijk(pp,i0,j0,kf)]+f[cijk(pp,i0+1,j0,kf)]+f[cijk(pp,i0,j0+1,kf)]+f[cijk(pp,i0+1,j0+1,kf)];
                          v[kk] = 0.25*r/double(fz);
                      }
                  },
@@ -436,7 +435,7 @@ void nhflow_amr::df_sync(int k)
                      lexer *q = glex(B.g);
                      double *dst = dvec(B.g,k);
                      for(int kk=0; kk<Kc; ++kk)
-                     dst[cidx(q,B.ic,B.jc,kk)] = v[kk];
+                     dst[cijk(q,B.ic,B.jc,kk)] = v[kk];
                  });
     }
 
@@ -456,19 +455,19 @@ void nhflow_amr::df_sync(int k)
                       const double *src = dvec(f.g,k);
                       lexer *q = glex(f.g);
                       for(int kk=0; kk<K0; ++kk)
-                      v[kk] = src[cidx(q,f.si,f.sj,kk)];
+                      v[kk] = src[cijk(q,f.si,f.sj,kk)];
                   },
                   [&](reefamr_patch *q, int id, const reefamr_fill &f, const double *w)
                   {
                       double *dst = dvec(id,k);
                       for(int kk=0; kk<K0; ++kk)
-                      dst[cidx(q->pp,f.di,f.dj,kk)] = w[kk];
+                      dst[cijk(q->pp,f.di,f.dj,kk)] = w[kk];
                   },
                   [&](const reefamr_fill &f, const double *w)
                   {
                       double *dst = dvec(-1,k);
                       for(int kk=0; kk<K0; ++kk)
-                      dst[cidx(p0,f.di,f.dj,kk)] = w[kk];
+                      dst[cijk(p0,f.di,f.dj,kk)] = w[kk];
                   });
     }
 
@@ -493,7 +492,7 @@ void nhflow_amr::df_sync(int k)
                      if(f.kind==0)
                      {
                          for(int kk=0; kk<K; ++kk)
-                         v[kk] = src[cidx(q,f.si,f.sj,kk)];
+                         v[kk] = src[cijk(q,f.si,f.sj,kk)];
                          return;
                      }
                      if(f.kind!=1)
@@ -513,7 +512,7 @@ void nhflow_amr::df_sync(int k)
                          stg C = stage_in(f.g,df_stage);
                          dstencil st;
                          st.nw = 0;
-                         const int n0 = cidx(q,f.si,f.sj,0);
+                         const int n0 = cijk(q,f.si,f.sj,0);
                          const int sI = q->jmax*q->kmax, sJ = q->kmax;
                          for(int di=-2; di<=2; ++di)
                          for(int dj=-2; dj<=2; ++dj)
@@ -557,7 +556,7 @@ void nhflow_amr::df_sync(int k)
                          wl = 0.0;
                      }
                      for(int kk=0; kk<K; ++kk)
-                     dst[cidx(pp,f.di,f.dj,kk)] = wl*w[kk];
+                     dst[cijk(pp,f.di,f.dj,kk)] = wl*w[kk];
                  });
     }
 }
@@ -1085,7 +1084,7 @@ double nhflow_amr::df_fine(int id, int side, int r, int K, int k, int kx)
 
         for(int kf=fz*k; kf<fz*k+fz; ++kf)
         {
-            const int qq = cidx(pp,ii,jj,kf);
+            const int qq = cijk(pp,ii,jj,kf);
             const int rw = D.row[qq];
             if(rw<0)
             continue;
@@ -1157,7 +1156,7 @@ void nhflow_amr::df_fix(int kx, int ky, double sg)
             const double area = (q->geo_curv==1) ? q->AREA2D[n2] : q->DXN[ii+marge]*q->DYN[jj+marge];
             for(int k=0; k<K; ++k)
             {
-                const int qq = cidx(q,ii,jj,k);
+                const int qq = cijk(q,ii,jj,k);
                 const int rw = D.row[qq];
                 if(rw<0)
                 continue;

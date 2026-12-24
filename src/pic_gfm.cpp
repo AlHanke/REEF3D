@@ -21,11 +21,11 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"pic_gfm.h"
-#include"cell_index.h"
 #include"lexer.h"
 #include"fdm.h"
 #include"field.h"
 #include"ghostcell.h"
+#include"cell_index.h"
 #include<algorithm>
 #include<map>
 
@@ -117,7 +117,7 @@ bool pic_gfm_water(lexer *p, fdm *a, int i, int j, int k)
 
 bool pic_gfm_fluid(lexer *p, int i, int j, int k)
 {
-    if(p->flag4[cell_index(p,i,j,k)]>0)
+    if(p->flag4[cijk(p,i,j,k)]>0)
     return true;
 
     if(p->periodic1==0 && p->periodic2==0 && p->periodic3==0)

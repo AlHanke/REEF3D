@@ -23,6 +23,7 @@ Author: Hans Bihs
 #include"nhflow_amr.h"
 #include"nhflow_amr_fill.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"fdm_nhf.h"
 #include"ghostcell.h"
 #include"slice.h"
@@ -63,11 +64,6 @@ Author: Hans Bihs
 //    (breaking_level0, nhflow_amr_diff.cpp)
 
 using namespace nhflow_amr_detail;
-
-namespace
-{
-typedef reefamr_comms_off comms_off;
-}
 
 // what runs on a multi-block grid
 void nhflow_amr::blocks_check(lexer *p)
@@ -157,12 +153,12 @@ void nhflow_amr::blocks_ini(lexer *p, ghostcell *pgc)
 
             for(int kk=0; kk<K; ++kk)
             {
-                const int n = cidx(pp,ii,jj,kk);
+                const int n = cijk(pp,ii,jj,kk);
                 d->U[n] = d->V[n] = d->W[n] = 0.0;
                 d->UH[n] = d->VH[n] = d->WH[n] = 0.0;
             }
             for(int kk=0; kk<=K; ++kk)
-            d->P[fidx(pp,ii,jj,kk)] = 0.0;
+            d->P[fijk(pp,ii,jj,kk)] = 0.0;
         }
     }
 }
@@ -263,7 +259,7 @@ void nhflow_amr::fill_level0(ghostcell *pgc, int s)
                   v[3] = q->deep[lij(q,f.si,f.sj)];
                   for(int k=0; k<K; ++k)
                   {
-                      const int n = cidx(q,f.si,f.sj,k);
+                      const int n = cijk(q,f.si,f.sj,k);
                       v[4+k] = d->U[n];
                       v[4+K+k] = d->V[n];
                       v[4+2*K+k] = d->W[n];
@@ -272,7 +268,7 @@ void nhflow_amr::fill_level0(ghostcell *pgc, int s)
                       v[4+5*K+k] = S.WH[n];
                   }
                   for(int k=0; k<=K; ++k)
-                  v[4+6*K+k] = d->P[fidx(q,f.si,f.sj,k)];
+                  v[4+6*K+k] = d->P[fijk(q,f.si,f.sj,k)];
               },
               [&](reefamr_patch *q, int id, const reefamr_fill &f, const double *w)
               {
@@ -286,7 +282,7 @@ void nhflow_amr::fill_level0(ghostcell *pgc, int s)
                   pp->deep[lij(pp,ii,jj)] = (int)w[3];
                   for(int k=0; k<K; ++k)
                   {
-                      const int n = cidx(pp,ii,jj,k);
+                      const int n = cijk(pp,ii,jj,k);
                       d->U[n] = w[4+k];
                       d->V[n] = w[4+K+k];
                       d->W[n] = w[4+2*K+k];
@@ -295,7 +291,7 @@ void nhflow_amr::fill_level0(ghostcell *pgc, int s)
                       S.WH[n] = w[4+5*K+k];
                   }
                   for(int k=0; k<=K; ++k)
-                  d->P[fidx(pp,ii,jj,k)] = w[4+6*K+k];
+                  d->P[fijk(pp,ii,jj,k)] = w[4+6*K+k];
               },
               [&](const reefamr_fill &f, const double *w)
               {
@@ -309,7 +305,7 @@ void nhflow_amr::fill_level0(ghostcell *pgc, int s)
                   q->deep[lij(q,ii,jj)] = (int)w[3];
                   for(int k=0; k<K; ++k)
                   {
-                      const int n = cidx(q,ii,jj,k);
+                      const int n = cijk(q,ii,jj,k);
                       d->U[n] = w[4+k];
                       d->V[n] = w[4+K+k];
                       d->W[n] = w[4+2*K+k];
@@ -318,7 +314,7 @@ void nhflow_amr::fill_level0(ghostcell *pgc, int s)
                       S.WH[n] = w[4+5*K+k];
                   }
                   for(int k=0; k<=K; ++k)
-                  d->P[fidx(q,ii,jj,k)] = w[4+6*K+k];
+                  d->P[fijk(q,ii,jj,k)] = w[4+6*K+k];
               });
 
     {
@@ -412,13 +408,13 @@ void nhflow_amr::dump_grids(lexer *p)
             for(int ii=i0; ii<i0+nx; ++ii)
             for(int jj=i0; jj<i0+ny; ++jj)
             for(int kk=0; kk<q->knoz; ++kk)
-            f->push_back(src[m][cidx(q,ii,jj,kk)]);
+            f->push_back(src[m][cijk(q,ii,jj,kk)]);
         }
         vector<double> *f = add("P");
         for(int ii=i0; ii<i0+nx; ++ii)
         for(int jj=i0; jj<i0+ny; ++jj)
         for(int kk=0; kk<=q->knoz; ++kk)
-        f->push_back(d->P[fidx(q,ii,jj,kk)]);
+        f->push_back(d->P[fijk(q,ii,jj,kk)]);
 
         // A 550: the breaking viscosity
         if(p->A550==1)
@@ -441,7 +437,7 @@ void nhflow_amr::dump_grids(lexer *p)
                 for(int ii=i0; ii<i0+nx; ++ii)
                 for(int jj=i0; jj<i0+ny; ++jj)
                 for(int kk=0; kk<q->knoz; ++kk)
-                f->push_back(srt[m][cidx(q,ii,jj,kk)]);
+                f->push_back(srt[m][cijk(q,ii,jj,kk)]);
             }
         }
 
@@ -452,12 +448,12 @@ void nhflow_amr::dump_grids(lexer *p)
             for(int ii=i0; ii<i0+nx; ++ii)
             for(int jj=i0; jj<i0+ny; ++jj)
             for(int kk=0; kk<q->knoz; ++kk)
-            fb->push_back(d->FB[cidx(q,ii,jj,kk)]);
+            fb->push_back(d->FB[cijk(q,ii,jj,kk)]);
             vector<double> *df = add("DF");
             for(int ii=i0; ii<i0+nx; ++ii)
             for(int jj=i0; jj<i0+ny; ++jj)
             for(int kk=0; kk<q->knoz; ++kk)
-            df->push_back(q->DF[cidx(q,ii,jj,kk)]);
+            df->push_back(q->DF[cijk(q,ii,jj,kk)]);
         }
     };
 

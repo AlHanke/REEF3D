@@ -34,6 +34,7 @@ Architect: Hans Bihs
 #include"sflow_curv.h"
 #include"patchBC_codes.h"
 #include"met_forcing.h"
+#include"cell_index.h"
 #include<chrono>
 #include<cmath>
 #include<cstdlib>
@@ -265,8 +266,8 @@ bool nhflow_device::si_attach(lexer *p, fdm_nhf *d, ghostcell *pgc, nhflow_momen
         // the geometry of the face (bc_setup): the normal distance of the centres, the width of the cell across it, its length,
         // the unit normal
         double nx,ny,dxp,ds,dxn;
-        const long qf = long(fi-p->imin)*p->jmax + (fj-p->jmin);
-        const long qc = long(i-p->imin)*p->jmax + (j-p->jmin);
+        const long qf = lij(p,fi,fj);
+        const long qc = lij(p,i,j);
         const int mg = p->marge;
 
         if(p->geo_curv==1)
@@ -1184,17 +1185,15 @@ bool nhflow_device::si_glists(lexer *p)
     int i,j;
     sgn = 0;
 
-    auto lij = [&](int a, int b){ return (a-p->imin)*p->jmax + (b-p->jmin); };
-
     SLICELOOP4
     {
-        const int c = lij(i,j);
+        const int c = lij(p,i,j);
         const long rr = (i+1)*srmgsi + ((i+j)&1)*srmghh + ((j+1)>>1);
         int mask = 0;
-        if(p->flagslice4[lij(i+1,j)]<0) mask |= 1;
-        if(p->flagslice4[lij(i-1,j)]<0) mask |= 2;
-        if(p->flagslice4[lij(i,j+1)]<0) mask |= 4;
-        if(p->flagslice4[lij(i,j-1)]<0) mask |= 8;
+        if(p->flagslice4[lij(p,i+1,j)]<0) mask |= 1;
+        if(p->flagslice4[lij(p,i-1,j)]<0) mask |= 2;
+        if(p->flagslice4[lij(p,i,j+1)]<0) mask |= 4;
+        if(p->flagslice4[lij(p,i,j-1)]<0) mask |= 8;
 
         E[4*sgn]   = 0;
         E[4*sgn+1] = c;
@@ -1210,9 +1209,9 @@ bool nhflow_device::si_glists(lexer *p)
         {
         const double a = p->AREA2D[c];
         fn = p->LEN1[c]/a;
-        fs = p->LEN1[lij(i-1,j)]/a;
+        fs = p->LEN1[lij(p,i-1,j)]/a;
         fw = p->LEN2[c]/a;
-        fe = p->LEN2[lij(i,j-1)]/a;
+        fe = p->LEN2[lij(p,i,j-1)]/a;
         }
 
         float *f = Ff + offF[NA_SGF] + 4*sgn;
@@ -1230,15 +1229,15 @@ bool nhflow_device::si_glists(lexer *p)
         std::vector<int> map(size_t(NS),-1);
         long e = 0;
         SLICELOOP4
-        map[lij(i,j)] = int(e++);
+        map[lij(p,i,j)] = int(e++);
         int *nb = E + 4*NS + 8;
         e = 0;
         SLICELOOP4
         {
-        nb[4*e]   = map[lij(i+1,j)];
-        nb[4*e+1] = map[lij(i-1,j)];
-        nb[4*e+2] = p->j_dir==1 ? map[lij(i,j+1)] : -1;
-        nb[4*e+3] = p->j_dir==1 ? map[lij(i,j-1)] : -1;
+        nb[4*e]   = map[lij(p,i+1,j)];
+        nb[4*e+1] = map[lij(p,i-1,j)];
+        nb[4*e+2] = p->j_dir==1 ? map[lij(p,i,j+1)] : -1;
+        nb[4*e+3] = p->j_dir==1 ? map[lij(p,i,j-1)] : -1;
         ++e;
         }
     }

@@ -200,18 +200,14 @@ nhflow_device_mb* nhflow_device_mb::create(lexer *p, fdm_nhf *d, ghostcell *pgc,
         const int sn = (f.kind==0) ? didx[f.g+1] : -1;
         lexer *sq = sn>=0 ? m->lx[sn] : nullptr;
 
-        auto lij = [](lexer *q, int i, int j){ return (i-q->imin)*q->jmax + (j-q->jmin); };
-        auto cij = [](lexer *q, int i, int j){ return (i-q->imin)*q->jmax*q->kmax + (j-q->jmin)*q->kmax - q->kmin; };
-        auto fij = [](lexer *q, int i, int j){ return (i-q->imin)*q->jmax*q->kmaxF + (j-q->jmin)*q->kmaxF - q->kmin; };
-
         L.push_back(sn);
         L.push_back(sq ? lij(sq,f.si,f.sj) : 0);
-        L.push_back(sq ? cij(sq,f.si,f.sj) : 0);
-        L.push_back(sq ? fij(sq,f.si,f.sj) : 0);
+        L.push_back(sq ? cijk(sq,f.si,f.sj,0) : 0);
+        L.push_back(sq ? fijk(sq,f.si,f.sj,0) : 0);
         L.push_back(dn);
         L.push_back(lij(dq,f.di,f.dj));
-        L.push_back(cij(dq,f.di,f.dj));
-        L.push_back(fij(dq,f.di,f.dj));
+        L.push_back(cijk(dq,f.di,f.dj,0));
+        L.push_back(fijk(dq,f.di,f.dj,0));
     };
 
     for(int n=1; n<ng; ++n)
@@ -322,7 +318,6 @@ nhflow_device_mb* nhflow_device_mb::create(lexer *p, fdm_nhf *d, ghostcell *pgc,
             hostbc h;
             h.n = n;
             std::vector<char> in(size_t(q->imax)*q->jmax,0), gh(size_t(q->imax)*q->jmax,0);
-            auto S = [&](int i, int j){ return (i-q->imin)*q->jmax + (j-q->jmin); };
 
             for(int list=0; list<2; ++list)
             {
@@ -335,10 +330,10 @@ nhflow_device_mb* nhflow_device_mb::create(lexer *p, fdm_nhf *d, ghostcell *pgc,
                     const int di = cs==1 ? -1 : (cs==4 ? 1 : 0), dj = cs==3 ? -1 : (cs==2 ? 1 : 0);
                     if(di==0 && dj==0)
                     continue;
-                    in[S(i,j)] = 1;
+                    in[lij(q,i,j)] = 1;
                     for(int r=1; r<=3; ++r)
                     if(i+r*di>=q->imin && i+r*di<q->imin+q->imax && j+r*dj>=q->jmin && j+r*dj<q->jmin+q->jmax)
-                    in[S(i+r*di,j+r*dj)] = gh[S(i+r*di,j+r*dj)] = 1;
+                    in[lij(q,i+r*di,j+r*dj)] = gh[lij(q,i+r*di,j+r*dj)] = 1;
                 }
             }
 
@@ -581,12 +576,6 @@ void nhflow_device_mb::mbrun(long off, long n, std::initializer_list<int> slots)
 }
 
 // ------------------------------------------------------------------------------------------------- the refined patches
-namespace
-{
-    int mb_lij(const lexer *q, int i, int j){ return (i-q->imin)*q->jmax + (j-q->jmin); }
-    int mb_cij(const lexer *q, int i, int j){ return (i-q->imin)*q->jmax*q->kmax + (j-q->jmin)*q->kmax - q->kmin; }
-    int mb_fij(const lexer *q, int i, int j){ return (i-q->imin)*q->jmax*q->kmaxF + (j-q->jmin)*q->kmaxF - q->kmin; }
-}
 
 // the lists of the levels: the cells around the patches (16 numbers), the copies of fill_out (8), the coarse faces next to the
 // patches (12), the covered cells (12, and 4 weights each); the offsets in the entries of their vectors (create adds the
@@ -635,9 +624,9 @@ bool nhflow_device_mb::lv_lists(const std::vector<int> &didx, std::vector<int> &
 
                 LV.push_back(sn);
                 LV.push_back(sn>=0 ? f.kind : 3);
-                LV.push_back(sq ? mb_lij(sq,f.si,f.sj) : 0);
-                LV.push_back(sq ? mb_cij(sq,f.si,f.sj) : 0);
-                LV.push_back(sq ? mb_fij(sq,f.si,f.sj) : 0);
+                LV.push_back(sq ? lij(sq,f.si,f.sj) : 0);
+                LV.push_back(sq ? cijk(sq,f.si,f.sj,0) : 0);
+                LV.push_back(sq ? fijk(sq,f.si,f.sj,0) : 0);
                 LV.push_back(f.ox);
                 LV.push_back(f.oy);
                 LV.push_back(sq ? sq->jmax : 0);
@@ -646,23 +635,23 @@ bool nhflow_device_mb::lv_lists(const std::vector<int> &didx, std::vector<int> &
                 LV.push_back(sq ? sq->jmax*sq->kmaxF : 0);
                 LV.push_back(sq ? sq->kmaxF : 0);
                 LV.push_back(dn);
-                LV.push_back(mb_lij(dq,f.di,f.dj));
-                LV.push_back(mb_cij(dq,f.di,f.dj));
-                LV.push_back(mb_fij(dq,f.di,f.dj));
+                LV.push_back(lij(dq,f.di,f.dj));
+                LV.push_back(cijk(dq,f.di,f.dj,0));
+                LV.push_back(fijk(dq,f.di,f.dj,0));
 
-                dst[dn][mb_lij(dq,f.di,f.dj)] = 1;
+                dst[dn][lij(dq,f.di,f.dj)] = 1;
 
                 // fill_out (without blocks): the cells of a sibling
                 if(amr->nblk==0 && f.kind==0)
                 {
                 LO.push_back(sn);
-                LO.push_back(mb_lij(sq,f.si,f.sj));
-                LO.push_back(mb_cij(sq,f.si,f.sj));
-                LO.push_back(mb_fij(sq,f.si,f.sj));
+                LO.push_back(lij(sq,f.si,f.sj));
+                LO.push_back(cijk(sq,f.si,f.sj,0));
+                LO.push_back(fijk(sq,f.si,f.sj,0));
                 LO.push_back(dn);
-                LO.push_back(mb_lij(dq,f.di,f.dj));
-                LO.push_back(mb_cij(dq,f.di,f.dj));
-                LO.push_back(mb_fij(dq,f.di,f.dj));
+                LO.push_back(lij(dq,f.di,f.dj));
+                LO.push_back(cijk(dq,f.di,f.dj,0));
+                LO.push_back(fijk(dq,f.di,f.dj,0));
                 }
             }
         }
@@ -713,14 +702,14 @@ bool nhflow_device_mb::lv_lists(const std::vector<int> &didx, std::vector<int> &
 
             LM.push_back(n);
             LM.push_back(e.dir+1);
-            LM.push_back(mb_lij(dq,e.fi,e.fj));
-            LM.push_back(mb_cij(dq,e.fi,e.fj));
+            LM.push_back(lij(dq,e.fi,e.fj));
+            LM.push_back(cijk(dq,e.fi,e.fj,0));
             LM.push_back(cn);
             LM.push_back(sdir);
-            LM.push_back(mb_lij(cq,fi,fj));
-            LM.push_back(mb_cij(cq,fi,fj));
-            LM.push_back(mb_lij(cq,fi2,fj2));
-            LM.push_back(mb_cij(cq,fi2,fj2));
+            LM.push_back(lij(cq,fi,fj));
+            LM.push_back(cijk(cq,fi,fj,0));
+            LM.push_back(lij(cq,fi2,fj2));
+            LM.push_back(cijk(cq,fi2,fj2,0));
             LM.push_back(e.sgn);
             LM.push_back(0);
         }
@@ -756,17 +745,17 @@ bool nhflow_device_mb::lv_lists(const std::vector<int> &didx, std::vector<int> &
                 const int i0 = EXT+2*(int(k)/nby), j0 = EY+amr->ychild(int(k)%nby);
 
                 LR.push_back(dn);
-                LR.push_back(mb_lij(q,c->ric[k],c->rjc[k]));
-                LR.push_back(mb_cij(q,c->ric[k],c->rjc[k]));
+                LR.push_back(lij(q,c->ric[k],c->rjc[k]));
+                LR.push_back(cijk(q,c->ric[k],c->rjc[k],0));
                 LR.push_back(sn);
-                LR.push_back(mb_lij(pp,i0,j0));
-                LR.push_back(mb_cij(pp,i0,j0));
-                LR.push_back(mb_lij(pp,i0+1,j0));
-                LR.push_back(mb_cij(pp,i0+1,j0));
-                LR.push_back(mb_lij(pp,i0,j0+1));
-                LR.push_back(mb_cij(pp,i0,j0+1));
-                LR.push_back(mb_lij(pp,i0+1,j0+1));
-                LR.push_back(mb_cij(pp,i0+1,j0+1));
+                LR.push_back(lij(pp,i0,j0));
+                LR.push_back(cijk(pp,i0,j0,0));
+                LR.push_back(lij(pp,i0+1,j0));
+                LR.push_back(cijk(pp,i0+1,j0,0));
+                LR.push_back(lij(pp,i0,j0+1));
+                LR.push_back(cijk(pp,i0,j0+1,0));
+                LR.push_back(lij(pp,i0+1,j0+1));
+                LR.push_back(cijk(pp,i0+1,j0+1,0));
 
                 double w[4] = {0.25,0.25,0.25,0.25};
                 if(pp->geo_curv==1)
@@ -1358,7 +1347,7 @@ void nhflow_device_mb::tr_setup()
         for(int ii=0; ii<q->knox; ++ii)
         for(int jj=0; jj<q->knoy; ++jj)
         {
-        const int s = (ii-q->imin)*q->jmax + (jj-q->jmin);
+        const int s = lij(q,ii,jj);
         if(q->flagslice4[s]>0)
         mk[n][s] = 1;
         }
@@ -1394,7 +1383,7 @@ void nhflow_device_mb::tr_setup()
         for(int ii=0; ii<q->knox; ++ii)
         for(int jj=0; jj<q->knoy; ++jj)
         if(amr->rsi_leaf(gid[n],ii,jj))
-        x->B[x->tr_own + (ii-q->imin)*q->jmax + (jj-q->jmin)] = 1;
+        x->B[x->tr_own + lij(q,ii,jj)] = 1;
     }
 
     // the gauges P 51: the nearest own cell of all grids

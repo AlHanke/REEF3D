@@ -27,6 +27,7 @@ Architect: Hans Bihs
 #include"slice1.h"
 #include"slice2.h"
 #include"slice4.h"
+#include"cell_index.h"
 #include<vector>
 #include<fstream>
 #include<functional>
@@ -489,7 +490,7 @@ private:
     void nh_assemble_col(lexer*, const std::function<void(int,int,const double*)>&);
     void nh_band_assemble(lexer*, sflow_si_nh_lu&, const std::vector<int>&, int);
     // the layers of the columns only: index dqi
-    size_t dqi(lexer *p, int a, int c, int m) const { return ((size_t)(a-p->imin)*p->jmax + (c-p->jmin))*p->knoz + m; }
+    size_t dqi(lexer *p, int a, int c, int m) const { return ((size_t)lij(p,a,c))*p->knoz + m; }
     std::vector<double> dQxL, dQxR, dQyL, dQyR;                              // d Q / d eta (per layer)
     std::vector<double> pQxL0, pQxR0, pQxL1, pQxR1, pQyL0, pQyR0, pQyL1, pQyR1;  // d Q / d phi_k, phi_{k+1}
     std::vector<double> nActG;                                               // nAct with the columns of the neighbouring ranks

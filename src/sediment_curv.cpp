@@ -173,9 +173,9 @@ double sediment_curv::face_sign(lexer *p, sediment_fdm *s, int dir, int ii, int 
 
 void sediment_curv::bedgrad(lexer *p, sediment_fdm *s, slice &f, int ii, int jj, int zero, double &fx, double &fy)
 {
-    auto xc = [&](int a, int b) { return p->XC2D[q(p,a,b)]; };
-    auto yc = [&](int a, int b) { return p->YC2D[q(p,a,b)]; };
-    auto df = [&](int a, int b) { return s->DFBED[q(p,a,b)]; };
+    auto xc = [&](int a, int b) { return p->XC2D[lij(p,a,b)]; };
+    auto yc = [&](int a, int b) { return p->YC2D[lij(p,a,b)]; };
+    auto df = [&](int a, int b) { return s->DFBED[lij(p,a,b)]; };
 
     // stencil per direction as bedslope::slope_cds / bedload_direction_f: forward next to a closed
     // cell at -1, backward next to a closed cell at +1 (both closed: backward, or no gradient with zero=1)
@@ -230,8 +230,8 @@ void sediment_curv::bedgrad(lexer *p, sediment_fdm *s, slice &f, int ii, int jj,
 
 double sediment_curv::contra(lexer *p, int dir, int ii, int jj, double u, double v)
 {
-    auto xc = [&](int a, int b) { return p->XC2D[q(p,a,b)]; };
-    auto yc = [&](int a, int b) { return p->YC2D[q(p,a,b)]; };
+    auto xc = [&](int a, int b) { return p->XC2D[lij(p,a,b)]; };
+    auto yc = [&](int a, int b) { return p->YC2D[lij(p,a,b)]; };
 
     const double xe = 0.5*(xc(ii+1,jj)-xc(ii-1,jj)), ye = 0.5*(yc(ii+1,jj)-yc(ii-1,jj));
     const double xn = 0.5*(xc(ii,jj+1)-xc(ii,jj-1)), yn = 0.5*(yc(ii,jj+1)-yc(ii,jj-1));
@@ -248,13 +248,13 @@ double sediment_curv::contra(lexer *p, int dir, int ii, int jj, double u, double
 
 double sediment_curv::width(lexer *p, int dir, int ii, int jj)
 {
-    const int c = q(p,ii,jj);
+    const int c = lij(p,ii,jj);
     double l;
 
     if(dir==1)
-    l = 0.5*(p->LEN1[c] + p->LEN1[q(p,ii-1,jj)]);
+    l = 0.5*(p->LEN1[c] + p->LEN1[lij(p,ii-1,jj)]);
     else
-    l = 0.5*(p->LEN2[c] + p->LEN2[q(p,ii,jj-1)]);
+    l = 0.5*(p->LEN2[c] + p->LEN2[lij(p,ii,jj-1)]);
 
     return (l>0.0) ? p->AREA2D[c]/l : 1.0e20;
 }

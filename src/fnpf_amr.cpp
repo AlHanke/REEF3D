@@ -24,6 +24,7 @@ Architect: Hans Bihs
 #include"fnpf_amr.h"
 #include"fnpf_timestep.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"bc_zone.h"
 #include"fdm_fnpf.h"
 #include"ghostcell.h"
@@ -49,8 +50,6 @@ Architect: Hans Bihs
 
 namespace
 {
-inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
-
 // inside a patch kernel the global reductions return the local value (the patch lies on one rank)
 struct fnpf_amr_local
 {
@@ -59,8 +58,6 @@ struct fnpf_amr_local
     fnpf_amr_local(ghostcell *gg) : g(gg) { old = g->set_local(true); }
     ~fnpf_amr_local() { g->set_local(old); }
 };
-
-typedef reefamr_comms_off comms_off;
 
 // the Laplace solver seen by fnpf_RK3 with mesh refinement: level 0 is assembled by its own
 // solver (assemble_only), then fnpf_amr solves all grids together
@@ -519,7 +516,7 @@ void fnpf_amr::build_lexer3D(fnpf_amr_patch &c)
 
         if(fl)
         for(int kk=0; kk<=pp->knoz; ++kk)
-        pp->flag7[fidx(pp,ii,jj,kk)] = 1;
+        pp->flag7[fijk(pp,ii,jj,kk)] = 1;
     }
 
     pp->Darray(pp->ZSN,pp->imax*pp->jmax*(pp->kmax+1));
@@ -579,7 +576,7 @@ void fnpf_amr::walls_fi(fnpf_amr_patch &c, double *f)
     for(size_t n=0; n<c.wall.size(); n+=2)
     for(int kk=0; kk<=pp->knoz; ++kk)
     {
-        const int q = fidx(pp,c.wall[n],c.wall[n+1],kk);
+        const int q = fijk(pp,c.wall[n],c.wall[n+1],kk);
 
         if(fl[q-sI]<0) { f[q-sI] = f[q]; f[q-2*sI] = f[q]; f[q-3*sI] = f[q]; }
         if(fl[q+sI]<0) { f[q+sI] = f[q]; f[q+2*sI] = f[q]; f[q+3*sI] = f[q]; }
@@ -980,7 +977,7 @@ void fnpf_amr::pcol(int g, int ic, int jc, int ox, int oy, const double *src, in
     const double *s[25];
     int nw=0;
     double ww[25];
-    const int n0 = fidx(q,ic,jc,0);
+    const int n0 = fijk(q,ic,jc,0);
 
     const int *co;
     const double *cw;
@@ -1291,12 +1288,12 @@ void fnpf_amr::regrid_state(ghostcell *pgc, vector<reefamr_patch*> &oldP)
                 [&](reefamr_patch *o, int io, int jo, double *v)
                 {
                     for(int kk=0; kk<=knf; ++kk)
-                    v[kk] = FP(o)->c->Fi[fidx(o->pp,io,jo,kk)];
+                    v[kk] = FP(o)->c->Fi[fijk(o->pp,io,jo,kk)];
                 },
                 [&](reefamr_patch *q, int id, int ii, int jj, const double *v)
                 {
                     for(int kk=0; kk<=knf; ++kk)
-                    FP(q)->c->Fi[fidx(q->pp,ii,jj,kk)] = v[kk];
+                    FP(q)->c->Fi[fijk(q->pp,ii,jj,kk)] = v[kk];
                 });
         }
         fill_col(l,7540+l,sfi);

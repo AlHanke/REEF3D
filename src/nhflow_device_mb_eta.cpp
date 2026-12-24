@@ -536,7 +536,6 @@ void nhflow_device_mb::glists(std::vector<reefamr::rsi_kgrid> &G)
         const kgrid &k = kg[kof[n]];
         lexer *p = lx[n];
         const std::vector<int> &w = *G[m].own;
-        auto lij = [&](int i, int j){ return (i-p->imin)*p->jmax + (j-p->jmin); };
 
         for(size_t q=0; q<w.size(); q+=3)
         {
@@ -547,12 +546,12 @@ void nhflow_device_mb::glists(std::vector<reefamr::rsi_kgrid> &G)
             }
 
             const int i = w[q], j = w[q+1];
-            const int c = lij(i,j);
+            const int c = lij(p,i,j);
             int mask = 0;
-            if(p->flagslice4[lij(i+1,j)]<0) mask |= 1;
-            if(p->flagslice4[lij(i-1,j)]<0) mask |= 2;
-            if(p->flagslice4[lij(i,j+1)]<0) mask |= 4;
-            if(p->flagslice4[lij(i,j-1)]<0) mask |= 8;
+            if(p->flagslice4[lij(p,i+1,j)]<0) mask |= 1;
+            if(p->flagslice4[lij(p,i-1,j)]<0) mask |= 2;
+            if(p->flagslice4[lij(p,i,j+1)]<0) mask |= 4;
+            if(p->flagslice4[lij(p,i,j-1)]<0) mask |= 8;
 
             I[gI+4*gn]   = n;
             I[gI+4*gn+1] = c;
@@ -568,9 +567,9 @@ void nhflow_device_mb::glists(std::vector<reefamr::rsi_kgrid> &G)
             {
             const double A = p->AREA2D[c];
             fn = p->LEN1[c]/A;
-            fs = p->LEN1[lij(i-1,j)]/A;
+            fs = p->LEN1[lij(p,i-1,j)]/A;
             fw = p->LEN2[c]/A;
-            fe = p->LEN2[lij(i,j-1)]/A;
+            fe = p->LEN2[lij(p,i,j-1)]/A;
             }
 
             F[gF+4*gn]   = float(fn);
@@ -636,7 +635,7 @@ void nhflow_device_mb::glists(std::vector<reefamr::rsi_kgrid> &G)
         }
 
         lexer *p = lx[n];
-        I[gBI+2*gnb]   = int(dev[n]->offF[NA_SETI]) + (f.gi-p->imin)*p->jmax + (f.gj-p->jmin);
+        I[gBI+2*gnb]   = int(dev[n]->offF[NA_SETI]) + lij(p,f.gi,f.gj);
         I[gBI+2*gnb+1] = int(gBV+gnb);
         gbc.push_back(gbcell{int(n),f.gi,f.gj});
         ++gnb;

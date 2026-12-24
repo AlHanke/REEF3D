@@ -26,6 +26,7 @@ Architect: Hans Bihs
 #include"ghostcell.h"
 #include"field4.h"
 #include"increment.h"
+#include"cell_index.h"
 #include<algorithm>
 #include<cmath>
 #include<iostream>
@@ -79,7 +80,6 @@ int reini_fsm(lexer *p, fdm *a, ghostcell *pgc, field &f)
     const int si = p->jmax*p->kmax, sj = p->kmax;
     const int n = p->imax*p->jmax*p->kmax;
 
-    auto id = [&](int ii, int jj, int kk) {return (ii-p->imin)*si + (jj-p->jmin)*sj + (kk-p->kmin);};
 
     // ------------------------------------------------------------
     // 0. the cells of the sweeping (m = 1): the cells of LOOP, on the partition and on the ghost
@@ -216,7 +216,7 @@ int reini_fsm(lexer *p, fdm *a, ghostcell *pgc, field &f)
             }
         }
 
-        const int q = id(i,j,k);
+        const int q = cijk(p,i,j,k);
         d2[q] = d0*d0;
         frozen[q] = 1;
         cx.data()[q] = fp[0];
@@ -269,7 +269,7 @@ int reini_fsm(lexer *p, fdm *a, ghostcell *pgc, field &f)
                     {
                     k = rk ? p->knoz-1-kk : kk;
 
-                    const int q = id(i,j,k);
+                    const int q = cijk(p,i,j,k);
 
                     if(m.data()[q]<0.5 || frozen[q])
                     continue;
@@ -336,7 +336,7 @@ int reini_fsm(lexer *p, fdm *a, ghostcell *pgc, field &f)
     // ------------------------------------------------------------
     LOOP
     {
-        const int q = id(i,j,k);
+        const int q = cijk(p,i,j,k);
 
         if(m.data()[q]>0.5 && d2[q]<0.5*nofoot)
         f(i,j,k) = (f(i,j,k)>=0.0 ? 1.0 : -1.0)*sqrt(d2[q]);

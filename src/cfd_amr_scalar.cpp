@@ -379,7 +379,7 @@ void cfd_amr::sc_update(int g, int s, double dt)
     for(int j=0; j<q->knoy; ++j)
     for(int k=0; k<q->knoz; ++k)
     {
-        const int c = cell_index(q,i,j,k);
+        const int c = cijk(q,i,j,k);
         if(q->flag4[c]<=0)
         continue;
         S.data()[c] = a0*S0.data()[c] + b0*(S.data()[c] + dt*L.data()[c]);
@@ -411,7 +411,7 @@ void cfd_amr::sc_bc(int g)
     for(int j=0; j<q->knoy; ++j)
     for(int k=0; k<q->knoz; ++k)
     {
-        const int c = cell_index(q,i,j,k);
+        const int c = cijk(q,i,j,k);
         if(q->flag4[c]>0 && a->phi.data()[c]<0.0)
         S.data()[c] = 0.0;
     }

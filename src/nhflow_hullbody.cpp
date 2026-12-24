@@ -29,6 +29,7 @@ Architect: Hans Bihs
 #include"6DOF_obj_nhflow.h"
 #include"nhflow_thinbody.h"
 #include"output_folder.h"
+#include"cell_index.h"
 #include<cmath>
 #include<cstdlib>
 #include<sys/stat.h>
@@ -295,7 +296,7 @@ bool nhflow_hullbody::hull_normal(lexer *p, fdm_nhf *d, int q0, int q1, double &
         const int kk = rem - (jj-p->jmin)*p->kmax + p->kmin;
         const int qe = q + p->jmax*p->kmax, qw = q - p->jmax*p->kmax;
         const int qn = q + p->kmax, qs2 = q - p->kmax;
-        const double wl = p->WL[(ii-p->imin)*p->jmax + (jj-p->jmin)];
+        const double wl = p->WL[lij(p,ii,jj)];
 
         nx += -(d->FB[qe] - d->FB[qw])/(p->DXP[ii+marge] + p->DXP[ii-1+marge]);
 
@@ -548,7 +549,7 @@ void nhflow_hullbody::footprint_level(lexer *p, fdm_nhf *d, ghostcell *pgc, slic
 
     SLICELOOP4
     {
-        const int q = (i-p->imin)*p->jmax + (j-p->jmin);
+        const int q = lij(p,i,j);
 
         if(p->wet[IJ]==1 && tb->top_inside(i,j))
         {
@@ -852,7 +853,7 @@ void nhflow_hullbody::amr_get(lexer *p, fdm_nhf *d, int ii, int jj, double *v)
     v[n++] = d->MRCY[qc+kk];
     }
 
-    v[n++] = zk0[(ii-p->imin)*p->jmax + (jj-p->jmin)];
+    v[n++] = zk0[lij(p,ii,jj)];
 }
 
 void nhflow_hullbody::amr_set(lexer *p, fdm_nhf *d, int ii, int jj, const double *v)
@@ -877,7 +878,7 @@ void nhflow_hullbody::amr_set(lexer *p, fdm_nhf *d, int ii, int jj, const double
     d->MRCY[qc+kk] = v[n++];
     }
 
-    zk0[(ii-p->imin)*p->jmax + (jj-p->jmin)] = v[n++];
+    zk0[lij(p,ii,jj)] = v[n++];
 }
 
 // ------------------------------------------------------------------ log
@@ -1109,7 +1110,7 @@ void nhflow_hullbody::stage_cut(lexer *p, fdm_nhf *d, ghostcell *pgc, double alp
     // face alike
     const double ftol = 1.0e-6*p->DXM;
     auto snap = [&](double v) {return fabs(v)<ftol ? 0.0 : v;};
-    auto FBc = [&](int ii, int jj, int kk) {return d->FB[tb->cidx(p,ii,jj,kk)];};
+    auto FBc = [&](int ii, int jj, int kk) {return d->FB[cijk(p,ii,jj,kk)];};
     
     auto vC = [&](int ii, int jj, int kk)
     {

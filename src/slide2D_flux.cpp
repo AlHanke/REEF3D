@@ -23,6 +23,7 @@ Author: Hans Bihs
 #include"slide2D.h"
 #include"lexer.h"
 #include"fdm2D.h"
+#include"cell_index.h"
 #include<cmath>
 
 // Fluxes of the slide layer: MUSCL (minmod) of h, eta_s = z_b + h, u, v; hydrostatic reconstruction at the faces
@@ -82,7 +83,7 @@ void slide2D::rhs(lexer *p, slice &H, slice &QX, slice &QY)
 
 void slide2D::flux_x(lexer *p, slice &H, slice &QX, slice &QY)
 {
-    auto fl = [p](int ii, int jj){ return p->flagslice4[(ii-p->imin)*p->jmax + (jj-p->jmin)]; };
+    auto fl = [p](int ii, int jj){ return p->flagslice4[lij(p,ii,jj)]; };
 
     // reconstruction in x of the cell (ii,jj) at its east (side +1) or west (side -1) face
     auto recon = [&](int ii, int jj, int side)
@@ -220,7 +221,7 @@ void slide2D::flux_x(lexer *p, slice &H, slice &QX, slice &QY)
 
 void slide2D::flux_y(lexer *p, slice &H, slice &QX, slice &QY)
 {
-    auto fl = [p](int ii, int jj){ return p->flagslice4[(ii-p->imin)*p->jmax + (jj-p->jmin)]; };
+    auto fl = [p](int ii, int jj){ return p->flagslice4[lij(p,ii,jj)]; };
 
     // reconstruction in y of the cell (ii,jj) at its north (side +1) or south (side -1) face: u normal, v tangential
     auto recon = [&](int ii, int jj, int side)
@@ -361,13 +362,13 @@ void slide2D::sources(lexer *p, slice &H, slice &QX, slice &QY)
     // blew up with water as deep as the slide is thick as the criterion
     const double hnh = MAX(10.0*hmin,1.0e-3);
     
-    auto deep = [&](int ii, int jj){ return p->wet[(ii-p->imin)*p->jmax + (jj-p->jmin)]==1
-                                      && p->flagslice4[(ii-p->imin)*p->jmax + (jj-p->jmin)]>0
+    auto deep = [&](int ii, int jj){ return p->wet[lij(p,ii,jj)]==1
+                                      && p->flagslice4[lij(p,ii,jj)]>0
                                       && (*wWL)(ii,jj)>=5.0*dsub && H(ii,jj)>hnh; };
     const bool nhp = p->W163>0;
 
-    auto wet = [p,this](int ii, int jj){ return p->wet[(ii-p->imin)*p->jmax + (jj-p->jmin)]==1 && (*wWL)(ii,jj)>wdry
-                                          && p->flagslice4[(ii-p->imin)*p->jmax + (jj-p->jmin)]>0; };
+    auto wet = [p,this](int ii, int jj){ return p->wet[lij(p,ii,jj)]==1 && (*wWL)(ii,jj)>wdry
+                                          && p->flagslice4[lij(p,ii,jj)]>0; };
 
     SLICELOOP4
     {

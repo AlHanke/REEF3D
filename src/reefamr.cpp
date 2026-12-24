@@ -25,6 +25,7 @@ Author: Hans Bihs
 #include<set>
 #include"geo_mesh.h"
 #include"lexer.h"
+#include"cell_index.h"
 #include"ghostcell.h"
 #include"slice.h"
 #include"patchBC_codes.h"
@@ -38,9 +39,6 @@ namespace
 {
 // floor(a/2^l) for negative a as well
 inline int fsh(int a, int l) { return (a>=0) ? (a>>l) : -(((-a)-1)>>l)-1; }
-
-// index of cell (i,j) in the lexer 2D arrays (wet, flagslice4)
-inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
 
 inline bool inarr(const lexer *q, int ii, int jj)
 {

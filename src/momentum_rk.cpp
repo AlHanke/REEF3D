@@ -1010,7 +1010,7 @@ void momentum_rk::levelset_transport(lexer *p, fdm *a, ghostcell *pgc, int s)
         for(int i=-p->margin; i<p->knox+p->margin; ++i)
         for(int j=(p->j_dir==1 ? -p->margin : 0); j<(p->j_dir==1 ? p->knoy+p->margin : 1); ++j)
         for(int k=-p->margin; k<p->knoz+p->margin; ++k)
-        lvc_h[cell_index(p,i,j,k)] = heaviside(a->phi(i,j,k),interface_width(p,a->phi,i,j,k));
+        lvc_h[cijk(p,i,j,k)] = heaviside(a->phi(i,j,k),interface_width(p,a->phi,i,j,k));
     }
 
     const bool final = (s==stages-1);
@@ -1123,7 +1123,7 @@ void momentum_rk::levelset_h(lexer *p, field &f, std::vector<double> &h)
     for(int i=0; i<p->knox; ++i)
     for(int j=0; j<p->knoy; ++j)
     for(int k=0; k<p->knoz; ++k)
-    h[cell_index(p,i,j,k)] = heaviside(f(i,j,k),interface_width(p,f,i,j,k));
+    h[cijk(p,i,j,k)] = heaviside(f(i,j,k),interface_width(p,f,i,j,k));
 }
 
 // F 69 with the mesh refinement: H(phi) of the stage output before the relaxation of the patch
@@ -1148,7 +1148,7 @@ double momentum_rk::levelset_volume(lexer *p, ghostcell *pgc, field &f)
     for(int i=0; i<p->knox; ++i)
     for(int j=0; j<p->knoy; ++j)
     for(int k=0; k<p->knoz; ++k)
-    if(p->flag4[cell_index(p,i,j,k)]>0 && p->flagsf4[cell_index(p,i,j,k)]>0)
+    if(p->flag4[cijk(p,i,j,k)]>0 && p->flagsf4[cijk(p,i,j,k)]>0)
     v += p->DXN[i+m]*p->DYN[j+m]*p->DZN[k+m]*heaviside(f(i,j,k),interface_width(p,f,i,j,k));
     return pgc->globalsum(v);
 }
@@ -1168,8 +1168,8 @@ void momentum_rk::levelset_volume_local(lexer *p, fdm *a, ghostcell *pgc, field 
     field &U = ls_vel(a,0), &V = ls_vel(a,1), &W = ls_vel(a,2);
     // the fluid: not a solid of the direct forcing either (flagsf4, as the volume of fluid_update_fsf); the
     // faces to such a cell closed (the level set there is extended from the fluid, not transported)
-    auto fluid = [&](int i, int j, int k) { const int q = cell_index(p,i,j,k); return p->flag4[q]>0 && p->flagsf4[q]>0; };
-    auto Hn = [&](int i, int j, int k) { return lvc_h[cell_index(p,i,j,k)]; };
+    auto fluid = [&](int i, int j, int k) { const int q = cijk(p,i,j,k); return p->flag4[q]>0 && p->flagsf4[q]>0; };
+    auto Hn = [&](int i, int j, int k) { return lvc_h[cijk(p,i,j,k)]; };
 
     // the cells next to an open boundary (a face to a cell outside the domain with a velocity: in- and
     // outflow) and those the relaxation zones or the boundary values changed, and 4 cells
@@ -1182,17 +1182,17 @@ void momentum_rk::levelset_volume_local(lexer *p, fdm *a, ghostcell *pgc, field 
     for(int j=0; j<p->knoy; ++j)
     for(int k=0; k<p->knoz; ++k)
     {
-        auto out = [&](int ii, int jj, int kk) { return p->flag4[cell_index(p,ii,jj,kk)]<0; };
+        auto out = [&](int ii, int jj, int kk) { return p->flag4[cijk(p,ii,jj,kk)]<0; };
         if((out(i-1,j,k) && fabs(U(i-1,j,k))>0.0) || (out(i+1,j,k) && fabs(U(i,j,k))>0.0)
         || (out(i,j,k-1) && fabs(W(i,j,k-1))>0.0) || (out(i,j,k+1) && fabs(W(i,j,k))>0.0)
         || (y && ((out(i,j-1,k) && fabs(V(i,j-1,k))>0.0) || (out(i,j+1,k) && fabs(V(i,j,k))>0.0))))
-        ex[cell_index(p,i,j,k)] = 1;
+        ex[cijk(p,i,j,k)] = 1;
 
         // the cells of the fluid whose level set the relaxation zones or the boundary values changed in this
         // step: the zones generate and absorb the waves there. Not those in the solids of the direct forcing,
         // whose level set is extended from the fluid in every step: the faces to them are closed below, and
         // with 4 cells around a wall left out its water was not kept (a box in a tank: -4 %)
-        const int q = cell_index(p,i,j,k);
+        const int q = cijk(p,i,j,k);
         if(fluid(i,j,k) && !lvc_r0.empty() && !lvc_r1.empty() && fabs(lvc_r1[q]-lvc_r0[q])>1.0e-12)
         ex[q] = 1;
     }
@@ -1203,13 +1203,13 @@ void momentum_rk::levelset_volume_local(lexer *p, fdm *a, ghostcell *pgc, field 
         for(int j=0; j<p->knoy; ++j)
         for(int k=0; k<p->knoz; ++k)
         {
-            const int q = cell_index(p,i,j,k);
+            const int q = cijk(p,i,j,k);
             if(ex[q])
             continue;
-            bool nb = (i>0 && ex[cell_index(p,i-1,j,k)]) || (i<p->knox-1 && ex[cell_index(p,i+1,j,k)])
-                   || (k>0 && ex[cell_index(p,i,j,k-1)]) || (k<p->knoz-1 && ex[cell_index(p,i,j,k+1)]);
+            bool nb = (i>0 && ex[cijk(p,i-1,j,k)]) || (i<p->knox-1 && ex[cijk(p,i+1,j,k)])
+                   || (k>0 && ex[cijk(p,i,j,k-1)]) || (k<p->knoz-1 && ex[cijk(p,i,j,k+1)]);
             if(y)
-            nb = nb || (j>0 && ex[cell_index(p,i,j-1,k)]) || (j<p->knoy-1 && ex[cell_index(p,i,j+1,k)]);
+            nb = nb || (j>0 && ex[cijk(p,i,j-1,k)]) || (j<p->knoy-1 && ex[cijk(p,i,j+1,k)]);
             if(nb)
             e2[q] = 1;
         }
@@ -1223,7 +1223,7 @@ void momentum_rk::levelset_volume_local(lexer *p, fdm *a, ghostcell *pgc, field 
     for(int j=0; j<p->knoy; ++j)
     for(int k=0; k<p->knoz; ++k)
     {
-        if(!fluid(i,j,k) || ex[cell_index(p,i,j,k)])
+        if(!fluid(i,j,k) || ex[cijk(p,i,j,k)])
         continue;
         // (a face to a cell of a solid of the direct forcing closed; to a cell outside the domain, the in-
         // and outflow, with its ghost value)
@@ -1232,7 +1232,7 @@ void momentum_rk::levelset_volume_local(lexer *p, fdm *a, ghostcell *pgc, field 
         {
             if(ii<0 || ii>=p->knox || jj<0 || jj>=p->knoy || kk<0 || kk>=p->knoz)
             return true;
-            return p->flagsf4[cell_index(p,ii,jj,kk)]>0;
+            return p->flagsf4[cijk(p,ii,jj,kk)]>0;
         };
         double div = (up(U(i,j,k),Hn(i,j,k),Hn(i+1,j,k),op(i+1,j,k)) - up(U(i-1,j,k),Hn(i-1,j,k),Hn(i,j,k),op(i-1,j,k)))/p->DXN[i+m]
                    + (up(W(i,j,k),Hn(i,j,k),Hn(i,j,k+1),op(i,j,k+1)) - up(W(i,j,k-1),Hn(i,j,k-1),Hn(i,j,k),op(i,j,k-1)))/p->DZN[k+m];
@@ -1242,7 +1242,7 @@ void momentum_rk::levelset_volume_local(lexer *p, fdm *a, ghostcell *pgc, field 
         Vn += p->DXN[i+m]*p->DYN[j+m]*p->DZN[k+m]*heaviside(f(i,j,k),interface_width(p,f,i,j,k));
         // the change by the relaxation zones, the boundary values and the solids
         if(!lvc_r0.empty() && !lvc_r1.empty())
-        Vr += p->DXN[i+m]*p->DYN[j+m]*p->DZN[k+m]*(lvc_r1[cell_index(p,i,j,k)] - lvc_r0[cell_index(p,i,j,k)]);
+        Vr += p->DXN[i+m]*p->DYN[j+m]*p->DZN[k+m]*(lvc_r1[cijk(p,i,j,k)] - lvc_r0[cijk(p,i,j,k)]);
     }
     // the volume the step lost (over the cells away from the open boundaries), the change of the
     // relaxation, the boundary values and the solids not counted
@@ -1255,7 +1255,7 @@ void momentum_rk::levelset_volume_local(lexer *p, fdm *a, ghostcell *pgc, field 
     for(int j=0; j<p->knoy; ++j)
     for(int k=0; k<p->knoz; ++k)
     {
-        if(!fluid(i,j,k) || ex[cell_index(p,i,j,k)])
+        if(!fluid(i,j,k) || ex[cijk(p,i,j,k)])
         continue;
         const double eps = interface_width(p,f,i,j,k);
         if(fabs(f(i,j,k))>=eps)
@@ -1279,7 +1279,7 @@ void momentum_rk::levelset_volume_local(lexer *p, fdm *a, ghostcell *pgc, field 
         const double num = fxx*(fy*fy+fz*fz) + fyy*(fx*fx+fz*fz) + fzz*(fx*fx+fy*fy) - 2.0*(fx*fy*fxy + fx*fz*fxz + fy*fz*fyz);
         const double h = y ? cbrt(dx*dy*dz) : sqrt(dx*dz);
         const double kap = fabs(num)/pow(g2,1.5);
-        wh[cell_index(p,i,j,k)] = MIN(kap*h,1.0)*h;
+        wh[cijk(p,i,j,k)] = MIN(kap*h,1.0)*h;
     }
 
     // lambda: the volume of phi + lambda w h (all fluid cells) equal to its volume now plus the loss, and what
@@ -1297,7 +1297,7 @@ void momentum_rk::levelset_volume_local(lexer *p, fdm *a, ghostcell *pgc, field 
             if(!fluid(i,j,k))
             continue;
             const double vol = p->DXN[i+m]*p->DYN[j+m]*p->DZN[k+m];
-            const double w = wh[cell_index(p,i,j,k)];
+            const double w = wh[cijk(p,i,j,k)];
             const double eps = interface_width(p,f,i,j,k);
             const double ph = f(i,j,k) + lam*w;
             Vl += vol*heaviside(ph,eps);
@@ -1320,7 +1320,7 @@ void momentum_rk::levelset_volume_local(lexer *p, fdm *a, ghostcell *pgc, field 
     for(int i=0; i<p->knox; ++i)
     for(int j=0; j<p->knoy; ++j)
     for(int k=0; k<p->knoz; ++k)
-    f(i,j,k) += lam*wh[cell_index(p,i,j,k)];
+    f(i,j,k) += lam*wh[cijk(p,i,j,k)];
 
     pgc->start4(p,f,gcval_phi);
 

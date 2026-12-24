@@ -26,6 +26,7 @@ Architect: Hans Bihs
 #include"fdm.h"
 #include"ghostcell.h"
 #include"field.h"
+#include"cell_index.h"
 #include<algorithm>
 
 //  The forces on the solids (P 81, force) with the mesh refinement.
