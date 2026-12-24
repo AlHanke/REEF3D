@@ -29,6 +29,8 @@ Author: Hans Bihs
 #include"sediment_f.h"
 #include"slice4.h"
 #include"lagoon_store.h"
+#include"sflow_print_max.h"
+
 #include<vector>
 #include<fstream>
 #include<unordered_map>
@@ -172,7 +174,7 @@ struct sflow_amr_patch : public reefamr_patch
 
     // multi-block: the maxima of the run (P 112, P 115) on the block (sflow_amr_max.cpp), the fields of
     // sflow_print_max by lexer index; mxst: the window of P 113 has started
-    vector<double> mx[10];
+    vector<double> mx[sflow_print_max::nfield];
     bool mxst = false;
     bool mxwp = false;              // N 60: the host has started the wind and pressure fields of the block
 

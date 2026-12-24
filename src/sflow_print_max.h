@@ -112,9 +112,13 @@ public:
     std::function<bool(double, double, double*)> also_point;
     std::function<void(double&, double&, double&, double&)> also_emax;
 
-    // the fields of the state and their output: m the 10 fields of a cell, v the 10 output values (NaN: none)
-    static const int nfield = 10;
-    static const char* field_name(int k);
+    // the fields of the state: index into mx, field_name and the output values
+    enum field {ETA=0, TETA, DEPTH, SPEED, TSPEED, DUR, FIRST, CLASS, WIND, PA, nfield};
+
+    static constexpr const char *field_name[] = {
+        "max_eta","time_max_eta","max_depth","max_speed","time_max_speed","flood_duration",
+        "first_flood_time","inundation","max_wind10","min_air_pressure"};
+    static_assert(std::size(field_name)==nfield);
     static void outvalues(const double *m, bool started, double *v);
     static double unset() {return -1.0e30;}
 
@@ -133,7 +137,6 @@ private:
     bool wet(lexer*, fdm2D*);
 
     int nout;                   // fields written (8, + wind, + pressure)
-    const char *fname[nfield];
 
     // the state: max_eta, time_max_eta, max_depth, max_speed, time_max_speed, flood_duration,
     // first_flood_time, the class (0 not started, 1 dry so far, 2 wet at the start, 3 flooded),

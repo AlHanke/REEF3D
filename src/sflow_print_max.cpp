@@ -34,9 +34,6 @@ Architect: Hans Bihs
 
 namespace
 {
-    // the state: index of the fields
-    enum {ETA=0, TETA, DEPTH, SPEED, TSPEED, DUR, FIRST, CLASS, WIND, PA};
-
     // a value that does not exist (NaN in the output; not 'none': an enumerator of vtk3D)
     const double unset_value = -1.0e30;
 
@@ -51,9 +48,6 @@ namespace
 
 sflow_print_max::sflow_print_max(lexer *p, fdm2D *b, ghostcell *pgc)
 {
-    for(int k=0; k<nfield; ++k)
-    fname[k] = field_name(k);
-
     // all fields, also without wind and pressure: the same checkpoint for every W 200
     for(int k=0; k<nfield; ++k)
     mx[k] = new slice4(p);
@@ -144,21 +138,14 @@ void sflow_print_max::start_window(lexer *p, fdm2D *b, ghostcell *pgc)
 void sflow_print_max::device_set(long q, const double *v)
 {
     for(int k=0; k<=CLASS; ++k)
-    mx[k]->data()[q] = v[k];
+        mx[k]->data()[q] = v[k];
 
     // v[8], v[9]: the wind and the pressure (W 200 on the device), NaN otherwise
-    if(device_wp && v[8]==v[8])
+    if(device_wp && v[WIND]==v[WIND])
     {
-    mx[WIND]->data()[q] = v[8];
-    mx[PA]->data()[q] = v[9];
+        mx[WIND]->data()[q] = v[WIND];
+        mx[PA]->data()[q] = v[PA];
     }
-}
-
-const char* sflow_print_max::field_name(int k)
-{
-    static const char *n[nfield] = {"max_eta","time_max_eta","max_depth","max_speed","time_max_speed","flood_duration",
-                                    "first_flood_time","inundation","max_wind10","min_air_pressure"};
-    return n[k];
 }
 
 void sflow_print_max::outvalues(const double *m, bool st, double *v)
@@ -381,7 +368,7 @@ bool sflow_print_max::store(lexer *p, fdm2D *b, ghostcell *pgc)
         std::vector<lagoon_amr::field> fields;
         for(int k=0; k<nfield; ++k)
         if(k<WIND || (k==WIND && has_wind) || (k==PA && has_pressure))
-        fields.push_back({fname[k],false});
+        fields.push_back({field_name[k],false});
         fields.push_back({"bed",false});
         fields.push_back({"elevation",false});
         if(cv)
@@ -466,7 +453,7 @@ void sflow_print_max::write_vtp(lexer *p, fdm2D *b, ghostcell *pgc)
     for(int k=0; k<nfield; ++k)
     if(k<WIND || (k==WIND && has_wind) || (k==PA && has_pressure))
     {
-    result<<"<DataArray type=\"Float32\" Name=\""<<fname[k]<<"\" format=\"appended\" offset=\""<<offset[n]<<"\"/>\n";
+    result<<"<DataArray type=\"Float32\" Name=\""<<field_name[k]<<"\" format=\"appended\" offset=\""<<offset[n]<<"\"/>\n";
     ++n;
     }
     result<<"</CellData>\n";
@@ -552,7 +539,7 @@ void sflow_print_max::write_pvtp(lexer *p)
     result<<"<PCellData>\n";
     for(int k=0; k<nfield; ++k)
     if(k<WIND || (k==WIND && has_wind) || (k==PA && has_pressure))
-    result<<"<PDataArray type=\"Float32\" Name=\""<<fname[k]<<"\"/>\n";
+    result<<"<PDataArray type=\"Float32\" Name=\""<<field_name[k]<<"\"/>\n";
     result<<"</PCellData>\n";
 
     char pname[200];

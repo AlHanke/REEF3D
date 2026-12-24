@@ -45,11 +45,9 @@ Architect: Hans Bihs
 #include<mpi.h>
 
 using namespace std;
-
+using enum sflow_print_max::field;
 namespace
 {
-    enum {ETA=0, TETA, DEPTH, SPEED, TSPEED, DUR, FIRST, CLASS, WIND, PA, NF};
-
     inline int mlij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
 }
 
@@ -67,7 +65,7 @@ void sflow_amr::max_attach(lexer *p, sflow_print_max *pm)
     {
         sflow_amr_patch *c = SP(id);
         const size_t n = size_t(c->pp->imax)*size_t(c->pp->jmax);
-        for(int k=0; k<NF; ++k)
+        for(int k=0; k<nfield; ++k)
         c->mx[k].assign(n,0.0);
     }
 
@@ -232,7 +230,7 @@ void sflow_amr::max_write(lexer *p, ghostcell *pgc, bool hw, bool hpa)
     return;
 
     vector<int> fk;
-    for(int k=0; k<NF; ++k)
+    for(int k=0; k<nfield; ++k)
     if(k<WIND || (k==WIND && hw) || (k==PA && hpa))
     fk.push_back(k);
 
@@ -262,14 +260,14 @@ void sflow_amr::max_write(lexer *p, ghostcell *pgc, bool hw, bool hpa)
         out<<"<Piece Extent=\"0 "<<nx<<" 0 "<<ny<<" 0 0\">\n<CellData>\n";
         for(int k : fk)
         {
-            out<<"<DataArray type=\"Float32\" Name=\""<<sflow_print_max::field_name(k)<<"\" format=\"appended\" offset=\""<<off<<"\"/>\n";
+            out<<"<DataArray type=\"Float32\" Name=\""<<sflow_print_max::field_name[k]<<"\" format=\"appended\" offset=\""<<off<<"\"/>\n";
             off += 4 + 4*ncell;
         }
         out<<"</CellData>\n<Points>\n<DataArray type=\"Float32\" NumberOfComponents=\"3\" format=\"appended\" offset=\""<<off<<"\"/>\n";
         out<<"</Points>\n</Piece>\n</StructuredGrid>\n<AppendedData encoding=\"raw\">\n_";
 
         // the cell values (x fastest)
-        double mv[NF], ov[NF];
+        double mv[nfield], ov[nfield];
         vector<float> buf(ncell);
         for(int k : fk)
         {
@@ -278,7 +276,7 @@ void sflow_amr::max_write(lexer *p, ghostcell *pgc, bool hw, bool hpa)
             for(int ii=EXT; ii<EXT+nx; ++ii)
             {
                 const int q = mlij(pp,ii,jj);
-                for(int f=0; f<NF; ++f)
+                for(int f=0; f<nfield; ++f)
                 mv[f] = c->mx[f][q];
                 sflow_print_max::outvalues(mv, c->mxst && pp->flagslice4[q]>0, ov);
                 buf[n++] = float(ov[k]);
@@ -369,13 +367,13 @@ void sflow_amr::max_store(lexer *p, vector<lagoon_amr::grid> &grids, bool hw, bo
 
         const long nc = long(g.nx)*g.ny;
         g.values.assign(size_t(sflow_print_max::store_count(hw,hpa,true))*nc,0.0);     // (covered: 0)
-        double mv[NF], ov[NF];
+        double mv[nfield], ov[nfield];
         long n = 0;
         for(int jj=EY; jj<EY+c->ny; ++jj)
         for(int ii=EXT; ii<EXT+c->nx; ++ii)
         {
             const int q = mlij(pp,ii,jj);
-            for(int f=0; f<NF; ++f)
+            for(int f=0; f<nfield; ++f)
             mv[f] = c->mx[f][q];
             sflow_print_max::outvalues(mv, c->mxst && pp->flagslice4[q]>0, ov);
             sflow_print_max::store_cell(g,n++,ov,c->b->bed(ii,jj),p->wd,hw,hpa);
@@ -398,8 +396,8 @@ bool sflow_amr::max_point(lexer *p, double x, double y, double *v)
         const int q = mlij(c->pp,ii,jj);
         if(c->pp->flagslice4[q]<=0)
         continue;
-        double mv[NF];
-        for(int f=0; f<NF; ++f)
+        double mv[nfield];
+        for(int f=0; f<nfield; ++f)
         mv[f] = c->mx[f][q];
         v[0] = c->b->bed(ii,jj) - p->wd;
         sflow_print_max::outvalues(mv, c->mxst, v+1);
