@@ -57,7 +57,6 @@ class sflow_momentum_RK3;
 class sflow_momentum_SI;
 class sflow_pressure_nh;
 class reefmg_core;
-class sflow_print_max;
 class reefmg2D;
 class vec2D;
 class sixdof_sflow;
@@ -132,8 +131,8 @@ using namespace std;
 // (A 220 1-3: and the pressure; A 220 4: and UA, VA, MX, MY)
 struct sflow_amr_told
 {
-    static const int NF = 9;        // WL UH VH WH press UA VA MX MY
-    slice *f[NF] = {nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr};
+    static constexpr int NF = 9;        // WL UH VH WH press UA VA MX MY
+    slice *f[NF] = {};
     vector<int> wet;
 };
 
@@ -471,8 +470,8 @@ private:
     // ([0]) and with ([1]) the choice
     bool nh_coarse = true;
     int nh_c0[8] = {1,1,1,1,1,1,1,1};
-    int nh_cn[8] = {0,0,0,0,0,0,0,0};
-    int nh_ci[8][2] = {{0,0},{0,0},{0,0},{0,0},{0,0},{0,0},{0,0},{0,0}};
+    int nh_cn[8] = {};
+    int nh_ci[8][2] = {};
     void nh_c0_choose(ghostcell*, int);
     bool nh_m0_new = true;          // level-0 rows changed since the last level-0 multigrid setup
     long sub_lv_it = 0, sub_lv_n = 0, sub_sy_it = 0, sub_sy_n = 0;
@@ -481,8 +480,8 @@ private:
     int nh_it_last;
 
     // moving ship (X 10 2/3): body fields on the patches, refinement zone G 12/G 13
-    int shipmode;                   // X 10 of the body, 0: none
-    sixdof_sflow *ship6;
+    int shipmode = 0;                       // X 10 of the body, 0: none
+    sixdof_sflow *ship6 = nullptr;          // the body on level 0 (sixdof_sflow)
     void ship_fields(sflow_amr_patch&, bool);
     void ship_fields_curv(sflow_amr_patch&, bool);
     void ship_pbh(sflow_amr_patch&);
@@ -706,8 +705,8 @@ private:
     patchBC_interface *pBC_void = nullptr;
     ioflow *pflow_of(sflow_amr_patch*);     // the in- and outflow of a grid: its open faces (G 54) or none
 
-    double m0, printtime_amr;
-    double tm[10];
+    double m0 = 0, printtime_amr = 0.0;
+    double tm[10] = {};
     // profile of a run (REEF3D_AMR_PROFILE=1 prints it with the timings, sflow_amr::profile_print):
     // tp [s]: 0 the stages of level 0, 1 the fills (fill_run), 2 the wall conditions after them, 3 cache_stage,
     //         4 the fill at the end of the step (part of tm[0]), 5 end of the step on the patches (rk_finish,
@@ -716,19 +715,19 @@ private:
     // cu: cells times stages of a level: 0 the boxes of the patches (level 0: its cells), 1 the cells a patch
     //     computes (box and EXT cells), 2 its arrays with the ghost cells, 3 the filled cells copied from a
     //     grid of the level, 4 prolonged, 5 received from another rank
-    static const int NPL = 8;
-    double tp[8], tlv[NPL], cu[NPL][6], t_l0 = 0.0;
+    static constexpr int NPL = 8;
+    double tp[8] = {}, tlv[NPL] = {}, cu[NPL][6] = {}, t_l0 = 0.0;
     long pstages = 0;
     vector<vector<long>> fkc;       // [l][kind]: fill entries of the level (profile_layout, after a regrid)
     void profile_layout();
     void profile_count();
     void profile_print(lexer*, ghostcell*);
     void stage_begin_run(lexer*, fdm2D*, ghostcell*, int);
-    int printcount_amr;
+    int printcount_amr = 0;
     vector<double> printtimes_amr;          // simtime of each .vtm, for the .vtm.series file
     ofstream logout;
     const double eps;
-    static const int NVMAX = 16;
+    static constexpr int NVMAX = 16;
     int NV;                         // values per filled cell: WL UH VH eta U V wet deep WH W (+ Boussinesq: UA VA MX MY), the parent surface, the shoreline offset
     int ISF;                        // index of the parent surface in the filled values (NV-2)
     int ISC;                        // index of the shoreline offset (sfc) of a cell filled from a grid of its level (NV-1)

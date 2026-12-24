@@ -38,11 +38,13 @@ Architect: Hans Bihs
 #include"fdm2D.h"
 #include"ghostcell.h"
 #include"met_forcing.h"
-#include<cmath>
-#include<limits>
-#include<fstream>
-#include<cstdio>
+
 #include<mpi.h>
+
+#include<algorithm>
+#include<cmath>
+#include<cstdio>
+#include<fstream>
 
 using namespace std;
 using enum sflow_print_max::field;
@@ -59,14 +61,14 @@ bool sflow_amr::max_on(lexer *p) const
 void sflow_amr::max_attach(lexer *p, sflow_print_max *pm)
 {
     if(pm==nullptr || !max_on(p))
-    return;
+        return;
 
     for(int id : lev[0])
     {
         sflow_amr_patch *c = SP(id);
         const size_t n = size_t(c->pp->imax)*size_t(c->pp->jmax);
         for(int k=0; k<nfield; ++k)
-        c->mx[k].assign(n,0.0);
+            c->mx[k].assign(n,0.0);
     }
 
     pm->hide = nring.empty() ? nullptr : nring.data();
@@ -79,12 +81,13 @@ void sflow_amr::max_attach(lexer *p, sflow_print_max *pm)
 void sflow_amr::max_update(lexer *p)
 {
     if(!max_on(p) || p->simtime<p->P113)
-    return;
+        return;
 
     // N 60: the devices keep the fields of the water; the host the largest wind and the lowest air pressure (W 200),
     // unless the devices evaluate W 200 themselves (max_device_wp: they keep those too)
     if(max_device && max_device_wp)
-    return;
+        return;
+
     if(max_device)
     {
         for(int id : lev[0])
@@ -93,7 +96,7 @@ void sflow_amr::max_update(lexer *p)
             lexer *pp = c->pp;
             met_forcing *mf = c->b->met;
             if(c->mx[0].empty() || mf==nullptr || (!mf->wind && !mf->pressure))
-            continue;
+                continue;
             if(!c->mxwp)
             {
                 for(int ii=EXT; ii<EXT+c->nx; ++ii)
@@ -109,11 +112,11 @@ void sflow_amr::max_update(lexer *p)
             {
                 const int q = mlij(pp,ii,jj);
                 if(pp->flagslice4[q]<=0)
-                continue;
+                    continue;
                 if(mf->wind)
-                c->mx[WIND][q] = MAX(c->mx[WIND][q], sqrt(mf->U10(ii,jj)*mf->U10(ii,jj) + mf->V10(ii,jj)*mf->V10(ii,jj)));
+                    c->mx[WIND][q] = std::max(c->mx[WIND][q], sqrt(mf->U10(ii,jj)*mf->U10(ii,jj) + mf->V10(ii,jj)*mf->V10(ii,jj)));
                 if(mf->pressure)
-                c->mx[PA][q] = MIN(c->mx[PA][q], mf->Pa(ii,jj));
+                    c->mx[PA][q] = std::min(c->mx[PA][q], mf->Pa(ii,jj));
             }
         }
         return;
@@ -121,7 +124,7 @@ void sflow_amr::max_update(lexer *p)
 
     const double un = sflow_print_max::unset();
     const double t = p->simtime;
-    const double dtw = MIN(p->dt_old, t - p->P113);
+    const double dtw = std::min(p->dt_old, t - p->P113);
 
     for(int id : lev[0])
     {
@@ -129,7 +132,7 @@ void sflow_amr::max_update(lexer *p)
         lexer *pp = c->pp;
         fdm2D *pb = c->b;
         if(c->mx[0].empty())
-        continue;
+            continue;
         vector<double> *m = c->mx;
 
         met_forcing *mf = pb->met;
@@ -168,16 +171,16 @@ void sflow_amr::max_update(lexer *p)
         {
             const int q = mlij(pp,ii,jj);
             if(pp->flagslice4[q]<=0)
-            continue;
+                continue;
 
             if(hw)
-            m[WIND][q] = MAX(m[WIND][q], sqrt(mf->U10(ii,jj)*mf->U10(ii,jj) + mf->V10(ii,jj)*mf->V10(ii,jj)));
+                m[WIND][q] = std::max(m[WIND][q], sqrt(mf->U10(ii,jj)*mf->U10(ii,jj) + mf->V10(ii,jj)*mf->V10(ii,jj)));
 
             if(hp)
-            m[PA][q] = MIN(m[PA][q], mf->Pa(ii,jj));
+                m[PA][q] = std::min(m[PA][q], mf->Pa(ii,jj));
 
             if(!wet(ii,jj,q))
-            continue;
+                continue;
 
             const double e = pb->eta(ii,jj);
             const double h = pb->hp(ii,jj);
@@ -189,11 +192,11 @@ void sflow_amr::max_update(lexer *p)
                 m[TETA][q] = t;
             }
 
-            m[DEPTH][q] = MAX(m[DEPTH][q], h);
+            m[DEPTH][q] = std::max(m[DEPTH][q], h);
 
             if(u>m[SPEED][q] || m[TSPEED][q]<=0.5*un)
             {
-                m[SPEED][q] = MAX(u,m[SPEED][q]);
+                m[SPEED][q] = std::max(u,m[SPEED][q]);
                 m[TSPEED][q] = t;
             }
 
@@ -213,9 +216,9 @@ void sflow_amr::max_set(int id, long q, const double *v)
 {
     sflow_amr_patch *c = SP(id);
     if(c->mx[0].empty() || q<0 || q>=long(c->mx[0].size()))
-    return;
+        return;
     for(int k=0; k<=CLASS; ++k)
-    c->mx[k][q] = v[k];
+        c->mx[k][q] = v[k];
     if(max_device_wp && v[8]==v[8])
     {
         c->mx[WIND][q] = v[8];
@@ -227,19 +230,19 @@ void sflow_amr::max_set(int id, long q, const double *v)
 void sflow_amr::max_write(lexer *p, ghostcell *pgc, bool hw, bool hpa)
 {
     if(!max_on(p) || p->P112<=0)
-    return;
+        return;
 
     vector<int> fk;
     for(int k=0; k<nfield; ++k)
     if(k<WIND || (k==WIND && hw) || (k==PA && hpa))
-    fk.push_back(k);
+        fk.push_back(k);
 
     // the blocks of this rank
     int nw = 0;
     vector<int> ids;
     for(int id : lev[0])
     if(!SP(id)->mx[0].empty())
-    ids.push_back(id);
+        ids.push_back(id);
 
     for(int id : ids)
     {
@@ -277,7 +280,7 @@ void sflow_amr::max_write(lexer *p, ghostcell *pgc, bool hw, bool hpa)
             {
                 const int q = mlij(pp,ii,jj);
                 for(int f=0; f<nfield; ++f)
-                mv[f] = c->mx[f][q];
+                    mv[f] = c->mx[f][q];
                 sflow_print_max::outvalues(mv, c->mxst && pp->flagslice4[q]>0, ov);
                 buf[n++] = float(ov[k]);
             }
@@ -389,16 +392,16 @@ bool sflow_amr::max_point(lexer *p, double x, double y, double *v)
     {
         sflow_amr_patch *c = SP(id);
         if(c->mx[0].empty())
-        continue;
+            continue;
         int ii, jj;
         if(!find_cell(c->pp,EXT,EXT+c->nx-1,EY,EY+c->ny-1,x,y,ii,jj))
-        continue;
+            continue;
         const int q = mlij(c->pp,ii,jj);
         if(c->pp->flagslice4[q]<=0)
-        continue;
+            continue;
         double mv[nfield];
         for(int f=0; f<nfield; ++f)
-        mv[f] = c->mx[f][q];
+            mv[f] = c->mx[f][q];
         v[0] = c->b->bed(ii,jj) - p->wd;
         sflow_print_max::outvalues(mv, c->mxst, v+1);
         return true;
@@ -414,7 +417,7 @@ void sflow_amr::max_emax(lexer *p, double &e, double &x, double &y, double &t)
         sflow_amr_patch *c = SP(id);
         lexer *pp = c->pp;
         if(c->mx[0].empty() || !c->mxst)
-        continue;
+            continue;
         for(int ii=EXT; ii<EXT+c->nx; ++ii)
         for(int jj=EY; jj<EY+c->ny; ++jj)
         {
