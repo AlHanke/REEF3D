@@ -28,6 +28,7 @@ Architect: Hans Bihs
 #include"seastate_param.h"
 #include"lexer.h"
 #include"ghostcell.h"
+#include"math_util.h"
 #include<algorithm>
 #include<cmath>
 #include<cstdio>
@@ -148,9 +149,7 @@ void seastate_f::handover(lexer *p, ghostcell *pgc)
     const double dto = g.uniform ? g.dtheta : *std::min_element(g.dth.begin(),g.dth.end());
     const int nout = int(std::lround(2.0*pi/dto));
     const double t0 = g.uniform ? g.theta0 : g.theta[g.direction_bin(sp.dir*pi/180.0)];
-    double dr = std::fmod(sp.dir*pi/180.0-g.theta0,2.0*pi);
-    if(dr<0.0)
-    dr += 2.0*pi;
+    const double dr = wrap(sp.dir*pi/180.0-g.theta0,2.0*pi);
     const int m0 = g.uniform ? int(std::lround(dr/g.dtheta)) % nout : 0;
     int nh = int(std::floor(p->A761*pi/180.0/dto + 1.0e-9));
     nh = std::max(nh,1);
@@ -165,9 +164,7 @@ void seastate_f::handover(lexer *p, ghostcell *pgc)
         return mm<g.ndir ? g.sig[l]*double(N[g.bin(l,mm)]) : 0.0;
         }
 
-        double t = std::fmod(t0 + double(m)*dto,2.0*pi);
-        if(t<0.0)
-        t += 2.0*pi;
+        const double t = wrap(t0 + double(m)*dto,2.0*pi);
 
         // bracketing bin centres (periodic)
         int b = int(std::upper_bound(g.theta.begin(),g.theta.end(),t) - g.theta.begin());
@@ -347,9 +344,7 @@ void seastate_f::spcout_ini(lexer *p, ghostcell *pgc)
     out<<setw(6)<<g.ndir<<"                                  number of directions"<<endl;
         for(int m=0; m<g.ndir; ++m)
         {
-        double d = std::fmod(g.theta[m]*180.0/pi,360.0);
-        if(d<0.0)
-        d += 360.0;
+        const double d = wrap(g.theta[m]*180.0/pi,360.0);
         out<<"   "<<d<<endl;
         }
     out<<"QUANT"<<endl;

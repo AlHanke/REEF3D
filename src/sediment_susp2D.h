@@ -122,7 +122,6 @@ private:
     
     // the inflow concentration (S 124 or the time series of S 129 2)
     const sediment_inflow *pin = nullptr;
-    static double minmod(double, double);
     
     slice1 Fx,Gx;
     slice2 Fy,Gy;

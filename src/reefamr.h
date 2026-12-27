@@ -27,6 +27,7 @@ Author: Hans Bihs
 #include"amr_load.h"
 #include"bc_zone.h"
 #include"background_state.h"
+#include"math_util.h"
 #include<vector>
 #include<array>
 #include<cstddef>
@@ -1065,7 +1066,7 @@ protected:
     int EY = 0;
     int ysh(int l) const { return l*sy; }                                           // y shift from level 0 to level l
     int ychild(int J) const { return J<<sy; }                                       // first child in y of cell J
-    int yparent(int J) const { return (J>=0) ? (J>>sy) : -(((-J)-1)>>sy)-1; }        // parent in y of cell J
+    int yparent(int J) const { return fsh(J,sy); }        // parent in y of cell J
     int fr1(int side) const { return (sy==0 && side<2) ? 0 : 1; }                    // the second fine face of a coarse face
                                                                                      // along a patch side (r+fr1): r itself
                                                                                      // on the -x/+x sides of a 2D grid

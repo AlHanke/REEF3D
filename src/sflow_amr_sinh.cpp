@@ -91,7 +91,7 @@ void sflow_amr::si_nh_solve(lexer *p, ghostcell *pgc, rsi_result &res)
                 continue;
 
                 const int I = ii-EXT+P0->I0, J = jj-EY+P0->J0;
-                const int Ip = (I>=0) ? (I>>1) : -(((-I)-1)>>1)-1, Jp = yparent(J);
+                const int Ip = fsh(I,1), Jp = yparent(J);
 
                 for(int gp : lev[lp])
                 {

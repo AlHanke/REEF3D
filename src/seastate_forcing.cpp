@@ -24,6 +24,7 @@ Architect: Hans Bihs
 #include"seastate_forcing.h"
 #include"seastate_swan_spc.h"
 #include"seastate_grid.h"
+#include"math_util.h"
 #include<algorithm>
 #include<cmath>
 #include<numeric>
@@ -220,9 +221,7 @@ bool seastate_spc_series::open(const std::string &file_, const seastate_grid &g_
     {
     if(nautical)
     d = 270.0 - d;
-    d = std::fmod(d,360.0);
-    if(d<0.0)
-    d += 360.0;
+    d = wrap(d,360.0);
     }
 
     order.resize(dir.size());

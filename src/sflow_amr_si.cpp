@@ -31,6 +31,7 @@ Architect: Hans Bihs
 #include"si_eta2D.h"
 #include"lexer.h"
 #include"cell_index.h"
+#include"math_util.h"
 #include"fdm2D.h"
 #include"ghostcell.h"
 #include<cmath>
@@ -57,16 +58,6 @@ Architect: Hans Bihs
 //    si_end_cells                    WL, cells, relaxation zones
 //    restriction                     the covered cells take the mean of their children (WL, UH, VH, flags)
 //  One global time step: the advective limit over the cells of all grids (si_timestep).  Not with subcycling (G 7 1).
-
-namespace
-{
-inline double mmod(double a, double b)
-{
-    if(a*b<=0.0)
-    return 0.0;
-    return fabs(a)<fabs(b)?a:b;
-}
-}
 
 void sflow_amr::si_attach(sflow_momentum_SI *m)
 {

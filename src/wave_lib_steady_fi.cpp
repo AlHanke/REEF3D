@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"wave_lib_steady_fi.h"
+#include"math_util.h"
 #include<cmath>
 #include<algorithm>
 
@@ -131,10 +132,7 @@ double wave_lib_steady_fi::fi(double s, double z, double t) const
     return 0.0;
 
     // position in the wave at t0, in [0, L)
-    double xi = fmod(s - c*(t - t0), L);
-
-    if(xi<0.0)
-    xi += L;
+    const double xi = wrap(s - c*(t - t0), L);
 
     // levels: cubic in z, clamped to the table
     z = std::min(std::max(z,zb),zt);

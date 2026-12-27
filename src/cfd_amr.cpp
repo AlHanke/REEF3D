@@ -24,6 +24,7 @@ Architect: Hans Bihs
 #include<unordered_map>
 #include"cfd_airband_dt.h"
 #include"cell_index.h"
+#include"math_util.h"
 #include"cfd_amr.h"
 #include"pic_f_amr.h"
 #include"cfd_amr_column.h"
@@ -997,10 +998,7 @@ double cfd_amr::cell_slope(field &f, int g, const int *s, int d, int mode)
     return 0.5*(dl+dr);
 
     // MC limiter
-    if(dl*dr<=0.0)
-    return 0.0;
-    const double sg = dl>0.0 ? 1.0 : -1.0;
-    return sg*MIN(MIN(2.0*fabs(dl),2.0*fabs(dr)),0.5*fabs(dl+dr));
+    return mc(dl,dr);
 }
 
 // value of a cell (or the face of the cell in direction type) of level l from the parent cell s of
@@ -1085,10 +1083,8 @@ void cfd_amr::fill(int l, vector<fspec> &fs, bool siblings_only, int maxdepth)
         const double dr = V[q+st] - c0;
         if(mode==0)
         return 0.5*(dl+dr);
-        if(dl*dr<=0.0)
-        return 0.0;
-        const double sg = dl>0.0 ? 1.0 : -1.0;
-        return sg*MIN(MIN(2.0*fabs(dl),2.0*fabs(dr)),0.5*fabs(dl+dr));
+
+        return mc(dl,dr);
     };
 
     fill_run(l,nv,

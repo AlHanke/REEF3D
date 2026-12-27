@@ -38,6 +38,7 @@ Architect: Hans Bihs
 #include"sliceint4.h"
 #include"lexer.h"
 #include"cell_index.h"
+#include"math_util.h"
 #include"ghostcell.h"
 #include"reefckpt.h"
 #include<algorithm>
@@ -51,19 +52,6 @@ Architect: Hans Bihs
 #include<mpi.h>
 #include<sys/stat.h>
 #include<sys/types.h>
-
-namespace
-{
-// floor(a/2^l) for negative a as well
-inline int fsh(int a, int l) { return (a>=0) ? (a>>l) : -(((-a)-1)>>l)-1; }
-
-inline double mmod(double a, double b)
-{
-    if(a*b<=0.0)
-    return 0.0;
-    return (std::fabs(a)<std::fabs(b)) ? a : b;
-}
-}
 
 seastate_amr::seastate_amr(lexer *p, ghostcell *pgc) : reefamr(p,pgc), p0(p), nbin(0), nsig(0), fills(0), sweeps(0)
 {

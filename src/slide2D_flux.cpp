@@ -24,6 +24,7 @@ Author: Hans Bihs
 #include"lexer.h"
 #include"fdm2D.h"
 #include"cell_index.h"
+#include"math_util.h"
 #include<cmath>
 
 // Fluxes of the slide layer: MUSCL (minmod) of h, eta_s = z_b + h, u, v; hydrostatic reconstruction at the faces
@@ -36,14 +37,6 @@ struct face_state
 {
     double h, z, u, v;     // depth, bed, normal and tangential velocity at the face
 };
-}
-
-double slide2D::minmod(double a, double b)
-{
-    if(a*b<=0.0)
-    return 0.0;
-
-    return fabs(a)<fabs(b) ? a : b;
 }
 
 double slide2D::vel(slice &H, slice &Q, int ii, int jj)
@@ -109,8 +102,8 @@ void slide2D::flux_x(lexer *p, slice &H, slice &QX, slice &QY)
         const double hm = H(ii-1,jj), hp = H(ii+1,jj);
         const double em = hm + zb(ii-1,jj), ep = hp + zb(ii+1,jj), ec = hc + zc;
 
-        const double sh = minmod((hp-hc)/dp, (hc-hm)/dm);
-        const double se = minmod((ep-ec)/dp, (ec-em)/dm);
+        const double sh = mmod((hp-hc)/dp, (hc-hm)/dm);
+        const double se = mmod((ep-ec)/dp, (ec-em)/dm);
 
         f.h = MAX(hc + hd*sh, 0.0);
         f.z = ec + hd*se - f.h;
@@ -118,8 +111,8 @@ void slide2D::flux_x(lexer *p, slice &H, slice &QX, slice &QY)
         // velocities: limited only between wet cells
         if(hm>hmin && hp>hmin)
         {
-        f.u = uc + hd*minmod((vel(H,QX,ii+1,jj)-uc)/dp, (uc-vel(H,QX,ii-1,jj))/dm);
-        f.v = vc + hd*minmod((vel(H,QY,ii+1,jj)-vc)/dp, (vc-vel(H,QY,ii-1,jj))/dm);
+        f.u = uc + hd*mmod((vel(H,QX,ii+1,jj)-uc)/dp, (uc-vel(H,QX,ii-1,jj))/dm);
+        f.v = vc + hd*mmod((vel(H,QY,ii+1,jj)-vc)/dp, (vc-vel(H,QY,ii-1,jj))/dm);
         }
 
         return f;
@@ -247,16 +240,16 @@ void slide2D::flux_y(lexer *p, slice &H, slice &QX, slice &QY)
         const double hm = H(ii,jj-1), hp = H(ii,jj+1);
         const double em = hm + zb(ii,jj-1), ep = hp + zb(ii,jj+1), ec = hc + zc;
 
-        const double sh = minmod((hp-hc)/dp, (hc-hm)/dm);
-        const double se = minmod((ep-ec)/dp, (ec-em)/dm);
+        const double sh = mmod((hp-hc)/dp, (hc-hm)/dm);
+        const double se = mmod((ep-ec)/dp, (ec-em)/dm);
 
         f.h = MAX(hc + hd*sh, 0.0);
         f.z = ec + hd*se - f.h;
 
         if(hm>hmin && hp>hmin)
         {
-        f.u = uc + hd*minmod((vel(H,QY,ii,jj+1)-uc)/dp, (uc-vel(H,QY,ii,jj-1))/dm);
-        f.v = vc + hd*minmod((vel(H,QX,ii,jj+1)-vc)/dp, (vc-vel(H,QX,ii,jj-1))/dm);
+        f.u = uc + hd*mmod((vel(H,QY,ii,jj+1)-uc)/dp, (uc-vel(H,QY,ii,jj-1))/dm);
+        f.v = vc + hd*mmod((vel(H,QX,ii,jj+1)-vc)/dp, (vc-vel(H,QX,ii,jj-1))/dm);
         }
 
         return f;

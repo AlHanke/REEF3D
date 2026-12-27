@@ -25,6 +25,7 @@ Author: Hans Bihs
 #include"nhflow_momentum_func.h"
 #include"lexer.h"
 #include"cell_index.h"
+#include"math_util.h"
 #include"fdm_nhf.h"
 #include"ghostcell.h"
 #include"nhflow_kepsilon_IM1.h"
@@ -69,16 +70,6 @@ using namespace nhflow_amr_detail;
 // time, as level 0 for the patches without subcycling).  After the two steps of level l+1 the levels above l are
 // restricted into the covered cells of level l and the cells around them filled again (sub_sync).  The time step
 // of the model of a patch is that of its level.
-
-namespace
-{
-inline double tmmod(double a, double b)
-{
-    if(a*b<=0.0)
-    return 0.0;
-    return fabs(a)<fabs(b) ? a : b;
-}
-}
 
 constexpr int NTF = 5;     // fields: k, epsilon/omega, EV, EV0, d->KIN
 
@@ -411,9 +402,9 @@ void nhflow_amr::turb_fill(ghostcell *pgc, int l)
                              const double c = a[cijk(q,f.si,f.sj,k)];
                              double sx = 0.0, sy = 0.0;
                              if(ex)
-                             sx = tmmod(a[cijk(q,f.si+1,f.sj,k)]-c,c-a[cijk(q,f.si-1,f.sj,k)]);
+                             sx = mmod(a[cijk(q,f.si+1,f.sj,k)]-c,c-a[cijk(q,f.si-1,f.sj,k)]);
                              if(ey)
-                             sy = tmmod(a[cijk(q,f.si,f.sj+1,k)]-c,c-a[cijk(q,f.si,f.sj-1,k)]);
+                             sy = mmod(a[cijk(q,f.si,f.sj+1,k)]-c,c-a[cijk(q,f.si,f.sj-1,k)]);
                              uc[k] = c + 0.25*f.ox*sx + 0.25*f.oy*sy;
                          }
                          vcell(q,&uc[0],Kc,K/Kc,&v[m*K]);
@@ -549,9 +540,9 @@ void nhflow_amr::turb_regrid(ghostcell *pgc, int l, vector<reefamr_patch*> &oldP
                               const double c = f[cijk(q,B.ic,B.jc,k)];
                               double sx = 0.0, sy = 0.0;
                               if(ex)
-                              sx = tmmod(f[cijk(q,B.ic+1,B.jc,k)]-c,c-f[cijk(q,B.ic-1,B.jc,k)]);
+                              sx = mmod(f[cijk(q,B.ic+1,B.jc,k)]-c,c-f[cijk(q,B.ic-1,B.jc,k)]);
                               if(ey)
-                              sy = tmmod(f[cijk(q,B.ic,B.jc+1,k)]-c,c-f[cijk(q,B.ic,B.jc-1,k)]);
+                              sy = mmod(f[cijk(q,B.ic,B.jc+1,k)]-c,c-f[cijk(q,B.ic,B.jc-1,k)]);
                               uc[k] = c + 0.25*(a==0?-1:1)*sx + 0.25*(b==0?-1:1)*sy;
                           }
                           vcell(q,&uc[0],Kc,K/Kc,&v[((2*a+b)*NTF+m)*K]);

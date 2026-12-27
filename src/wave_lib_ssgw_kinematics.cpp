@@ -32,13 +32,14 @@ with wave_eta/wave_fi, which propagate with c_e as well.
 --------------------------------------------------------------------*/
 
 #include"wave_lib_ssgw.h"
+#include"math_util.h"
 #include<algorithm>
 
 double wave_lib_ssgw::waveFrameX(double x, double t)
 {
     // periodic position in the wave frame, xi in [-L/2, L/2)
     double Lw = ParameterValue.waveLength;
-    double xi = modulo(x - ParameterValue.phaseVelocity*t, Lw);
+    double xi = wrap(x - ParameterValue.phaseVelocity*t, Lw);
 
     if(xi>=0.5*Lw)
     xi -= Lw;

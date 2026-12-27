@@ -23,6 +23,7 @@ Author: Hans Bihs
 #include"reefamr.h"
 #include"lexer.h"
 #include"cell_index.h"
+#include"math_util.h"
 #include"ghostcell.h"
 #include"geo_mesh.h"
 #include"ioflow_amr_block.h"
@@ -37,12 +38,6 @@ Author: Hans Bihs
 // of the level-0 cells.  A cell beyond a face is found in the neighbour block (two hops at most:
 // corners of four blocks); cells no interface reaches are outside the domain (walls).
 // Velocities are Cartesian components, so the filled values need no rotation.
-
-namespace
-{
-// floor(a/2^l) for negative a as well
-inline int fsh(int a, int l) { return (a>=0) ? (a>>l) : -(((-a)-1)>>l)-1; }
-}
 
 void reefamr::block_own(int l, int b, int I, int J, int &i, int &j) const
 {

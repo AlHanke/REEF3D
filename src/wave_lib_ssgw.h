@@ -87,7 +87,6 @@ private:
     bool resizing();
     void defineInput2Iteration(double k, double d, double H);
     void PetviashviliIteration();
-    double modulo(double, double);
     
     // interior kinematics (NHFLOW/CFD): wave_lib_ssgw_kinematics.cpp
     void buildVelocityTable();

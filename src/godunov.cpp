@@ -27,6 +27,7 @@ Architect: Hans Bihs
 #include"field.h"
 #include"interface_width.h"
 #include"cfd_airband_dt.h"
+#include"math_util.h"
 #include<cmath>
 #include<algorithm>
 
@@ -36,16 +37,6 @@ godunov::godunov(lexer *p)
 
 godunov::~godunov()
 {
-}
-
-// monotonised central limiter of the two one-sided slopes
-double godunov::mc(double dl, double dr)
-{
-    if(dl*dr<=0.0)
-    return 0.0;
-
-    const double s = (dl>0.0) ? 1.0 : -1.0;
-    return s*std::min(std::min(2.0*fabs(dl),2.0*fabs(dr)),0.5*fabs(dl+dr));
 }
 
 // the centre of the control volume idx of the variable ipol in direction d (the velocities on the

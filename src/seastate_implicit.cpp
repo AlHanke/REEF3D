@@ -34,6 +34,7 @@ Architect: Hans Bihs
 #include"slice.h"
 #include"lexer.h"
 #include"ghostcell.h"
+#include"math_util.h"
 #include<algorithm>
 #include<atomic>
 #include<chrono>
@@ -2862,15 +2863,11 @@ void seastate_implicit::cell(lexer *p, fdm_seastate *e, int q, int ci, int cj, c
 
         auto ninterp = [&](double t)
         {
-            t = std::fmod(t,pi2);
-            if(t<0.0)
-            t += pi2;
+            t = wrap(t,pi2);
             // compact sector (A 717): directions from theta0 on, nothing outside the sector
             if(!g.periodic)
             {
-            double d = std::fmod(t-g.theta0,pi2);
-            if(d<0.0)
-            d += pi2;
+            const double d = wrap(t-g.theta0,pi2);
             const double x = d/g.dtheta;
             if(x>double(ndir-1))
             return 0.0;

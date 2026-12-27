@@ -28,6 +28,7 @@ Author: Hans Bihs
 #include"ks_map.h"
 #include"lexer.h"
 #include"cell_index.h"
+#include"math_util.h"
 #include"bc_zone.h"
 #include"fdm_nhf.h"
 #include"ghostcell.h"
@@ -71,16 +72,6 @@ Author: Hans Bihs
 #include<sys/stat.h>
 
 using namespace nhflow_amr_detail;
-
-namespace
-{
-inline double mmod(double a, double b)
-{
-    if(a*b<=0.0)
-    return 0.0;
-    return fabs(a)<fabs(b) ? a : b;
-}
-}
 
 nhflow_amr::nhflow_amr(lexer *p, fdm_nhf *d, ghostcell *pgc, nhflow_momentum *pmom, nhflow_convection *pconv, nhflow_timestep *pstep,
                        sixdof *p6dof)

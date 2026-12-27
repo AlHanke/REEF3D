@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"seastate_grid.h"
+#include"math_util.h"
 #include<algorithm>
 #include<cmath>
 
@@ -131,13 +132,7 @@ void seastate_grid::sector(double th1, double th2, int k)
     if(k<=1 || ndir==0)
     return;
 
-    auto wrap = [&](double a)
-    {
-        a = std::fmod(a,2.0*pi);
-        return (a<0.0) ? a+2.0*pi : a;
-    };
-
-    const double width = wrap(th2-th1);
+    const double width = wrap(th2-th1,2.0*pi);
 
     if(!(width>0.0))
     {
@@ -152,12 +147,12 @@ void seastate_grid::sector(double th1, double th2, int k)
     {
     const double t = theta[m];
 
-        if(wrap(t-th1)<=width)
+        if(wrap(t-th1,2.0*pi)<=width)
         for(int n=0; n<k; ++n)
         {
         const double a = t - 0.5*dtheta + dtheta*double(n)/double(k);
         const double b = t - 0.5*dtheta + dtheta*double(n+1)/double(k);
-        c.push_back(wrap(0.5*(a+b)));
+        c.push_back(wrap(0.5*(a+b),2.0*pi));
         lo.push_back(a);
         hi.push_back(b);
         }
@@ -207,16 +202,15 @@ void seastate_grid::sector(double th1, double th2, int k)
 bool seastate_grid::computational_sector(double th1, double th2)
 {
     const double pi = 3.14159265358979323846;
-    auto wrap = [&](double a) {a = std::fmod(a,2.0*pi); return a<0.0 ? a+2.0*pi : a;};
 
-    const double a = wrap(th1);
-    double w = wrap(th2) - a;
+    const double a = wrap(th1,2.0*pi);
+    double w = wrap(th2,2.0*pi) - a;
     if(w<=0.0)
     w += 2.0*pi;
 
     act.assign(ndir,0);
     for(int m=0; m<ndir; ++m)
-    if(wrap(theta[m]-a)<=w+1.0e-9)
+    if(wrap(theta[m]-a,2.0*pi)<=w+1.0e-9)
     act[m] = 1;
 
     // the active directions of each quadrant: one contiguous range
@@ -310,9 +304,7 @@ int seastate_grid::direction_bin(double th) const
 {
     const double pi = 3.14159265358979323846;
 
-    double t = std::fmod(th,2.0*pi);
-    if(t<0.0)
-    t += 2.0*pi;
+    const double t = wrap(th,2.0*pi);
 
     if(uniform && periodic)
     return int(std::lround(t/dtheta))%ndir;
@@ -320,9 +312,7 @@ int seastate_grid::direction_bin(double th) const
     // compact sector (A 717): the nearest direction of the sector
     if(uniform)
     {
-    double d = std::fmod(t-theta0,2.0*pi);
-    if(d<0.0)
-    d += 2.0*pi;
+    const double d = wrap(t-theta0,2.0*pi);
     const int m = int(std::lround(d/dtheta));
     if(m<ndir)
     return m;

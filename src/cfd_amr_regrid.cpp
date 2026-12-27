@@ -31,6 +31,7 @@ Architect: Hans Bihs
 #include"pjm_corr.h"
 #include"turbulence.h"
 #include"cfd_amr_6dof.h"
+#include"math_util.h"
 #include<cmath>
 #include<iostream>
 #include<iomanip>

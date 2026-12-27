@@ -26,6 +26,7 @@ Author: Hans Bihs
 #include"sediment_exner.h"
 #include"lexer.h"
 #include"cell_index.h"
+#include"math_util.h"
 #include"fdm2D.h"
 #include"ghostcell.h"
 #include"reefamr_sed.h"
@@ -47,13 +48,6 @@ Author: Hans Bihs
 
 namespace
 {
-inline double mmod(double a, double b)
-{
-    if(a*b<=0.0)
-    return 0.0;
-    return fabs(a)<fabs(b)?a:b;
-}
-
 // weights of the 2x2 children (i0+a, j0+b), order (0,0) (1,0) (0,1) (1,1): their areas over the sum
 inline void cw4(const lexer *q, int i0, int j0, double *w)
 {

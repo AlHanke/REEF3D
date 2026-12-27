@@ -22,6 +22,7 @@ Architect: Hans Bihs
 
 #include"seastate_swan_spc.h"
 #include"seastate_grid.h"
+#include"math_util.h"
 #include<algorithm>
 #include<cmath>
 #include<fstream>
@@ -329,9 +330,7 @@ bool seastate_swan_spc::read(const std::string &file, std::string &error, const 
     {
     if(nautical)
     d = 270.0 - d;
-    d = std::fmod(d,360.0);
-    if(d<0.0)
-    d += 360.0;
+    d = wrap(d,360.0);
     }
 
     std::vector<size_t> o(nd);
@@ -402,9 +401,7 @@ void seastate_swan_spc::to_grid(const seastate_grid &g, std::vector<float> &N) c
         for(int m=0; m<g.ndir; ++m)
         {
         // a compact computational sector (A 717) may hold directions beyond 2 pi
-        double th = std::fmod(g.theta[m]*180.0/pi,360.0);
-        if(th<0.0)
-        th += 360.0;
+        const double th = wrap(g.theta[m]*180.0/pi,360.0);
 
         // periodic bracket in direction
         size_t b = std::upper_bound(dir.begin(),dir.end(),th) - dir.begin();

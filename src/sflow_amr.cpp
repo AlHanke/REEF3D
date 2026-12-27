@@ -31,6 +31,7 @@ Author: Hans Bihs
 #include"sflow_boussinesq.h"
 #include"lexer.h"
 #include"cell_index.h"
+#include"math_util.h"
 #include"fdm2D.h"
 #include"ghostcell.h"
 #include"lagoon_output.h"
@@ -66,19 +67,6 @@ Author: Hans Bihs
 #include<cstdio>
 #include<sys/stat.h>
 #include<sys/types.h>
-
-namespace
-{
-// floor(a/2^l) for negative a as well
-inline int fsh(int a, int l) { return (a>=0) ? (a>>l) : -(((-a)-1)>>l)-1; }
-
-inline double mmod(double a, double b)
-{
-    if(a*b<=0.0)
-    return 0.0;
-    return fabs(a)<fabs(b)?a:b;
-}
-}
 
 sflow_amr::sflow_amr(lexer *p, fdm2D *b, ghostcell *pgc, patchBC_interface *ppBC, sixdof *pp6dof, ioflow *ppflow,
                      sflow_HLL *pphll, sflow_momentum_RK3 *ppmom) : reefamr(p,pgc), eps(1.0e-6)

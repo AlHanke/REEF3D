@@ -26,6 +26,7 @@ Author: Hans Bihs
 #include"fdm2D.h"
 #include"ghostcell.h"
 #include"cell_index.h"
+#include<algorithm>
 
 sflow_amr_ship::sflow_amr_ship(lexer *p) : press(p), draft(p), press_n(p), press_r(p)
 {
@@ -187,15 +188,11 @@ void sflow_amr_ship::jsource2D(lexer *p, fdm2D *b, ghostcell *pgc)
 #include"sflow_amr.h"
 #include"6DOF_obj.h"
 #include"sflow_momentum_RK3.h"
+#include"math_util.h"
 #include<algorithm>
 #include<mpi.h>
 #include<cmath>
 #include<cassert>
-
-namespace
-{
-inline int fsh_s(int a, int l) { return (a>=0) ? (a>>l) : -(((-a)-1)>>l)-1; }
-}
 
 // the level-0 body level set at the centre of patch cell (ii,jj): bilinear from the level-0 cells
 double sflow_amr::fs0_at(sflow_amr_patch &c, int ii, int jj)
@@ -213,8 +210,8 @@ double sflow_amr::fs0_at(sflow_amr_patch &c, int ii, int jj)
     const int ilo = p0->imin, ihi = p0->imin+p0->imax-1;
     const int jlo = p0->jmin, jhi = p0->jmin+p0->jmax-1;
 
-    int ka = fsh_s(ii-EXT+c.I0,l) - O0i;
-    int la = fsh_s(jj-EY+c.J0,l) - O0j;
+    int ka = fsh(ii-EXT+c.I0,l) - O0i;
+    int la = fsh(jj-EY+c.J0,l) - O0j;
     if(x < p0->XP[ka+marge]) --ka;
     if(y < p0->YP[la+marge]) --la;
     int kb = ka+1, lb = la+1;
@@ -1146,22 +1143,16 @@ void sflow_amr::ship_level(int l, double t, bool withpress)
 // G 40 with the body: the level-0 level set around the placed patches (fs0_at on another rank)
 // ---------------------------------------------------------------------------------------------
 
-namespace
-{
-// the level-0 cells a rank holds in its arrays, in global indices: the interior and the ghost cells
-inline int clampi(int v, int a, int b) { return v<a ? a : (v>b ? b : v); }
-}
-
 // the global level-0 box fs0_at reads for the cells of patch c (all cells of its arrays): the parent
 // columns and rows of the cells, one more on each side
 void sflow_amr::fs0_range(sflow_amr_patch &c, int &i0, int &i1, int &j0, int &j1)
 {
     lexer *pp = c.pp;
     const int l = c.lev;
-    i0 = fsh_s(pp->imin-EXT+c.I0,l) - 1;
-    i1 = fsh_s(pp->imin+pp->imax-1-EXT+c.I0,l) + 1;
-    j0 = fsh_s(pp->jmin-EY+c.J0,l) - 1;
-    j1 = fsh_s(pp->jmin+pp->jmax-1-EY+c.J0,l) + 1;
+    i0 = fsh(pp->imin-EXT+c.I0,l) - 1;
+    i1 = fsh(pp->imin+pp->imax-1-EXT+c.I0,l) + 1;
+    j0 = fsh(pp->jmin-EY+c.J0,l) - 1;
+    j1 = fsh(pp->jmin+pp->jmax-1-EY+c.J0,l) + 1;
 }
 
 // collective: every rank asks for the boxes of its level-l patches (l<0: all), the ranks that hold the
@@ -1213,8 +1204,8 @@ void sflow_amr::ship_fs_exchange(int l)
         for(int I=i0; I<=i1; ++I)
         for(int J=j0; J<=j1; ++J)
         {
-            const int Ig = clampi(I,glo,ghi), Jg = clampi(J,gjlo,gjhi);
-            const int Io = clampi(Ig,0,GNX-1), Jo = clampi(Jg,0,GNY-1);
+            const int Ig = std::clamp(I,glo,ghi), Jg = std::clamp(J,gjlo,gjhi);
+            const int Io = std::clamp(Ig,0,GNX-1), Jo = std::clamp(Jg,0,GNY-1);
             if(Io<O0i || Io>=O0i+NX0 || Jo<O0j || Jo>=O0j+NY0)
             continue;
             const int ia = Ig-O0i, ja = Jg-O0j;
@@ -1268,16 +1259,16 @@ double sflow_amr::fs0_place(sflow_amr_patch &c, int ii, int jj)
     const int glo = p0->imin, ghi = GNX-1 + (p0->imin+p0->imax-NX0);
     const int gjlo = p0->jmin, gjhi = GNY-1 + (p0->jmin+p0->jmax-NY0);
     const int nj = B.j1-B.j0+1;
-    auto bi = [&](int I) { return clampi(clampi(I,glo,ghi),B.i0,B.i1) - B.i0; };
-    auto bj = [&](int J) { return clampi(clampi(J,gjlo,gjhi),B.j0,B.j1) - B.j0; };
+    auto bi = [&](int I) { return std::clamp(std::clamp(I,glo,ghi),B.i0,B.i1) - B.i0; };
+    auto bj = [&](int J) { return std::clamp(std::clamp(J,gjlo,gjhi),B.j0,B.j1) - B.j0; };
 
-    int ka = fsh_s(ii-EXT+c.I0,l);
-    int la = fsh_s(jj-EY+c.J0,l);
+    int ka = fsh(ii-EXT+c.I0,l);
+    int la = fsh(jj-EY+c.J0,l);
     if(x < B.x[bi(ka)]) --ka;
     if(y < B.y[bj(la)]) --la;
     int kb = ka+1, lb = la+1;
-    ka = clampi(ka,glo,ghi); kb = clampi(kb,glo,ghi);
-    la = clampi(la,gjlo,gjhi); lb = clampi(lb,gjlo,gjhi);
+    ka = std::clamp(ka,glo,ghi); kb = std::clamp(kb,glo,ghi);
+    la = std::clamp(la,gjlo,gjhi); lb = std::clamp(lb,gjlo,gjhi);
 
     const double xa = B.x[bi(ka)], xb = B.x[bi(kb)], ya = B.y[bj(la)], yb = B.y[bj(lb)];
     double wx = (kb==ka) ? 0.0 : (x-xa)/(xb-xa);

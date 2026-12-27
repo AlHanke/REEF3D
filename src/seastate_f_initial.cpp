@@ -29,6 +29,7 @@ Architect: Hans Bihs
 #include"wave_lib_spectrum.h"
 #include"lexer.h"
 #include"ghostcell.h"
+#include"math_util.h"
 #include<algorithm>
 #include<functional>
 #include<cmath>
@@ -119,9 +120,7 @@ void seastate_f::parametric_spectrum(lexer *p, ghostcell *pgc, const seastate_gr
     const double main = p->B131*pi/180.0;
 
     // nearest direction bin of the main direction
-    double mw = std::fmod(main,2.0*pi);
-    if(mw<0.0)
-    mw += 2.0*pi;
+    const double mw = wrap(main,2.0*pi);
     const int mmain = g.direction_bin(mw);
 
     N.assign(g.nbin,0.0f);
@@ -187,9 +186,7 @@ void seastate_f::parametric_spectrum(lexer *p, ghostcell *pgc, const seastate_gr
             // compact computational sector (A 717): no energy if the main direction lies outside the sector
             if(g.compact)
             {
-            double d = std::fmod(mw-g.theta0,2.0*pi);
-            if(d<0.0)
-            d += 2.0*pi;
+            const double d = wrap(mw-g.theta0,2.0*pi);
             const int nfull = int(std::lround(2.0*pi/g.dtheta));
             if(int(std::lround(d/g.dtheta))%nfull>=g.ndir)
             D[mmain] = 0.0;

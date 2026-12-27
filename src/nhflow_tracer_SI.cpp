@@ -29,6 +29,7 @@ Architect: Hans Bihs
 #include"fdm_nhf.h"
 #include"ghostcell.h"
 #include"cell_index.h"
+#include"math_util.h"
 #include<cmath>
 #include<cstring>
 #include<iomanip>
@@ -293,16 +294,17 @@ double nhflow_tracer_SI::lim(double a, double b) const
 {
     // limited slope from the upwind difference a and the downwind difference b (both along the flow):
     // van Leer (A 609 2) or monotonised central (A 609 3); 0 at an extremum
-    if(a*b<=0.0)
-    return 0.0;
 
     if(scheme==3)
     {
-    const double s = a>0.0 ? 1.0 : -1.0;
-    return s*fmin(fmin(2.0*fabs(a),2.0*fabs(b)),0.5*fabs(a+b));
+        return mc(a,b);
     }
+    else
+    {
+        if(a*b<=0.0) return 0.0;
 
-    return 2.0*a*b/(a+b);
+        return 2.0*a*b/(a+b);
+    }
 }
 
 // the value of tracer mm on face (ii,jj) (dir 1: i+1/2, dir 2: j+1/2) in layer kk with the transport T

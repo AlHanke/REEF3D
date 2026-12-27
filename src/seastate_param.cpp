@@ -22,6 +22,7 @@ Architect: Hans Bihs
 
 #include"seastate_param.h"
 #include"seastate_grid.h"
+#include"math_util.h"
 #include<cmath>
 
 void seastate_param::compute(const seastate_grid &g, const float *N)
@@ -78,9 +79,7 @@ void seastate_param::compute(const seastate_grid &g, const float *N)
     Tm10 = 2.0*pi*mm1/m0;
     Tp   = lpeak>=0 ? 2.0*pi/g.sig[lpeak] : 0.0;
 
-    dir = std::atan2(b,a)*180.0/pi;
-    if(dir<0.0)
-    dir += 360.0;
+    dir = wrap(std::atan2(b,a)*180.0/pi,360.0);
 
     const double r = std::sqrt(a*a + b*b)/m0;
     spread = std::sqrt(std::fmax(2.0*(1.0 - r),0.0))*180.0/pi;

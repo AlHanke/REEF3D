@@ -29,6 +29,7 @@ Author: Hans Bihs
 #include"ghostcell.h"
 #include"increment.h"
 #include"reefckpt.h"
+#include"math_util.h"
 #include<cmath>
 #include<fstream>
 #include<iostream>
@@ -57,9 +58,7 @@ void astro(double days, double &s, double &h, double &pp, double &N, double &T)
     h = 280.4665 + 36000.7698*c;
     pp = 83.3532 + 4069.0137*c;
     N = 125.0445 - 1934.1363*c;
-    double ut = std::fmod(days + 0.5, 1.0);
-    if(ut<0.0)
-    ut += 1.0;
+    const double ut = wrap(days + 0.5, 1.0);
     T = 360.0*ut;
 }
 
@@ -596,22 +595,14 @@ void nhflow_longrun::write(lexer *p, ghostcell *pgc)
                 const double au = xu[1+2*k], bu = xu[2+2*k];
                 const double av = xv[1+2*k], bv = xv[2+2*k];
 
-                double pha = atan2(be,ae)*180.0/M_PI;
-                if(pha<0.0)
-                pha += 360.0;
-
                 // rotary components of (u + i v): anticlockwise wp, clockwise wm
                 const double wpr = 0.5*(au+bv), wpi = 0.5*(av-bu);
                 const double wmr = 0.5*(au-bv), wmi = 0.5*(av+bu);
                 const double ap = sqrt(wpr*wpr+wpi*wpi), am = sqrt(wmr*wmr+wmi*wmi);
-                double inc = 0.5*(atan2(wpi,wpr) + atan2(wmi,wmr))*180.0/M_PI;
-                while(inc<0.0) inc += 180.0;
-                while(inc>=180.0) inc -= 180.0;
+                const double inc = wrap(0.5*(atan2(wpi,wpr) + atan2(wmi,wmr))*180.0/M_PI, 180.0);
 
                 // P 162: H = A/f, G = g + V0 + u
-                pha = std::fmod(pha + nvu[k], 360.0);
-                if(pha<0.0)
-                pha += 360.0;
+                const double pha = wrap(atan2(be,ae)*180.0/M_PI + nvu[k], 360.0);
 
                 (*fc[5*k])[o] = sqrt(ae*ae+be*be)/nf[k];
                 (*fc[5*k+1])[o] = pha;

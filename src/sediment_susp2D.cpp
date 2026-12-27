@@ -30,6 +30,7 @@ Architect: Hans Bihs
 #include"lexer.h"
 #include"fdm2D.h"
 #include"ghostcell.h"
+#include"math_util.h"
 #include<cmath>
 #include<iomanip>
 
@@ -58,14 +59,6 @@ void sediment_susp2D::ini(lexer *p, fdm2D *b, ghostcell *pgc, sediment_fdm *s)
     }
     
     s->edrate = &rate;
-}
-
-double sediment_susp2D::minmod(double a, double b)
-{
-    if(a*b<=0.0)
-    return 0.0;
-    
-    return (fabs(a)<fabs(b)) ? a : b;
 }
 
 double sediment_susp2D::cin(lexer *p, int ii, int jj)
@@ -327,7 +320,7 @@ void sediment_susp2D::advection(lexer *p, fdm2D *b, ghostcell *pgc, sediment_fdm
         if(edgeW)
         Cf = cin(p,i+1,j);
         else
-        Cf = C(i,j) + muscl*0.5*minmod(C(i,j)-C(i-1,j), C(i+1,j)-C(i,j));
+        Cf = C(i,j) + muscl*0.5*mmod(C(i,j)-C(i-1,j), C(i+1,j)-C(i,j));
         }
         
         if(q<0.0)
@@ -335,7 +328,7 @@ void sediment_susp2D::advection(lexer *p, fdm2D *b, ghostcell *pgc, sediment_fdm
         if(edgeE)
         Cf = cin(p,i,j);
         else
-        Cf = C(i+1,j) - muscl*0.5*minmod(C(i+1,j)-C(i,j), C(i+2,j)-C(i+1,j));
+        Cf = C(i+1,j) - muscl*0.5*mmod(C(i+1,j)-C(i,j), C(i+2,j)-C(i+1,j));
         }
     
     Fx(i,j) = q*Cf;
@@ -380,7 +373,7 @@ void sediment_susp2D::advection(lexer *p, fdm2D *b, ghostcell *pgc, sediment_fdm
         if(edgeS)
         Cf = cin(p,i,j+1);
         else
-        Cf = C(i,j) + muscl*0.5*minmod(C(i,j)-C(i,j-1), C(i,j+1)-C(i,j));
+        Cf = C(i,j) + muscl*0.5*mmod(C(i,j)-C(i,j-1), C(i,j+1)-C(i,j));
         }
         
         if(q<0.0)
@@ -388,7 +381,7 @@ void sediment_susp2D::advection(lexer *p, fdm2D *b, ghostcell *pgc, sediment_fdm
         if(edgeN)
         Cf = cin(p,i,j);
         else
-        Cf = C(i,j+1) - muscl*0.5*minmod(C(i,j+1)-C(i,j), C(i,j+2)-C(i,j+1));
+        Cf = C(i,j+1) - muscl*0.5*mmod(C(i,j+1)-C(i,j), C(i,j+2)-C(i,j+1));
         }
     
     Fy(i,j) = q*Cf;

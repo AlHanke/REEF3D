@@ -29,6 +29,7 @@ Architect: Hans Bihs
 #include"seastate_param.h"
 #include"lexer.h"
 #include"ghostcell.h"
+#include"math_util.h"
 #include<algorithm>
 #include<cmath>
 #include<fstream>
@@ -250,8 +251,7 @@ bool seastate_f::colloc_sample(lexer *p, int k, double *v)
     v[0] = hs;
     v[1] = tm;
     v[2] = tp;
-    double d = std::atan2(dy,dx)*180.0/3.14159265358979323846;
-    v[3] = (d<0.0) ? d+360.0 : d;
+    v[3] = wrap(std::atan2(dy,dx)*180.0/3.14159265358979323846,360.0);
     v[4] = t10;
     v[5] = dep;
     v[6] = u10;

@@ -145,8 +145,6 @@ private:
     double gred(lexer*, int, int);
     double vel(slice&, slice&, int, int);
 
-    static double minmod(double, double);
-
     rheo::basal_params q;
 
     // work arrays: stage states, rhs, face values

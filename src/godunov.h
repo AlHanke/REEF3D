@@ -96,8 +96,6 @@ private:
     double pos(lexer*,int,int,int) const;
     double width(lexer*,int,int,int) const;
 
-    static double mc(double,double);
-
     // N 59: the density of the control volume (ii,jj,kk) of the variable ipol from the level set
     double rho_cv(lexer*,field&,int,int,int,int) const;
 

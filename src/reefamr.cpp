@@ -26,6 +26,7 @@ Author: Hans Bihs
 #include"geo_mesh.h"
 #include"lexer.h"
 #include"cell_index.h"
+#include"math_util.h"
 #include"ghostcell.h"
 #include"slice.h"
 #include"patchBC_codes.h"
@@ -37,9 +38,6 @@ Author: Hans Bihs
 
 namespace
 {
-// floor(a/2^l) for negative a as well
-inline int fsh(int a, int l) { return (a>=0) ? (a>>l) : -(((-a)-1)>>l)-1; }
-
 inline bool inarr(const lexer *q, int ii, int jj)
 {
     return ii>=q->imin && ii<q->imin+q->imax && jj>=q->jmin && jj<q->jmin+q->jmax;

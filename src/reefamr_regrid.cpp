@@ -24,6 +24,7 @@ Author: Hans Bihs
 #include"reefamr.h"
 #include"lexer.h"
 #include"cell_index.h"
+#include"math_util.h"
 #include"ghostcell.h"
 #include<mpi.h>
 #include<cmath>
@@ -31,12 +32,6 @@ Author: Hans Bihs
 #include<algorithm>
 #include<iostream>
 #include<functional>
-
-namespace
-{
-// floor(a/2^l) for negative a as well
-inline int fsh(int a, int l) { return (a>=0) ? (a>>l) : -(((-a)-1)>>l)-1; }
-}
 
 //  Regridding: the patches are rebuilt from the refinement flags of the module (tag), the
 //  refinement boxes and the zone of the moving bodies, with a buffer of nbuf cells.  Flags

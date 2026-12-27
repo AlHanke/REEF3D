@@ -22,6 +22,7 @@ Architect: Hans Bihs
 
 #include"met_vortex.h"
 #include"met_file.h"
+#include"math_util.h"
 #include<algorithm>
 #include<cmath>
 #include<fstream>
@@ -122,9 +123,8 @@ void met_vortex::dist_bearing(double lon1, double lat1, double lon2, double lat2
 
     d = 2.0*Rearth*std::asin(std::sqrt(std::min(1.0,a)));
 
-    double b = std::atan2(std::sin(dl)*std::cos(p2), std::cos(p1)*std::sin(p2) - std::sin(p1)*std::cos(p2)*std::cos(dl))*(180.0/pi);
-    b = std::fmod(b,360.0);
-    brg = b<0.0 ? b + 360.0 : b;
+    const double b = std::atan2(std::sin(dl)*std::cos(p2), std::cos(p1)*std::sin(p2) - std::sin(p1)*std::cos(p2)*std::cos(dl))*(180.0/pi);
+    brg = wrap(b,360.0);
 }
 
 double met_vortex::fang(double r, double rm)
@@ -211,13 +211,7 @@ void met_vortex::quad_params(const met_vortex_rec &r, int q, double rr, double &
 
 void met_vortex::azimuth_params(const met_vortex_rec &r, double theta, double rr, double &rm, double &bg, double &ph) const
 {
-    double a = std::fmod(theta - 45.0,360.0);
-
-    if(a<0.0)
-    a += 360.0;
-
-    if(a>=360.0)
-    a = 0.0;
+    const double a = wrap(theta - 45.0,360.0);
 
     const int i = std::min(int(std::floor(a/90.0)),3);
     const int j = (i + 1)%4;
