@@ -46,6 +46,7 @@ Architect: Hans Bihs
 
 #include"coral/panel/coral_panel_solver.h"
 #include"coral/panel/coral_panel_green.h"
+#include"definitions.h"
 #include<algorithm>
 #include<cmath>
 #include<iostream>
@@ -58,7 +59,6 @@ namespace coral
 namespace
 {
     using cplx = std::complex<double>;
-    const double pi = 3.14159265358979323846;
     Eigen::Vector3cd cross3(const Eigen::Vector3cd &a, const Eigen::Vector3cd &b)
     {
         return Eigen::Vector3cd(a(1)*b(2) - a(2)*b(1), a(2)*b(0) - a(0)*b(2), a(0)*b(1) - a(1)*b(0));
@@ -97,7 +97,7 @@ void panel_solver::field(double K, const fd_green *fg, const Eigen::MatrixXcd &s
                          std::vector<Eigen::MatrixXcd> &out) const
 {
     const int np_ = (int)pts.size(), nc = (int)src.cols();
-    const double h = o.depth, c4 = -1.0/(4.0*pi);
+    const double h = o.depth, c4 = -1.0/(4.0*PI);
     out.assign(4, Eigen::MatrixXcd::Zero(np_, nc));
     // the far field: its coefficients, and which points use it
     const cplx I(0.0, 1.0);
@@ -154,7 +154,7 @@ void panel_solver::field(double K, const fd_green *fg, const Eigen::MatrixXcd &s
             tb.v.resize(3*tb.n);
             const double zt = std::min(0.0, xi(2));
             const double vt = fd ? std::cosh(k*(zt + h))/std::cosh(k*h) : std::exp(k*zt);
-            const cplx A = 2.0*pi*I*C*vt;
+            const cplx A = 2.0*PI*I*C*vt;
             for(int i = 0; i < tb.n; ++i)
             {
                 const double R = tb.R0 + i*tb.dR;
@@ -188,7 +188,7 @@ void panel_solver::field(double K, const fd_green *fg, const Eigen::MatrixXcd &s
             const double dx = q.c(0) - fs_c(0), dy = q.c(1) - fs_c(1), rho = std::hypot(dx, dy), al = std::atan2(dy, dx);
             const double zt = std::min(0.0, q.c(2));
             const double vert = fd ? std::cosh(k*(zt + h))/std::cosh(k*h) : std::exp(k*zt);
-            const cplx w = c4*2.0*pi*I*C*vert*q.area;
+            const cplx w = c4*2.0*PI*I*C*vert*q.area;
             bessel_jn(M, k*rho, Jv.data());
             for(int mm = -M; mm <= M; ++mm)
             {
@@ -367,13 +367,13 @@ void panel_solver::fs_setup()
         return in;
     };
     const double wmax = *std::max_element(o.w.begin(), o.w.end());
-    const double lam = 2.0*pi/wavenumber(std::max(wmax, o.qtf_sum), o.g, o.depth);
+    const double lam = 2.0*PI/wavenumber(std::max(wmax, o.qtf_sum), o.g, o.depth);
     const double ds = o.qtf_fs_ds > 0.0 ? o.qtf_fs_ds : lam/6.0;
     double RF = o.qtf_fs_radius*rb;
     if(o.qtf_sum > 0.0)
     {
         const double kb = wavenumber(o.qtf_sum, o.g, o.depth) - 2.0*wavenumber(0.5*o.qtf_sum, o.g, o.depth);
-        if(kb > 0.0) RF = std::max(RF, std::min(3.0*2.0*pi/kb, 25.0*rb));
+        if(kb > 0.0) RF = std::max(RF, std::min(3.0*2.0*PI/kb, 25.0*rb));
     }
     const double R1 = 0.5*RF;
     const int nr = std::max(4, (int)std::ceil(RF/ds));
@@ -382,14 +382,14 @@ void panel_solver::fs_setup()
     for(int i = 0; i < nr; ++i)
     {
         const double r = (i + 0.5)*dr;
-        const int nt = std::max(8, (int)std::ceil(2.0*pi*r/ds));
-        const double dt = 2.0*pi/nt;
+        const int nt = std::max(8, (int)std::ceil(2.0*PI*r/ds));
+        const double dt = 2.0*PI/nt;
         double w = 1.0, dw = 0.0;
         if(r > R1)
         {
-            const double u = 0.5*pi*(r - R1)/(RF - R1);
+            const double u = 0.5*PI*(r - R1)/(RF - R1);
             w = std::cos(u)*std::cos(u);
-            dw = -0.5*pi/(RF - R1)*2.0*std::sin(u)*std::cos(u);
+            dw = -0.5*PI/(RF - R1)*2.0*std::sin(u)*std::cos(u);
         }
         for(int t = 0; t < nt; ++t)
         {
@@ -563,7 +563,7 @@ void panel_solver::second_order(hydro_db &db, bool sum)
                 for(int jb = 0; jb < nh; ++jb)
                 {
                     if(!qtf_heads(ja, jb)) continue;
-                    const double ba = o.beta[ja], bb = o.beta[jb] + (sum ? pi : 0.0);
+                    const double ba = o.beta[ja], bb = o.beta[jb] + (sum ? PI : 0.0);
                     // second-order incident potential
                     const double kax = ka_*std::cos(ba), kay = ka_*std::sin(ba), kbx = kb_*std::cos(bb), kby = kb_*std::sin(bb);
                     const double dkx = kax - kbx, dky = kay - kby, kap = std::hypot(dkx, dky);

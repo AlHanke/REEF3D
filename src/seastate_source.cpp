@@ -36,6 +36,7 @@ SINTGRL (maximum energy with Battjes-Janssen breaking) and SVEG
 --------------------------------------------------------------------*/
 
 #include"seastate_source.h"
+#include"definitions.h"
 #include"met_drag.h"
 #include"seastate_grid.h"
 #include"seastate_dispersion.h"
@@ -44,7 +45,6 @@ SINTGRL (maximum energy with Battjes-Janssen breaking) and SVEG
 
 namespace
 {
-    const double pi = 3.14159265358979323846;
     const double tail_p = 4.0;              // spectral tail E ~ sig^-4 (SWAN PWTAIL(1))
     const double rho_ratio = 1.28/1025.0;   // rho_air/rho_water (SWAN PWIND(9))
     const double dia_lambda = 0.25, dia_C = 3.0e7;
@@ -63,13 +63,13 @@ seastate_source::seastate_source(const seastate_grid &grid, const seastate_sourc
     L.assign(nbin,0.0);
     rsg.resize(nsig);
     for(int l=0; l<nsig; ++l)
-    rsg[l] = 1.0/(2.0*pi*g.sig[l]);
+    rsg[l] = 1.0/(2.0*PI*g.sig[l]);
     // A 769 2 with A 732 1, 2 (flmax): FLMAX = (alpha/pi)/((2 pi)^4/g^2 f^5) of F(f,theta), as N = F/(2 pi sig), as
     // seastate_st4
     nmaxk.assign(nsig,0.0);
     if(prm.flmax>0.0)
     for(int l=0; l<nsig; ++l)
-    nmaxk[l] = (prm.flmax/pi)/(std::pow(2.0*pi,4.0)/(seastate_gravity*seastate_gravity)*std::pow(g.f[l],5.0))/(2.0*pi*g.sig[l]);
+    nmaxk[l] = (prm.flmax/PI)/(std::pow(2.0*PI,4.0)/(seastate_gravity*seastate_gravity)*std::pow(g.f[l],5.0))/(2.0*PI*g.sig[l]);
     dNmax.assign(nsig,0.0);
     EL.assign(nsig,0.0);
     VE.assign(nsig,0.0);
@@ -390,7 +390,7 @@ void seastate_source::limits(const float *k, const float *cg)
 // A 769 1: Hersbach and Janssen (1999), as ecWAM: |dF| <= 5e-7 g f^-4 u* f_ref dt, F = 2 pi sig N (hjs = u* f_ref)
 void seastate_source::hj_limits(int la, int lb)
 {
-    const double grav = seastate_gravity, zpi = 2.0*3.14159265358979323846;
+    const double grav = seastate_gravity, zpi = 2.0*PI;
     for(int l=la; l<=lb; ++l)
     {
     const double f = g.sig[l]/zpi;
@@ -457,14 +457,14 @@ void seastate_source::compute(const float *N, double depth, const float *k, cons
 
     const double cw = std::cos(prm.wdir), sw = std::sin(prm.wdir);
     const double spm = grav/(28.0*ustar);
-    const double ta = prm.Alin/(grav*grav*2.0*pi);
+    const double ta = prm.Alin/(grav*grav*2.0*PI);
 
         for(int l=fa; l<=fb; ++l)
         {
         const double sig = g.sig[l];
         const double argu = std::min(2.0,spm/sig);
         const double filter = std::exp(-argu*argu*argu*argu);
-        const double freq = sig/(2.0*pi);
+        const double freq = sig/(2.0*PI);
         const double reduc = (freq>1.0) ? 1.0/(freq*freq*freq) : 1.0;
         const double cinv = double(k[l])/sig;
 
@@ -608,7 +608,7 @@ void seastate_source::compute(const float *N, double depth, const float *k, cons
 
         Qb = Qb_bj(std::sqrt(8.0*Etot),Hm);
 
-        const double ws = (bb<1.0) ? prm.alpha/pi*Qb*sigm01/bb : prm.alpha/pi*sigm01;
+        const double ws = (bb<1.0) ? prm.alpha/PI*Qb*sigm01/bb : prm.alpha/PI*sigm01;
 
         // Newton linearisation of -ws(E) N around the latest spectrum (SWAN SSURF, SbrD):
         // P += sbrd N, D += ws + sbrd with sbrd = ws (1 - Qb)/(bb - Qb) >= 0. Above full breaking (bb >= 1) SWAN has
@@ -707,7 +707,7 @@ void seastate_source::compute(const float *N, double depth, const float *k, cons
     // A 769 1: the limiter of Hersbach and Janssen from u* and the reference frequency of this compute
     if(prm.komen && prm.limiter>0.0 && prm.limiter_type==1)
     {
-    const double zpi = 2.0*3.14159265358979323846;
+    const double zpi = 2.0*PI;
     const double fref = prm.st4 ? std::max(st4s.fm,st4s.fmws) : sigm_10/zpi;
     hjs = (ustar>0.0 && fref>0.0) ? ustar*fref : 0.0;
     hj_limits(fa,fb);
@@ -741,7 +741,7 @@ void seastate_source::vegetation(const float *N, double depth, const float *k, d
     const double ch = std::cosh(kd);
     const double c = 3.0*km_wam*ch*ch*ch;
     const double kos = km_wam/sigm01;
-    const double sv1 = std::sqrt(2.0/pi)*grav*grav*kos*kos*kos*std::sqrt(Etot)/c;
+    const double sv1 = std::sqrt(2.0/PI)*grav*grav*kos*kos*kos*std::sqrt(Etot)/c;
     const double sh = std::sinh(km_wam*std::min(prm.vh,depth));
     const double sv = sv1*cdn*(sh*sh*sh + 3.0*sh);
 
@@ -754,7 +754,7 @@ void seastate_source::vegetation(const float *N, double depth, const float *k, d
 
     // Jacobsen et al. (2019): IVEG 2, Simpson over the height of the canopy (20 intervals)
     const int nip = 20;
-    const double sv1 = std::sqrt(2.0/pi)/grav*cdn;
+    const double sv1 = std::sqrt(2.0/PI)/grav*cdn;
     const double dz = std::min(prm.vh,depth)/double(nip);
 
     // energy per frequency E(sig) dsig
@@ -894,7 +894,7 @@ void seastate_source::dia(const float *N, double depth)
         }
         else if(l<nsig)
         {
-        const double tps = 2.0*pi*g.sig[l];
+        const double tps = 2.0*PI*g.sig[l];
         const float *Nl = N + g.bin(l,0);
             for(int m=ma; m<=mb; ++m)
             {
@@ -976,7 +976,7 @@ void seastate_source::dia(const float *N, double depth)
 
     for(int l=fa; l<=fb; ++l)
     {
-    const double rsigpi = 1.0/(2.0*pi*g.sig[l]);
+    const double rsigpi = 1.0/(2.0*PI*g.sig[l]);
 
     const double *__restrict a1  = &sa1(l,wa),      *__restrict a2  = &sa2(l,wa);
     const double *__restrict a1p1 = &sa1(l-isp1,wa), *__restrict a2p1 = &sa2(l-isp1,wa);
@@ -1213,7 +1213,7 @@ void seastate_source::lta(const float *N, double depth, const float *k, const fl
     return;
 
     const double grav = seastate_gravity;
-    const double biph = 0.5*pi*(std::tanh(prm.urcrit/ursell) - 1.0);
+    const double biph = 0.5*PI*(std::tanh(prm.urcrit/ursell) - 1.0);
     const double sinbph = std::sin(-biph);
 
     // last sum frequency below cutfr sig_01
@@ -1256,7 +1256,7 @@ void seastate_source::lta(const float *N, double depth, const float *k, const fl
     for(int m=wa; m<=wb; ++m)
     {
         for(int l=0; l<nsig; ++l)
-        EL[l] = 2.0*pi*g.sig[l]*double(N[g.bin(l,m)]);
+        EL[l] = 2.0*PI*g.sig[l]*double(N[g.bin(l,m)]);
 
         std::fill(SAL.begin(),SAL.end(),0.0);
 
@@ -1273,7 +1273,7 @@ void seastate_source::lta(const float *N, double depth, const float *k, const fl
         {
         const double stri = SAL[l] - 2.0*(twp*SAL[l+tsp1] + twp1*SAL[l+tsp]);
 
-        S[g.bin(l,m)] += stri/(2.0*pi*g.sig[l]);
+        S[g.bin(l,m)] += stri/(2.0*PI*g.sig[l]);
         }
     }
 }

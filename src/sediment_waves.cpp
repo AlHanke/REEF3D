@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"sediment_waves.h"
+#include"definitions.h"
 #include"sediment_fdm.h"
 #include"seastate_sflow.h"
 #include"seastate_nhflow.h"
@@ -69,9 +70,8 @@ void sediment_waves::seastate(lexer *p, seastate_coupling *w)
 
 void sediment_waves::prescribed(lexer *p, sediment_fdm *s)
 {
-    const double pi = 3.14159265358979323846;
-    const double sig = (p->S112>0.0) ? 2.0*pi/p->S112 : 0.0;
-    const double cx = cos(p->S113*pi/180.0), cy = sin(p->S113*pi/180.0);
+    const double sig = (p->S112>0.0) ? 2.0*PI/p->S112 : 0.0;
+    const double cx = cos(p->S113*PI/180.0), cy = sin(p->S113*PI/180.0);
     
     SLICELOOP4
     {
@@ -98,7 +98,6 @@ void sediment_waves::prescribed(lexer *p, sediment_fdm *s)
 
 void sediment_waves::derived(lexer *p, ghostcell *pgc, sediment_fdm *s)
 {
-    const double pi = 3.14159265358979323846;
     const double g = fabs(p->W22);
     double B,psi;
     
@@ -131,7 +130,7 @@ void sediment_waves::derived(lexer *p, ghostcell *pgc, sediment_fdm *s)
         
             if(T>0.0)
             {
-            const double kh = seastate_wavenumber(2.0*pi/T,h)*h;
+            const double kh = seastate_wavenumber(2.0*PI/T,h)*h;
             const double Ur = 0.375*Hs(i,j)*(kh/h)/MAX(kh*kh*kh,1.0e-12);
             
             ruessink(Ur,B,psi);
@@ -182,12 +181,10 @@ void sediment_waves::derived(lexer *p, ghostcell *pgc, sediment_fdm *s)
 
 void sediment_waves::ruessink(double Ur, double &B, double &psi)
 {
-    const double pi = 3.14159265358979323846;
-    
     Ur = MAX(Ur,1.0e-12);
     
     B   = 0.857/(1.0 + exp((-0.471 - log10(Ur))/0.297));
-    psi = (-90.0 + 90.0*tanh(0.815/pow(Ur,0.672)))*pi/180.0;
+    psi = (-90.0 + 90.0*tanh(0.815/pow(Ur,0.672)))*PI/180.0;
 }
 
 // Duration of the bore front as a share of the wave period: height of the wave over its steepest rise,
@@ -195,26 +192,24 @@ void sediment_waves::ruessink(double Ur, double &B, double &psi)
 // Ruessink et al. (2012): 1/pi for a sine, down to 0.14 in the inner surf zone. Not longer than a quarter of the period
 double sediment_waves::bore_duration(double B)
 {
-    const double pi = 3.14159265358979323846;
     const double b = sqrt(2.0)*B/sqrt(9.0 + 2.0*B*B);
     const double r = 2.0*b/(1.0 + b*b);
 
     // u = f sin(wt)/(1 - r cos(wt)) for the sawtooth: range 2, steepest rise f/(1 - r) at wt = 0
-    return MIN(sqrt((1.0 - r)/(1.0 + r))/pi,0.25);
+    return MIN(sqrt((1.0 - r)/(1.0 + r))/PI,0.25);
 }
 
 void sediment_waves::abreu(double B, double psi, int nph, double *u)
 {
-    const double pi = 3.14159265358979323846;
     const double b = sqrt(2.0)*B/sqrt(9.0 + 2.0*B*B);
     const double r = 2.0*b/(1.0 + b*b);
-    const double phi = -psi - 0.5*pi;
+    const double phi = -psi - 0.5*PI;
     const double f = sqrt(1.0 - r*r);
     double mean=0.0, var=0.0;
     
     for(int n=0; n<nph; ++n)
     {
-    const double wt = 2.0*pi*double(n)/double(nph);
+    const double wt = 2.0*PI*double(n)/double(nph);
     u[n] = f*(sin(wt) + r*sin(phi)/(1.0 + f))/(1.0 - r*cos(wt + phi));
     mean += u[n];
     }
@@ -237,7 +232,6 @@ void sediment_waves::abreu(double B, double psi, int nph, double *u)
 
 void sediment_waves::cycle(lexer *p, int ii, int jj, int nph, double *uw)
 {
-    const double pi = 3.14159265358979323846;
     const double U = Uw(ii,jj)/sqrt(2.0);
     const double B = sqrt(Sk(ii,jj)*Sk(ii,jj) + As(ii,jj)*As(ii,jj));
     
@@ -252,12 +246,11 @@ void sediment_waves::cycle(lexer *p, int ii, int jj, int nph, double *uw)
     }
     
     for(int n=0; n<nph; ++n)
-    uw[n] = sqrt(2.0)*U*sin(2.0*pi*double(n)/double(nph));
+    uw[n] = sqrt(2.0)*U*sin(2.0*PI*double(n)/double(nph));
 }
 
 void sediment_waves::bedshear(lexer *p, ghostcell *pgc, sediment_fdm *s)
 {
-    const double pi = 3.14159265358979323846;
     const double rho = p->W1;
     double u,v,uabs,cphi,sphi,A,z0;
     
@@ -273,7 +266,7 @@ void sediment_waves::bedshear(lexer *p, ghostcell *pgc, sediment_fdm *s)
     
         if(Uw(i,j)>0.0 && Tw(i,j)>0.0)
         {
-        A  = Uw(i,j)*Tw(i,j)/(2.0*pi);
+        A  = Uw(i,j)*Tw(i,j)/(2.0*PI);
         z0 = MAX(s->ks_eff(i,j),1.0e-6)/30.0;
         
         fw(i,j) = MIN(1.39*pow(MAX(A/z0,1.0e-6),-0.52),0.3);

@@ -21,6 +21,7 @@ Author: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"fnpf_iwave.h"
+#include"definitions.h"
 #include"lexer.h"
 #include"ghostcell.h"
 #include<cmath>
@@ -57,8 +58,6 @@ static double sech2(double x)
 
 void fnpf_iwave::theory_ini(lexer *p, ghostcell *pgc)
 {
-    const double pi=3.14159265358979323846;
-
     // lower-layer depth of the theory: the deepest column of the generation
     // zone (of the whole domain without one)
     double hl=-1.0e20;
@@ -77,7 +76,7 @@ void fnpf_iwave::theory_ini(lexer *p, ghostcell *pgc)
 
     if(wtype==1)
     {
-        ww = 2.0*pi/wT;
+        ww = 2.0*PI/wT;
 
         // omega(k) of the chosen mode is monotonic in k: bisection in log k
         auto omega = [&](double k)->double
@@ -117,7 +116,7 @@ void fnpf_iwave::theory_ini(lexer *p, ghostcell *pgc)
 
         if(p->mpirank==0)
         cout<<"FNPF-IW linear "<<(mode==1?"surface":"internal")<<" wave: T "<<wT
-            <<"  L "<<2.0*pi/kw<<"  c "<<cw<<"  k h_u "<<kw*hu<<"  k h_l "<<kw*hl
+            <<"  L "<<2.0*PI/kw<<"  c "<<cw<<"  k h_u "<<kw*hu<<"  k h_l "<<kw*hl
             <<"  interface amp "<<ai<<"  surface amp "<<asurf<<endl;
     }
 
@@ -179,15 +178,13 @@ void fnpf_iwave::theory_ini(lexer *p, ghostcell *pgc)
 
 double fnpf_iwave::rampf(double t)
 {
-    const double pi=3.14159265358979323846;
-
     if(tramp<=0.0 || t>=tramp)
     return 1.0;
 
     if(t<=0.0)
     return 0.0;
 
-    return 0.5*(1.0-cos(pi*t/tramp));
+    return 0.5*(1.0-cos(PI*t/tramp));
 }
 
 void fnpf_iwave::theory(lexer *p, double x, double y, double t,

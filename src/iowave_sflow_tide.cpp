@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"iowave.h"
+#include"definitions.h"
 #include"met_provider.h"
 #include"sflow_device_waves.h"
 #include"wave_lib.h"
@@ -137,8 +138,7 @@ void iowave::sflow_open_edges(lexer *p, fdm2D *b, ghostcell *pgc, slice &U, slic
 
             area = pgc->globalsum(area);
 
-            const double pi = 3.14159265358979323846;
-            const double r = (z->Q_tramp>0.0 && p->simtime<z->Q_tramp) ? 0.5*(1.0-cos(pi*fmax(p->simtime,0.0)/z->Q_tramp)) : 1.0;
+            const double r = (z->Q_tramp>0.0 && p->simtime<z->Q_tramp) ? 0.5*(1.0-cos(PI*fmax(p->simtime,0.0)/z->Q_tramp)) : 1.0;
 
             uq = area>1.0e-12 ? r*z->Q/area : 0.0;
         }

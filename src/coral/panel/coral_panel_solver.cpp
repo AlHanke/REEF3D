@@ -22,6 +22,7 @@ Architect: Hans Bihs
 
 #include"coral/panel/coral_panel_solver.h"
 #include"coral/panel/coral_panel_control.h"
+#include"definitions.h"
 #include"coral/panel/coral_panel_green.h"
 #include"coral/panel/coral_panel_hmatrix.h"
 #include<Eigen/Sparse>
@@ -38,7 +39,6 @@ namespace coral
 {
 namespace
 {
-    constexpr double pi = 3.14159265358979323846;
     // a x b for complex vectors (Eigen's cross conjugates its result for complex scalars)
     Eigen::Vector3cd ccross(const Eigen::Vector3cd &a, const Eigen::Vector3cd &b)
     {
@@ -377,7 +377,7 @@ void panel_solver::solve_h(double omega, const fd_green *fg, bool ainf, const Ei
     const auto t0 = clk::now();
     auto secs = [&t0](){return std::chrono::duration<double>(clk::now() - t0).count();};
     const double K = omega*omega/o.g, h = o.depth;
-    const double c4 = -1.0/(4.0*pi);
+    const double c4 = -1.0/(4.0*PI);
     const cplx I(0.0, 1.0);
     const int M = (int)rows.size(), nc = (int)rhs.cols(), np = sym ? 2 : 1;
     if(!hr_) rankine_h();
@@ -585,7 +585,7 @@ void panel_solver::hydrostatics(hydro_db &db) const
 void panel_solver::influence(double omega, const fd_green *fg, Eigen::MatrixXcd &S, Eigen::MatrixXcd &D) const
 {
     const double K = omega*omega/o.g;
-    const double c4 = -1.0/(4.0*pi);
+    const double c4 = -1.0/(4.0*PI);
     const int nrow = (int)rows.size();
     S.resize(nrow, N); D.resize(nrow, N);
     auto green = [&](const Vec3 &x, const Vec3 &xi, cplx &G, Eigen::Vector3cd &gG, Eigen::Vector3cd &gGt)
@@ -691,7 +691,7 @@ void panel_solver::solve_frequency(double omega, hydro_db &db, int k)
     const double K = omega*omega/o.g;
     const int nr = (int)nj.cols(), nh = (int)o.beta.size();
     Eigen::MatrixXcd S, D;
-    const double c4 = -1.0/(4.0*pi);
+    const double c4 = -1.0/(4.0*PI);
     std::unique_ptr<fd_green> fg;
     if(fd)
     {
@@ -805,7 +805,7 @@ void panel_solver::write_gap(const std::string &file) const
      <<(ns == 2 ? "  mean_free  max_free  middle_free" : "")<<"\n";
     for(const gap_elevation &e : gap_eta)
     {
-        f<<e.w<<" "<<e.beta*180.0/pi;
+        f<<e.w<<" "<<e.beta*180.0/PI;
         for(int s = 0; s < ns; ++s) f<<" "<<e.mean[s]<<" "<<e.max[s]<<" "<<e.mid[s];
         f<<"\n";
     }
@@ -817,7 +817,7 @@ void panel_solver::drift(double omega, double kw, const fd_green *fg, const Eige
     const int nr = 6*nb, nh = (int)o.beta.size(), nd = 6*nb;
     const double K = omega*omega/o.g, h = o.depth;
     const cplx I(0.0, 1.0);
-    const double c4 = -1.0/(4.0*pi);
+    const double c4 = -1.0/(4.0*PI);
 
     // motions (exp(-i w t)): [C + C_g + c_ext - w^2 (M + A) - i w (B + b_ext)] xi = X
     rao = Eigen::MatrixXcd::Zero(nd, nh);
@@ -928,9 +928,9 @@ void panel_solver::drift(double omega, double kw, const fd_green *fg, const Eige
     if(o.drift_method == 0 || o.drift_method == 2 || o.drift_method == 4)
     {
         const int nt = 360;
-        const cplx pref = omega*C0f/(2.0*o.g)*std::sqrt(2.0/(pi*kk))*std::exp(-I*0.25*pi);
+        const cplx pref = omega*C0f/(2.0*o.g)*std::sqrt(2.0/(PI*kk))*std::exp(-I*0.25*PI);
         Eigen::VectorXd ct(nt), stt(nt);
-        for(int t = 0; t < nt; ++t) {ct(t) = std::cos(2.0*pi*t/nt); stt(t) = std::sin(2.0*pi*t/nt);}
+        for(int t = 0; t < nt; ++t) {ct(t) = std::cos(2.0*PI*t/nt); stt(t) = std::sin(2.0*PI*t/nt);}
         for(int j = 0; j < nh; ++j)
         {
             auto kochin = [&](double c, double s_)
@@ -949,10 +949,10 @@ void panel_solver::drift(double omega, double kw, const fd_green *fg, const Eige
                 const double a2 = std::norm(kochin(ct(t), stt(t)));
                 sx += a2*ct(t); sy += a2*stt(t); s2 += a2;
             }
-            const double dth = 2.0*pi/nt;
+            const double dth = 2.0*PI/nt;
             sx *= dth; sy *= dth; s2 *= dth;
             const double cb = std::cos(o.beta[j]), sb = std::sin(o.beta[j]);
-            const double cross = 2.0*std::sqrt(2.0*pi/kk)*(kochin(cb, sb)*std::exp(I*0.25*pi)).real();
+            const double cross = 2.0*std::sqrt(2.0*PI/kk)*(kochin(cb, sb)*std::exp(I*0.25*PI)).real();
             const double fac = 0.5*o.rho*o.g*Cgr/cph;
             // without external damping no energy is absorbed: the interaction term equals minus the scattered energy
             // exactly; using that is more accurate where the drift is a small difference of the two (long waves)
@@ -1146,7 +1146,7 @@ void panel_solver::drift(double omega, double kw, const fd_green *fg, const Eige
                     wq.push_back(0.5*hs*gw[q]);
                 }
         };
-        const double lam = 2.0*pi/kk;
+        const double lam = 2.0*PI/kk;
         for(int b = 0; b < nb; ++b)
         {
             // the body's extent
@@ -1178,9 +1178,9 @@ void panel_solver::drift(double omega, double kw, const fd_green *fg, const Eige
                             fitted = true;
             // the points: wall (theta, z), disk (theta, r), waterline (theta); weights include the surface element
             const double ds = std::min(0.5*mg, lam/8.0);
-            const int nt = std::max(32, 4*(int)std::ceil(2.0*pi*R/ds/4.0));
+            const int nt = std::max(32, 4*(int)std::ceil(2.0*PI*R/ds/4.0));
             const bool deep = kk*(-zb) > 3.0;
-            const int ntd = deep ? std::max(32, 4*(int)std::ceil(2.0*pi*R/(0.5*mg)/4.0)) : nt;
+            const int ntd = deep ? std::max(32, 4*(int)std::ceil(2.0*PI*R/(0.5*mg)/4.0)) : nt;
             std::vector<double> zq, wz, rq, wr;
             gauss(zb, 0.0, std::min(mg, 2.0/kk), zq, wz);
             if(!bed) gauss(0.0, R, deep ? mg : std::min(mg, 2.0*ds), rq, wr);
@@ -1193,11 +1193,11 @@ void panel_solver::drift(double omega, double kw, const fd_green *fg, const Eige
             }
             for(int t = 0; t < nt && !fitted; ++t)
             {
-                const double th = 2.0*pi*(t + 0.5)/nt, ct_ = std::cos(th), st_ = std::sin(th);
+                const double th = 2.0*PI*(t + 0.5)/nt, ct_ = std::cos(th), st_ = std::sin(th);
                 const Vec3 nn(ct_, st_, 0.0);
                 for(size_t a = 0; a < zq.size(); ++a)
-                    pts.push_back({Vec3(cx + R*ct_, cy + R*st_, zq[a]), nn, 2.0*pi/nt*R*wz[a], 0});
-                pts.push_back({Vec3(cx + R*ct_, cy + R*st_, 0.0), nn, 2.0*pi/nt*R, 1});
+                    pts.push_back({Vec3(cx + R*ct_, cy + R*st_, zq[a]), nn, 2.0*PI/nt*R*wz[a], 0});
+                pts.push_back({Vec3(cx + R*ct_, cy + R*st_, 0.0), nn, 2.0*PI/nt*R, 1});
             }
             // the disk in rings, the number of points on each in proportion to its radius
             for(size_t a = 0; a < rq.size() && !fitted; ++a)
@@ -1205,9 +1205,9 @@ void panel_solver::drift(double omega, double kw, const fd_green *fg, const Eige
                 const int nr_ = std::max(8, (int)std::ceil(ntd*rq[a]/R));
                 for(int t = 0; t < nr_; ++t)
                 {
-                    const double th = 2.0*pi*(t + 0.5)/nr_;
+                    const double th = 2.0*PI*(t + 0.5)/nr_;
                     pts.push_back({Vec3(cx + rq[a]*std::cos(th), cy + rq[a]*std::sin(th), zb), Vec3(0.0, 0.0, -1.0),
-                                   2.0*pi/nr_*rq[a]*wr[a], 0});
+                                   2.0*PI/nr_*rq[a]*wr[a], 0});
                 }
             }
             // the damping lids inside: their pressure on the sloping free surface is a force on the water
@@ -1215,7 +1215,7 @@ void panel_solver::drift(double omega, double kw, const fd_green *fg, const Eige
             {
                 if(!fitted)
                     for(int t = 0; t < 180; ++t)
-                        ol.push_back({cx + R*std::cos(2.0*pi*t/180), cy + R*std::sin(2.0*pi*t/180)});
+                        ol.push_back({cx + R*std::cos(2.0*PI*t/180), cy + R*std::sin(2.0*PI*t/180)});
                 const std::vector<control_point> lp = lid_points(m, &ol);
                 pts.insert(pts.end(), lp.begin(), lp.end());
             }
@@ -1304,7 +1304,7 @@ void panel_solver::drift(double omega, double kw, const fd_green *fg, const Eige
 void panel_solver::solve_ainf(hydro_db &db)
 {
     const int nr = 6*nb;
-    const double c4 = -1.0/(4.0*pi);
+    const double c4 = -1.0/(4.0*PI);
     if(o.solver == 1)
     {
         Eigen::MatrixXcd sg, ph;
@@ -1527,7 +1527,7 @@ bool panel_solver::qtf_freqs(double wk, double wl) const
 
 bool panel_solver::qtf_heads(int j1, int j2) const
 {
-    return o.qtf_heading_band < 0.0 || std::fabs(std::remainder(o.beta[j1] - o.beta[j2], 2.0*pi)) <= o.qtf_heading_band + 1e-9;
+    return o.qtf_heading_band < 0.0 || std::fabs(std::remainder(o.beta[j1] - o.beta[j2], 2.0*PI)) <= o.qtf_heading_band + 1e-9;
 }
 
 void panel_solver::build_qtf(hydro_db &db) const

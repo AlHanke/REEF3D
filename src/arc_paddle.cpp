@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"arc_paddle.h"
+#include"definitions.h"
 #include"lexer.h"
 #include<complex>
 #include<cmath>
@@ -32,7 +33,6 @@ Architect: Hans Bihs
 namespace
 {
 const double g_ = 9.81;
-const double pi_ = 3.14159265358979323846;
 typedef std::complex<double> cplx;
 
 double kdisp(double w, double h)
@@ -54,7 +54,7 @@ double kdisp(double w, double h)
 // n-th evanescent wave number: w^2 = -g kn tan(kn h), kn h in ((n-1/2) pi, n pi)
 double kev(double w, double h, int n)
 {
-    double a = (n-0.5)*pi_/h, b = n*pi_/h;
+    double a = (n-0.5)*PI/h, b = n*PI/h;
     for(int q=0; q<60; ++q)
     {
         const double m = 0.5*(a+b);
@@ -112,7 +112,7 @@ void arc_paddle::transfer(double f, double &P, double &Q) const
     if(f<=0.0)
     return;
 
-    const double w = 2.0*pi_*f;
+    const double w = 2.0*PI*f;
     const double h = hd;
     const double k = kdisp(w,h);
     const double kh = k*h;
@@ -176,7 +176,7 @@ void arc_paddle::ini(lexer *p, int side_, double h, double flow_, double fhigh_,
         {
             // above the band: the ideal response tapered to 0 at 1.5 fhigh (a real taper stays passive), the weight
             // falling to lam
-            const double sw = f<1.5*fhigh ? 0.5*(1.0+cos(pi_*(f-fhigh)/(0.5*fhigh))) : 0.0;
+            const double sw = f<1.5*fhigh ? 0.5*(1.0+cos(PI*(f-fhigh)/(0.5*fhigh))) : 0.0;
             const cplx T = amp*sw/cplx(-P,Q);
             Tr[q] = T.real();
             Ti[q] = T.imag();
@@ -191,7 +191,7 @@ void arc_paddle::ini(lexer *p, int side_, double h, double flow_, double fhigh_,
     for(int m=0; m<L; ++m)
     for(int q=0; q<=Nq; ++q)
     {
-        const double ph = 2.0*pi_*fq[q]*m*dtf;
+        const double ph = 2.0*PI*fq[q]*m*dtf;
         const double c = cos(ph), s = sin(ph);
         r[m]   += W[q]*c;
         rhs[m] += W[q]*(Tr[q]*c - Ti[q]*s);
@@ -227,14 +227,14 @@ void arc_paddle::ini(lexer *p, int side_, double h, double flow_, double fhigh_,
         {
             double reH = 0.0;
             for(int j=0; j<L; ++j)
-            reH += h1[j]*cos(2.0*pi_*fq[q]*j*dtf);
+            reH += h1[j]*cos(2.0*PI*fq[q]*j*dtf);
 
             if(reH>0.0)
             {
             act[q] = 1;
             ++nnew;
             for(int m=0; m<2*L; ++m)
-            ra[m] += mu*W[q]*cos(2.0*pi_*fq[q]*m*dtf);
+            ra[m] += mu*W[q]*cos(2.0*PI*fq[q]*m*dtf);
             }
         }
         nact += nnew;
@@ -250,7 +250,7 @@ void arc_paddle::ini(lexer *p, int side_, double h, double flow_, double fhigh_,
         const double f = q*fN/(8*Nq);
         double reH = 0.0;
         for(int j=0; j<L; ++j)
-        reH += h1[j]*cos(2.0*pi_*f*j*dtf);
+        reH += h1[j]*cos(2.0*PI*f*j*dtf);
         remax = std::max(remax,reH);
     }
     h1[0] -= 1.01*remax;
@@ -351,7 +351,7 @@ double arc_paddle::reflection(double f) const
 
     cplx H(0.0,0.0);
     for(int j=0; j<L; ++j)
-    H += (side<0 ? hx[j] : -hx[j])*std::exp(cplx(0.0,-2.0*pi_*f*j*dtf));
+    H += (side<0 ? hx[j] : -hx[j])*std::exp(cplx(0.0,-2.0*PI*f*j*dtf));
 
     const cplx G(P,Q);
     return std::abs(1.0 + 2.0*P*H/(1.0 - H*G));
@@ -376,9 +376,9 @@ void arc_paddle::write(lexer *p, const std::string &file) const
         transfer(f,P,Q);
         cplx H(0.0,0.0);
         for(int j=0; j<L; ++j)
-        H += (side<0 ? hx[j] : -hx[j])*std::exp(cplx(0.0,-2.0*pi_*f*j*dtf));
+        H += (side<0 ? hx[j] : -hx[j])*std::exp(cplx(0.0,-2.0*PI*f*j*dtf));
         const cplx Hi = 1.0/cplx(-P,Q);
-        out<<f<<" "<<1.0/f<<" "<<reflection(f)<<" "<<std::abs(H)<<" "<<std::arg(H)*180.0/pi_<<" "<<std::abs(Hi)<<" "<<std::arg(Hi)*180.0/pi_<<std::endl;
+        out<<f<<" "<<1.0/f<<" "<<reflection(f)<<" "<<std::abs(H)<<" "<<std::arg(H)*180.0/PI<<" "<<std::abs(Hi)<<" "<<std::arg(Hi)*180.0/PI<<std::endl;
     }
 }
 

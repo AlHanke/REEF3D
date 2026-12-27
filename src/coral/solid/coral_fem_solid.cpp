@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"coral/solid/coral_fem_solid.h"
+#include"definitions.h"
 #ifdef _OPENMP
 #include<omp.h>
 #endif
@@ -279,7 +280,7 @@ void fem_solid::build()
             kmax = std::max(kmax,rb.k);
         }
         if(kmax>0.0)
-        dtcrit_rig = 3.14159265358979*std::sqrt(Mmin/kmax)/20.0;
+        dtcrit_rig = PI*std::sqrt(Mmin/kmax)/20.0;
     }
     dtcrit_el = dtcrit;
     dtcrit = std::min(dtcrit_el,dtcrit_rig);
@@ -770,14 +771,14 @@ void fem_solid::rigid_props(rigid_body& rb,int k)
     if(plane_strain)
     {
         const double L1 = std::max(L(0),L(2));
-        rb.Aunit = 0.25*3.14159265358979*L1*L1*L(1);
+        rb.Aunit = 0.25*PI*L1*L1*L(1);
         rb.Aface = L1*L(1);
     }
     else
     {
         double d[3] = {L(0),L(1),L(2)};
         std::sort(d,d+3);
-        rb.Aunit = 0.25*3.14159265358979*d[2]*d[1]*d[1];
+        rb.Aunit = 0.25*PI*d[2]*d[1]*d[1];
         rb.Aface = d[2]*d[1];
     }
 
@@ -1126,7 +1127,7 @@ void fem_solid::update_time_steps()
         kmax = std::max(kmax,rb.k);
     }
     if(kmax>0.0)
-    dtcrit_rig = 3.14159265358979*std::sqrt(Mmin/kmax)/20.0;
+    dtcrit_rig = PI*std::sqrt(Mmin/kmax)/20.0;
     dtcrit = std::min(dtcrit_el,dtcrit_rig);
 }
 

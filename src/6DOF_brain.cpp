@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"6DOF_brain.h"
+#include"definitions.h"
 #include<cmath>
 #include<algorithm>
 
@@ -115,7 +116,7 @@ double sixdof_brain::glide_reach(double u0, double umin, double g, double L)
 
 const std::vector<double> &sixdof_brain::rays()
 {
-    static const double d = 3.14159265358979323846/180.0;
+    static const double d = PI/180.0;
     static const std::vector<double> r = {0.0, 25.0*d, -25.0*d, 50.0*d, -50.0*d, 75.0*d, -75.0*d};
     return r;
 }

@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"coral/panel/coral_panel_green.h"
+#include"definitions.h"
 #include<algorithm>
 #include<Eigen/Eigenvalues>
 #include<cmath>
@@ -30,7 +31,6 @@ namespace coral
 {
 namespace
 {
-    constexpr double pi = 3.14159265358979323846;
     constexpr double euler_gamma = 0.57721566490153286061;
 
     // 16-point Gauss-Legendre on [-1, 1] (abscissae > 0 and weights; symmetric)
@@ -98,8 +98,8 @@ namespace
             if(last < 1e-17)
                 break;
         }
-        const double chi = x - (0.5*nu + 0.25)*pi;
-        const double a = std::sqrt(2.0/(pi*x));
+        const double chi = x - (0.5*nu + 0.25)*PI;
+        const double a = std::sqrt(2.0/(PI*x));
         J = a*(P*std::cos(chi) - Q*std::sin(chi));
         Y = a*(P*std::sin(chi) + Q*std::cos(chi));
     }
@@ -108,7 +108,7 @@ namespace
     // smallest term
     double struve_hmy(double x, int nu)
     {
-        double t = nu == 0 ? 2.0/(pi*x) : 2.0/pi, s = t, last = std::fabs(t);
+        double t = nu == 0 ? 2.0/(PI*x) : 2.0/PI, s = t, last = std::fabs(t);
         for(int k = 0; k < 60; ++k)
         {
             const double tn = t*(k + 0.5)*(nu - 0.5 - k)*4.0/(x*x);
@@ -138,14 +138,14 @@ namespace
                 t *= -x2/((2.0*k + 3.0)*(2.0*k + 3.0));
                 if(std::fabs(t) < 1e-17*std::fabs(s0) && k > 2) break;
             }
-            h0 = 2.0/pi*s0;
-            h1 = 2.0/pi*s1;
+            h0 = 2.0/PI*s0;
+            h1 = 2.0/PI*s1;
             return;
         }
         double s0 = 0.0, s1 = 0.0;
         for(int seg = 0; seg < 6; ++seg)
         {
-            const double a = seg*pi/12.0, b = (seg + 1)*pi/12.0;
+            const double a = seg*PI/12.0, b = (seg + 1)*PI/12.0;
             const double h = 0.5*(b - a), m = 0.5*(a + b);
             for(int i = 0; i < 8; ++i)
                 for(int sg = -1; sg <= 1; sg += 2)
@@ -156,8 +156,8 @@ namespace
                     s1 += h*gl16_w[i]*c*c*st;
                 }
         }
-        h0 = 2.0/pi*s0;
-        h1 = 2.0*x/pi*s1;
+        h0 = 2.0/PI*s0;
+        h1 = 2.0*x/PI*s1;
     }
 }
 
@@ -209,7 +209,7 @@ double bessel_y0(double x)
     {
         double j1, y0r, y1r;
         bessel_series(x, J, j1, y0r, y1r);
-        return 2.0/pi*(y0r + std::log(0.5*x));
+        return 2.0/PI*(y0r + std::log(0.5*x));
     }
     bessel_asym(x, 0, J, Y);
     return Y;
@@ -222,7 +222,7 @@ double bessel_y1(double x)
     {
         double j0, y0r, y1r;
         bessel_series(x, j0, J, y0r, y1r);
-        return 2.0/pi*(y1r - 1.0/x);
+        return 2.0/PI*(y1r - 1.0/x);
     }
     bessel_asym(x, 1, J, Y);
     return Y;
@@ -339,16 +339,16 @@ void fs_inf_direct(double X, double Y, double &L, double &LX, double &LY)
     {
         double J, Yb;
         bessel_asym(X, 0, J, Yb);
-        Y0c = 0.5*pi*Yb + std::asinh(s1/X);
+        Y0c = 0.5*PI*Yb + std::asinh(s1/X);
         bessel_asym(X, 1, J, Yb);
-        Y1c = 0.5*pi*Yb + s1/(X*rho1);
+        Y1c = 0.5*PI*Yb + s1/(X*rho1);
     }
     if(X <= 30.0)
     {
         double h0, h1;
         struve_int(X, h0, h1);
-        A0 = 0.5*pi*h0;
-        A1 = 1.0 - 0.5*pi*h1;
+        A0 = 0.5*PI*h0;
+        A1 = 1.0 - 0.5*PI*h1;
     }
     else
     {
@@ -356,8 +356,8 @@ void fs_inf_direct(double X, double Y, double &L, double &LX, double &LY)
         double J, Yb0, Yb1;
         bessel_asym(X, 0, J, Yb0);
         bessel_asym(X, 1, J, Yb1);
-        A0 = 0.5*pi*(Yb0 + struve_hmy(X, 0));
-        A1 = 1.0 - 0.5*pi*(Yb1 + struve_hmy(X, 1));
+        A0 = 0.5*PI*(Yb0 + struve_hmy(X, 0));
+        A1 = 1.0 - 0.5*PI*(Yb1 + struve_hmy(X, 1));
     }
 
     // the u-integrals on [0, U1]: int (exp(X sinh u) - 1) du and int (exp(X sinh u) - 1)/(X cosh^2 u) du
@@ -547,13 +547,13 @@ void wave_inf(double K, const Vec3 &x, const Vec3 &xi, cplx &G, Eigen::Vector3cd
     fs_inf(X, Y, L, LX, LY);
     const double eY = std::exp(-Y);
     const double j0 = bessel_j0(X), j1 = bessel_j1(X);
-    G = cplx(2.0*K*L, 2.0*pi*K*eY*j0);
+    G = cplx(2.0*K*L, 2.0*PI*K*eY*j0);
     // d/dR: 2 K^2 LX + 2 pi i K^2 exp(-Y) (-J1);  d/dz: -2 K^2 LY + 2 pi i K^2 exp(-Y) J0
-    const cplx dR(2.0*K*K*LX, -2.0*pi*K*K*eY*j1);
+    const cplx dR(2.0*K*K*LX, -2.0*PI*K*K*eY*j1);
     const double ex = R > 0.0 ? dx/R : 0.0, ey = R > 0.0 ? dy/R : 0.0;
     gG(0) = dR*ex;
     gG(1) = dR*ey;
-    gG(2) = cplx(-2.0*K*K*LY, 2.0*pi*K*K*eY*j0);
+    gG(2) = cplx(-2.0*K*K*LY, 2.0*PI*K*K*eY*j0);
 }
 
 void rankine_panel(const panel &q, const Vec3 &P, bool self, double &S, Vec3 &gS)
@@ -585,7 +585,7 @@ void rankine_panel(const panel &q, const Vec3 &P, bool self, double &S, Vec3 &gS
     }
     double Om;
     if(self)
-        Om = 2.0*pi;
+        Om = 2.0*PI;
     else
     {
         // van Oosterom and Strackee over the triangles (v0, vk, vk+1)
@@ -677,19 +677,19 @@ fd_green::fd_green(double K_, double h_) : K(K_), h(h_)
     // evanescent: (n pi - v) tan v = K h, v in (0, pi/2)
     for(int n = 1; n <= 80; ++n)
     {
-        double lo = 0.0, hi = 0.5*pi, v = std::min(0.25*pi, Kh/(n*pi));
+        double lo = 0.0, hi = 0.5*PI, v = std::min(0.25*PI, Kh/(n*PI));
         for(int it = 0; it < 200; ++it)
         {
-            const double f = (n*pi - v)*std::tan(v) - Kh;
+            const double f = (n*PI - v)*std::tan(v) - Kh;
             if(f > 0.0) hi = v; else lo = v;
             const double c = std::cos(v);
-            const double df = -std::tan(v) + (n*pi - v)/(c*c);
+            const double df = -std::tan(v) + (n*PI - v)/(c*c);
             double vn = v - f/df;
             if(!(vn > lo && vn < hi)) vn = 0.5*(lo + hi);
             if(std::fabs(vn - v) < 1e-15) {v = vn; break;}
             v = vn;
         }
-        const double k = (n*pi - v)/h;
+        const double k = (n*PI - v)/h;
         kn.push_back(k);
         an.push_back(4.0*(k*k + K*K)/((k*k + K*K)*h - K));
     }
@@ -837,8 +837,8 @@ void fd_green::eval(const Vec3 &x, const Vec3 &xi, cplx &G, Eigen::Vector3cd &gG
     const double e2h = std::exp(-2.0*k0*h);
     const double base = C0f*std::exp(a + b - 2.0*k0*h)/((1.0 + e2h)*(1.0 + e2h));
     const double ea = std::exp(-2.0*a), eb = std::exp(-2.0*b);
-    const double P0 = 2.0*pi*base*(1.0 + ea)*(1.0 + eb);
-    const double P0z = 2.0*pi*k0*base*(1.0 - ea)*(1.0 + eb), P0t = 2.0*pi*k0*base*(1.0 + ea)*(1.0 - eb);
+    const double P0 = 2.0*PI*base*(1.0 + ea)*(1.0 + eb);
+    const double P0z = 2.0*PI*k0*base*(1.0 - ea)*(1.0 + eb), P0t = 2.0*PI*k0*base*(1.0 + ea)*(1.0 - eb);
     double re, reR, rez, ret;     // ret: d/dzeta
     const double J0v = bessel_j0(k0*R);
     const double im = P0*J0v, imR = -P0*k0*bessel_j1(k0*R), imz = P0z*J0v, imt = P0t*J0v;

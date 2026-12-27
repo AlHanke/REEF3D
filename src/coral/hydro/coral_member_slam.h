@@ -55,6 +55,7 @@ Architect: Hans Bihs
 #include"coral/core/coral_load.h"
 #include"coral/core/coral_points.h"
 #include"coral/hydro/coral_waves.h"
+#include"definitions.h"
 #include<memory>
 #include<string>
 #include<utility>
@@ -70,7 +71,7 @@ namespace coral
         double D = 1.0;
         slam_model model = slam_model::wo;
         double lambda = 0.46;          // curling factor
-        double cs0 = 2.0*3.14159265358979323846;    // custom: Cs at the start
+        double cs0 = 2.0*PI;    // custom: Cs at the start
         double tau_end = 1.0;          // custom: duration in R/V
         bool constant = false;         // custom: constant Cs (default linear decay to 0)
         slam_trigger trigger = slam_trigger::breaking;

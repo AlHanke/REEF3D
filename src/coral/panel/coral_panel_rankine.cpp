@@ -23,6 +23,7 @@ Architect: Hans Bihs
 #include"coral/panel/coral_panel_rankine.h"
 #include"coral/panel/coral_panel_green.h"
 #include"coral/panel/coral_panel_hmatrix.h"
+#include"definitions.h"
 #include<Eigen/Sparse>
 #include<algorithm>
 #include<chrono>
@@ -738,7 +739,7 @@ std::vector<seakeeping_result> rankine_seakeeping::solve_we(const seakeeping_opt
     for(int d : fr) if(d < 0 || d >= ND) throw std::runtime_error("seakeeping (Rankine): a free mode that is not there");
     for(int q = 0; q < ND - 6; ++q)
     {
-        const double two_pi_f = 2.0*3.141592653589793*o.modes[q].frequency;
+        const double two_pi_f = 2.0*PI*o.modes[q].frequency;
         Mm(6 + q, 6 + q) = q < (int)so.mode_mass.size() ? so.mode_mass[q] : o.modes[q].mass;
         Ks(6 + q, 6 + q) = q < (int)so.mode_stiffness.size() ? so.mode_stiffness[q] : Mm(6 + q, 6 + q)*two_pi_f*two_pi_f;
         Bs(6 + q, 6 + q) = q < (int)so.mode_damping.size() ? so.mode_damping[q] : 0.0;

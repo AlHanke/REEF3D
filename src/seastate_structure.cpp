@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"seastate_structure.h"
+#include"definitions.h"
 #include"seastate_grid.h"
 #include"seastate_dispersion.h"
 #include<algorithm>
@@ -30,9 +31,8 @@ Architect: Hans Bihs
 
 double seastate_dangremond(double Rc, double Hs, double Tp, double slope, double B)
 {
-    const double pi = 3.14159265358979323846;
     const double L0p = std::max(1.0e-8,1.5613*Tp*Tp);
-    const double xi = std::tan(slope*pi/180.0)/std::sqrt(Hs/L0p);
+    const double xi = std::tan(slope*PI/180.0)/std::sqrt(Hs/L0p);
     const double fvh = Rc/Hs, bvh = B/Hs;
     double t;
 
@@ -61,14 +61,14 @@ double seastate_porous(const seastate_grid &g, const double *E, double h, double
                        float *kt2, float *kr2)
 {
     typedef std::complex<double> cplx;
-    const double grav = seastate_gravity, nu = 1.0e-6, pi = 3.14159265358979323846;
+    const double grav = seastate_gravity, nu = 1.0e-6;
     const cplx I(0.0,1.0);
     const int ns = g.nsig;
 
     const double fa = 1000.0*(1.0-n)*(1.0-n)*nu/(n*n*n*grav*D50*D50);
     const double fb = 1.1*(1.0-n)/(n*n*n*grav*D50);
     const double s = 1.0 + 0.34*(1.0-n)/n;
-    const double cq = std::sqrt(8.0/pi);
+    const double cq = std::sqrt(8.0/PI);
 
     // Gauss points on the width of the structure (mean of |q|^2)
     const double gx[4] = {0.0694318442,0.3300094782,0.6699905218,0.9305681558};

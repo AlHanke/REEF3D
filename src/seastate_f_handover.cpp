@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"seastate_f.h"
+#include"definitions.h"
 #include"seastate_amr.h"
 #include"fdm_seastate.h"
 #include"seastate_grid.h"
@@ -78,7 +79,6 @@ The files are rewritten after every step (the latest spectrum).
 void seastate_f::handover(lexer *p, ghostcell *pgc)
 {
     const seastate_grid &g = *e->grid;
-    const double pi = 3.14159265358979323846;
 
     if(p->mpirank==0)
     mkdir("./REEF3D_SEASTATE_Spectra",0777);
@@ -147,11 +147,11 @@ void seastate_f::handover(lexer *p, ghostcell *pgc)
     // sector (A 715) the spectrum is written on uniform directions of the smallest bin width, linear
     // in direction between the bin centres
     const double dto = g.uniform ? g.dtheta : *std::min_element(g.dth.begin(),g.dth.end());
-    const int nout = int(std::lround(2.0*pi/dto));
-    const double t0 = g.uniform ? g.theta0 : g.theta[g.direction_bin(sp.dir*pi/180.0)];
-    const double dr = wrap(sp.dir*pi/180.0-g.theta0,2.0*pi);
+    const int nout = int(std::lround(2.0*PI/dto));
+    const double t0 = g.uniform ? g.theta0 : g.theta[g.direction_bin(sp.dir*PI/180.0)];
+    const double dr = wrap(sp.dir*PI/180.0-g.theta0,2.0*PI);
     const int m0 = g.uniform ? int(std::lround(dr/g.dtheta)) % nout : 0;
-    int nh = int(std::floor(p->A761*pi/180.0/dto + 1.0e-9));
+    int nh = int(std::floor(p->A761*PI/180.0/dto + 1.0e-9));
     nh = std::max(nh,1);
 
     // energy density of frequency l at the written direction m
@@ -164,15 +164,15 @@ void seastate_f::handover(lexer *p, ghostcell *pgc)
         return mm<g.ndir ? g.sig[l]*double(N[g.bin(l,mm)]) : 0.0;
         }
 
-        const double t = wrap(t0 + double(m)*dto,2.0*pi);
+        const double t = wrap(t0 + double(m)*dto,2.0*PI);
 
         // bracketing bin centres (periodic)
         int b = int(std::upper_bound(g.theta.begin(),g.theta.end(),t) - g.theta.begin());
         const int m1 = (b==0) ? g.ndir-1 : b-1;
         const int m2 = (b==g.ndir) ? 0 : b;
         double d1 = g.theta[m1], d2 = g.theta[m2];
-        if(d1>t) d1 -= 2.0*pi;
-        if(d2<t) d2 += 2.0*pi;
+        if(d1>t) d1 -= 2.0*PI;
+        if(d2<t) d2 += 2.0*PI;
         const double w = (d2>d1) ? (t-d1)/(d2-d1) : 0.0;
 
         return g.sig[l]*((1.0-w)*double(N[g.bin(l,m1)]) + w*double(N[g.bin(l,m2)]));
@@ -226,7 +226,7 @@ void seastate_f::handover(lexer *p, ghostcell *pgc)
     info<<"REEF3D::SEASTATE handover point "<<n+1<<endl;
     info<<"location "<<xp<<" "<<yp<<", cell centre "<<q->XP[IP]<<" "<<q->YP[JP]<<", cell size "<<q->DXN[IP]<<" m, simtime "<<p->simtime<<endl;
     info<<"water depth "<<ee->depth(i,j)<<" m"<<endl;
-    info<<"Hs "<<sp.Hs<<" m (full spectrum), "<<hs_sec<<" m (written sector "<<(t0+double(ma)*dto)*180.0/pi<<" to "<<(t0+double(mb)*dto)*180.0/pi<<" deg)"<<endl;
+    info<<"Hs "<<sp.Hs<<" m (full spectrum), "<<hs_sec<<" m (written sector "<<(t0+double(ma)*dto)*180.0/PI<<" to "<<(t0+double(mb)*dto)*180.0/PI<<" deg)"<<endl;
     info<<"Tp "<<sp.Tp<<" s, Tm01 "<<sp.Tm01<<" s, mean direction "<<sp.dir<<" deg, spread "<<sp.spread<<" deg"<<endl;
     info<<endl;
     info<<"wave generation (FNPF/NHFLOW): copy spectrum-file-2d_P"<<n+1<<".dat to spectrum-file-2d.dat and use"<<endl;
@@ -292,7 +292,6 @@ namespace
 void seastate_f::spcout_ini(lexer *p, ghostcell *pgc)
 {
     const seastate_grid &g = *e->grid;
-    const double pi = 3.14159265358979323846;
 
     spc_x.clear();
     spc_y.clear();
@@ -339,12 +338,12 @@ void seastate_f::spcout_ini(lexer *p, ghostcell *pgc)
     out<<"AFREQ                                   absolute frequencies in Hz"<<endl;
     out<<setw(6)<<g.nsig<<"                                  number of frequencies"<<endl;
         for(int l=0; l<g.nsig; ++l)
-        out<<"   "<<g.sig[l]/(2.0*pi)<<endl;
+        out<<"   "<<g.sig[l]/(2.0*PI)<<endl;
     out<<"CDIR                                    spectral Cartesian directions in degr"<<endl;
     out<<setw(6)<<g.ndir<<"                                  number of directions"<<endl;
         for(int m=0; m<g.ndir; ++m)
         {
-        const double d = wrap(g.theta[m]*180.0/pi,360.0);
+        const double d = wrap(g.theta[m]*180.0/PI,360.0);
         out<<"   "<<d<<endl;
         }
     out<<"QUANT"<<endl;
@@ -385,8 +384,7 @@ void seastate_f::spcout(lexer *p, ghostcell *pgc, bool force)
     spc_tnext += p->A786;
 
     const seastate_grid &g = *e->grid;
-    const double pi = 3.14159265358979323846;
-    const double fac = 2.0*pi*pi/180.0;     // E(sig,theta[rad]) -> E(f,theta[deg])
+    const double fac = 2.0*PI*PI/180.0;     // E(sig,theta[rad]) -> E(f,theta[deg])
     const int nb = g.nsig*g.ndir;
     const int np = int(spc_x.size());
 

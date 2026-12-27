@@ -887,12 +887,12 @@ void seastate_f::storage(lexer *p, ghostcell *pgc)
 
         // fine direction sector (A 715)
         if(p->A715_k>1 && e->grid->valid())
-        e->grid->sector(p->A715_th1*3.14159265358979323846/180.0,p->A715_th2*3.14159265358979323846/180.0,p->A715_k);
+        e->grid->sector(p->A715_th1*PI/180.0,p->A715_th2*PI/180.0,p->A715_k);
 
         // computational direction sector (A 717)
         if(p->A717==1 && e->grid->valid())
         {
-            const double t1 = p->A717_th1*3.14159265358979323846/180.0, t2 = p->A717_th2*3.14159265358979323846/180.0;
+            const double t1 = p->A717_th1*PI/180.0, t2 = p->A717_th2*PI/180.0;
             const int nfull = e->grid->ndir;
 
             const bool contiguous = e->grid->computational_sector(t1,t2);
@@ -984,7 +984,7 @@ void seastate_f::storage(lexer *p, ghostcell *pgc)
     const seastate_grid &g = *e->grid;
 
     cout<<endl<<"SEASTATE grid: "<<g.nsig<<" frequencies "<<fixed<<setprecision(3)<<g.fmin<<" - "<<g.fmax<<" Hz (ratio "<<setprecision(4)<<g.ratio<<"), "
-        <<g.ndir<<" directions ("<<setprecision(2)<<g.dtheta*180.0/3.14159265358979323846<<" deg";
+        <<g.ndir<<" directions ("<<setprecision(2)<<g.dtheta*180.0/PI<<" deg";
     if(!g.uniform)
     cout<<", fine sector "<<p->A715_th1<<" to "<<p->A715_th2<<" deg divided by "<<p->A715_k;
     cout<<"), "<<g.nbin<<" bins"<<endl;
@@ -1092,7 +1092,7 @@ void seastate_f::sources(lexer *p, ghostcell *pgc)
 
     sp.wind = (p->A730==1 || p->A730==2);
     sp.U10  = p->A731_u10;
-    sp.wdir = p->A731_dir*3.14159265358979323846/180.0;
+    sp.wdir = p->A731_dir*PI/180.0;
     sp.Alin = p->A734;
 
     // drag of the wind input (A 729): Wu (1982), the met drag law of the surge (W 207, auto as W 200), or a law of

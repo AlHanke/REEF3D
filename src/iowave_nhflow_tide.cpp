@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"iowave.h"
+#include"definitions.h"
 #include"met_provider.h"
 #include"lexer.h"
 #include"fdm_nhf.h"
@@ -236,8 +237,7 @@ void iowave::nhflow_open_edges(lexer *p, fdm_nhf *d, ghostcell *pgc, double *U, 
             
             area = pgc->globalsum(area);
             
-            const double pi = 3.14159265358979323846;
-            const double r = (z->Q_tramp>0.0 && p->simtime<z->Q_tramp) ? 0.5*(1.0-cos(pi*fmax(p->simtime,0.0)/z->Q_tramp)) : 1.0;
+            const double r = (z->Q_tramp>0.0 && p->simtime<z->Q_tramp) ? 0.5*(1.0-cos(PI*fmax(p->simtime,0.0)/z->Q_tramp)) : 1.0;
             
             uq = area>1.0e-12 ? r*z->Q/area : 0.0;
         }
@@ -1347,8 +1347,7 @@ void iowave::nhflow_device_bg(lexer *p, fdm_nhf *d, nhflow_device_waves *w)
         if(z==nullptr || edge_open(p,side)==0 || z->method!=bc_method::clamp_q || !z->has_Q)
         continue;
 
-        const double pi = 3.14159265358979323846;
-        const double r = (z->Q_tramp>0.0 && p->simtime<z->Q_tramp) ? 0.5*(1.0-cos(pi*fmax(p->simtime,0.0)/z->Q_tramp)) : 1.0;
+        const double r = (z->Q_tramp>0.0 && p->simtime<z->Q_tramp) ? 0.5*(1.0-cos(PI*fmax(p->simtime,0.0)/z->Q_tramp)) : 1.0;
         w->eqr[side] = r*z->Q;
     }
 

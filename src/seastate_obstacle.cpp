@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"seastate_obstacle.h"
+#include"definitions.h"
 #include"seastate_structure.h"
 #include"fdm_seastate.h"
 #include"seastate_grid.h"
@@ -139,7 +140,7 @@ int seastate_obstacle::weights(double pown)
     std::vector<double> w(1,1.0);
 
     // over the full circle (a compact computational sector, A 717, holds fewer directions)
-    const int nhalf = g->periodic ? ndir/2 : int(std::lround(3.14159265358979323846/g->dtheta));
+    const int nhalf = g->periodic ? ndir/2 : int(std::lround(PI/g->dtheta));
     for(int k=1; k<=nhalf; ++k)
     {
     const double c = std::cos(k*g->dtheta);
@@ -396,10 +397,9 @@ void seastate_obstacle::build(lexer *q, fdm_seastate *e, int oi_, int oj_, int g
     // the coastline of the active cell of a face, else (A 724 0, no direction) the face itself
     auto coastline = [&](int i, int j, int s)
     {
-        const double pi = 3.14159265358979323846;
         if(av[idx(i,j)])
         return ac[idx(i,j)];
-        return (s==0) ? 0.5*pi : 0.0;
+        return (s==0) ? 0.5*PI : 0.0;
     };
 
     for(int i=imin; i<imin+ni; ++i)
@@ -432,7 +432,6 @@ void seastate_obstacle::build(lexer *q, fdm_seastate *e, int oi_, int oj_, int g
 
 void seastate_obstacle::update(lexer *q, fdm_seastate *e)
 {
-    const double pi = 3.14159265358979323846;
     const double ga = 2.6, gb = 0.15;
     seastate_param sp;
 
@@ -462,7 +461,7 @@ void seastate_obstacle::update(lexer *q, fdm_seastate *e)
         if(e->wet(i,j)!=1 || e->N->spec(i,j)==nullptr)
         return 0.0;
         sp.compute(*e->grid,e->N->spec(i,j));
-        tp = (sp.lpeak>=0) ? 2.0*pi/g->sig[sp.lpeak] : 0.0;
+        tp = (sp.lpeak>=0) ? 2.0*PI/g->sig[sp.lpeak] : 0.0;
         return sp.Hs;
     };
 
@@ -529,7 +528,7 @@ void seastate_obstacle::update(lexer *q, fdm_seastate *e)
             if(r>=ga-gb)
             t = 0.0;
             else if(r>-gb-ga)
-            t = 0.5*(1.0 - std::sin(pi/(2.0*ga)*(r+gb)));
+            t = 0.5*(1.0 - std::sin(PI/(2.0*ga)*(r+gb)));
             }
         }
 

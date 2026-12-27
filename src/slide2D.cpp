@@ -21,6 +21,7 @@ Author: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"slide2D.h"
+#include"definitions.h"
 #include"sflow_level_file.h"
 #include"lexer.h"
 #include"fdm2D.h"
@@ -1322,7 +1323,6 @@ double slide2D::presc_V(double t) const
 // the profile of eqs. (B3) - (B6) at the distance s = sigma from the origin of the motion (s - x_i in [0, L_S])
 double slide2D::presc_profile(double s) const
 {
-    const double PI = 3.14159265358979323846;
     const double sl = s - pxi;
 
     if(sl<=0.0 || sl>=pL)

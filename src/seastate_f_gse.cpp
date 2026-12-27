@@ -158,7 +158,7 @@ void seastate_f::age_step(lexer *p, ghostcell *pgc)
         double U = 0.0, cw = 1.0, sw = 0.0;
             if(wind && own)
             {
-            const double wd = (wU10!=nullptr) ? double((*wdir)(i,j)) : p->A731_dir*3.14159265358979323846/180.0;
+            const double wd = (wU10!=nullptr) ? double((*wdir)(i,j)) : p->A731_dir*PI/180.0;
             U = (wU10!=nullptr) ? double((*wU10)(i,j)) : p->A731_u10;
             cw = std::cos(wd); sw = std::sin(wd);
             }

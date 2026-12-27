@@ -286,7 +286,7 @@ void met_provider::at(double x, double y, double &u, double &v, double &pa) cons
 double met_provider::ramp(lexer *p, double simtime) const
 {
     if(p->W204>0.0 && simtime<p->W204)
-    return 0.5*(1.0 - std::cos(3.14159265358979323846*simtime/p->W204));
+    return 0.5*(1.0 - std::cos(PI*simtime/p->W204));
 
     return 1.0;
 }
@@ -367,7 +367,7 @@ void met_provider::check(lexer *p, ghostcell *pgc)
 
     if(msg.empty() && p->W211>0 && p->mpirank==0)
     {
-    const double f0 = p->W212!=0.0 ? p->W212 : 2.0*7.2921159e-5*std::sin(p->W205_lat*3.14159265358979323846/180.0);
+    const double f0 = p->W212!=0.0 ? p->W212 : 2.0*7.2921159e-5*std::sin(p->W205_lat*PI/180.0);
 
         if(p->W211==1)
         std::cout<<"REEF3D Coriolis force (W 211 1): f-plane, f = "<<f0<<" 1/s"<<(p->W212!=0.0 ? " (W 212)" : " (latitude of W 205)")<<std::endl;

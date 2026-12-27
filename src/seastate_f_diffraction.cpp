@@ -101,7 +101,7 @@ void seastate_f::diffraction(lexer *p, ghostcell *pgc)
         et = pgc->globalsum(et);
         ek = pgc->globalsum(ek);
         dmin = pgc->globalmin(dmin);
-        const double L = (ek>0.0 && et>0.0) ? 2.0*3.14159265358979323846*et/ek : 0.0;
+        const double L = (ek>0.0 && et>0.0) ? 2.0*PI*et/ek : 0.0;
         if(L>0.0)
         {
         dfsmooth = std::min(std::max(int(std::ceil(0.4*(L/dmin)*(L/dmin))),1),400);

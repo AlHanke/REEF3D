@@ -146,7 +146,7 @@ void bedload_waves::vanrijn2007(lexer *p, sediment_fdm *s, double &qx, double &q
     
     if(w!=nullptr && w->Uw(i,j)>0.0 && w->Tw(i,j)>0.0)
     {
-    const double A = w->Uw(i,j)*w->Tw(i,j)/(2.0*3.14159265358979323846);
+    const double A = w->Uw(i,j)*w->Tw(i,j)/(2.0*PI);
     fw = MIN(exp(-6.0 + 5.2*pow(MAX(A/ks,1.0e-6),-0.19)),0.3);
     ex = w->ex(i,j);
     ey = w->ey(i,j);
@@ -192,7 +192,7 @@ void bedload_waves::bailard(lexer *p, sediment_fdm *s, double &qx, double &qy)
     if(w!=nullptr && w->Uw(i,j)>0.0 && w->Tw(i,j)>0.0)
     {
     Uwa = w->Uw(i,j);
-    const double A = Uwa*w->Tw(i,j)/(2.0*3.14159265358979323846);
+    const double A = Uwa*w->Tw(i,j)/(2.0*PI);
     fw = MIN(exp(-6.0 + 5.2*pow(MAX(A/ks,1.0e-6),-0.19)),0.3);
     ex = w->ex(i,j);
     ey = w->ey(i,j);
@@ -258,7 +258,7 @@ void bedload_waves::bijker(lexer *p, sediment_fdm *s, double &qx, double &qy)
     if(w!=nullptr && w->Uw(i,j)>0.0 && w->Tw(i,j)>0.0)
     {
     Uw = w->Uw(i,j);
-    const double A  = Uw*w->Tw(i,j)/(2.0*3.14159265358979323846);
+    const double A  = Uw*w->Tw(i,j)/(2.0*PI);
     const double fw = MIN(exp(-5.977 + 5.213*pow(MAX(A/ks,1.0e-6),-0.194)),0.3);
     xi = C*sqrt(fw/(2.0*g));
     }

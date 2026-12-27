@@ -21,6 +21,7 @@ Author: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"dem_f.h"
+#include"definitions.h"
 #include"lexer.h"
 #include"ghostcell.h"
 #include"field1.h"
@@ -185,7 +186,7 @@ void dem_f::read_input(lexer *p, ghostcell *pgc)
 
     auto rotation = [](double rx, double ry, double rz)
     {
-        const double deg = 3.14159265358979323846/180.0;
+        const double deg = PI/180.0;
         return dem_quat(Eigen::AngleAxisd(rz*deg,dem_vec::UnitZ())*Eigen::AngleAxisd(ry*deg,dem_vec::UnitY())*Eigen::AngleAxisd(rx*deg,dem_vec::UnitX()));
     };
 
@@ -193,7 +194,7 @@ void dem_f::read_input(lexer *p, ghostcell *pgc)
     {
         // uniform random unit quaternion (Shoemake)
         double u1=uni(rng), u2=uni(rng), u3=uni(rng);
-        const double tp = 2.0*3.14159265358979323846;
+        const double tp = 2.0*PI;
         dem_quat q(sqrt(u1)*cos(tp*u3), sqrt(1.0-u1)*sin(tp*u2), sqrt(1.0-u1)*cos(tp*u2), sqrt(u1)*sin(tp*u3));
         q.normalize();
         return q;
@@ -1033,9 +1034,8 @@ void dem_f::drag(lexer *p, int n, double rho, double nu, double eps)
     dem_body &B = core.bodies[n];
     const dem_shape &S = core.shapes[B.shape];
 
-    const double pi = 3.14159265358979323846;
     double d = S.deq;
-    double A = 0.25*pi*d*d;
+    double A = 0.25*PI*d*d;
     double phi = std::max(0.1,std::min(1.0,S.sphericity));
     eps = std::max(0.2,std::min(1.0,eps));
     nu = std::max(nu,1.0e-12);
@@ -1066,7 +1066,7 @@ void dem_f::drag(lexer *p, int n, double rho, double nu, double eps)
     chi = 3.7 - 0.65*exp(-0.5*pow(1.5 - log10(Re),2.0));
 
     B.K  = 0.5*rho*A*pow(eps,2.0-chi)*cdu;
-    B.Kr = pi*rho*nu*d*d*d;
+    B.Kr = PI*rho*nu*d*d*d;
     B.uf = ui;
 }
 
@@ -1107,7 +1107,6 @@ double dem_f::oseen_factor(double re)
     if(re<1.0e-3)
     return 1.0;
 
-    const double pi = 3.14159265358979323846;
     double x = re/sqrt(2.0);
     double ex;      // exp(x^2) erfc(x), asymptotic series where exp(x^2) would overflow
     if(x<20.0)
@@ -1115,10 +1114,10 @@ double dem_f::oseen_factor(double re)
     else
     {
         double x2 = x*x;
-        ex = (1.0 - 0.5/x2 + 0.75/(x2*x2) - 1.875/(x2*x2*x2))/(x*sqrt(pi));
+        ex = (1.0 - 0.5/x2 + 0.75/(x2*x2) - 1.875/(x2*x2*x2))/(x*sqrt(PI));
     }
-    double br = pi - sqrt(2.0*pi)*re + 0.5*pi*re*re - pi*ex;
-    return std::max(0.0,std::min(1.0,3.0*br/(sqrt(2.0*pi)*re*re*re)));
+    double br = PI - sqrt(2.0*PI)*re + 0.5*PI*re*re - PI*ex;
+    return std::max(0.0,std::min(1.0,3.0*br/(sqrt(2.0*PI)*re*re*re)));
 }
 
 // the quasi-steady part of the reaction of the last step (drag and lift): without the added mass
@@ -1157,7 +1156,6 @@ dem_vec dem_f::undisturbed(int n, const dem_vec &u)
 {
     const dem_body &B = core.bodies[n];
     const dem_cpl &c = B.cpl;
-    const double pi = 3.14159265358979323846;
 
     double nu = std::max(c.nuf,1.0e-12);
     double mu = c.rhof*nu;
@@ -1167,7 +1165,7 @@ dem_vec dem_f::undisturbed(int n, const dem_vec &u)
     double eps = std::max(0.2,std::min(1.0,c.epsf));
     double s = selfwidth(B.shape);
 
-    dem_vec us = sqrt(2.0/pi)/(6.0*pi*mu*s)*quasi_reaction(B);
+    dem_vec us = sqrt(2.0/PI)/(6.0*PI*mu*s)*quasi_reaction(B);
 
     dem_vec uc = u;
     for(int it=0; it<4; ++it)
@@ -1184,9 +1182,8 @@ dem_vec dem_f::undisturbed(int n, const dem_vec &u)
 // settling velocity swung between 0.024 and 0.053 m/s. g is limited to 0.9.
 double dem_f::selflimit(const dem_body &B, double re, double s, double mu, double eps) const
 {
-    const double pi = 3.14159265358979323846;
     double psi = oseen_factor(re);
-    double g = psi*sqrt(2.0/pi)/(6.0*pi*mu*s)*B.K/eps;
+    double g = psi*sqrt(2.0/PI)/(6.0*PI*mu*s)*B.K/eps;
     return g>0.9 ? psi*0.9/g : psi;
 }
 
@@ -1204,8 +1201,6 @@ double dem_f::selflimit(const dem_body &B, double re, double s, double mu, doubl
 // at 8 points per decade from Re_s = 1e-3 to 1e4 (Gauss-Legendre in c and k), made once.
 void dem_f::self_tables()
 {
-    const double pi = 3.14159265358979323846;
-
     // Gauss-Legendre nodes and weights on [0,1]
     auto gauss = [&](int m, vector<double> &x, vector<double> &w)
     {
@@ -1213,7 +1208,7 @@ void dem_f::self_tables()
         w.assign(m,0.0);
         for(int i=0; i<m; ++i)
         {
-            double z = cos(pi*(i+0.75)/(m+0.5)), pp = 0.0;
+            double z = cos(PI*(i+0.75)/(m+0.5)), pp = 0.0;
             for(int it=0; it<100; ++it)
             {
                 double p1 = 1.0, p2 = 0.0;
@@ -1264,8 +1259,8 @@ void dem_f::self_tables()
                 sj += wc[a]*0.5*(1.0 + c*c)*in;
             }
             // c over [-1,1]: twice the half
-            t.push_back(2.0*re*si/(4.0*pi*pi));
-            t.push_back(2.0*re*sj/(4.0*pi*pi));
+            t.push_back(2.0*re*si/(4.0*PI*PI));
+            t.push_back(2.0*re*sj/(4.0*PI*PI));
         }
     }
 }
@@ -1444,9 +1439,8 @@ dem_vec dem_f::lift(int n)
 {
     const dem_body &B = core.bodies[n];
     const dem_cpl &c = B.cpl;
-    const double pi = 3.14159265358979323846;
     double d = core.shapes[B.shape].deq;
-    double A = 0.25*pi*d*d;
+    double A = 0.25*PI*d*d;
     double rho = c.rhof;
     double nu = std::max(c.nuf,1.0e-12);
     double eps = std::max(0.2,std::min(1.0,c.epsf));
@@ -1731,7 +1725,7 @@ double dem_f::heaviside(double phi, double eps)
     return 1.0;
     if(phi>eps)
     return 0.0;
-    return 0.5*(1.0 - phi/eps - sin(3.14159265358979323846*phi/eps)/3.14159265358979323846);
+    return 0.5*(1.0 - phi/eps - sin(PI*phi/eps)/PI);
 }
 
 double dem_f::kradius(int n)

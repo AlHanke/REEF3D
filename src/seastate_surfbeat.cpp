@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"seastate_surfbeat.h"
+#include"definitions.h"
 #include"seastate_grid.h"
 #include"seastate_dispersion.h"
 #include<algorithm>
@@ -31,8 +32,6 @@ Architect: Hans Bihs
 
 namespace
 {
-    const double pi = 3.14159265358979323846;
-
     // portable uniform [0,1) from mt19937 (identical on every platform and rank)
     double uniform(std::mt19937 &rng) {return double(rng())/4294967296.0;}
 }
@@ -67,7 +66,7 @@ seastate_surfbeat::seastate_surfbeat(const seastate_grid &gin, const float *Nin,
     for(int m=0; m<ndir; ++m)
     Dbar[m] /= m0;
 
-    trep = 2.0*pi*mm1/m0;
+    trep = 2.0*PI*mm1/m0;
     frep = 1.0/trep;
 
     // frequency range: E(sig) >= 1e-3 of the peak
@@ -93,14 +92,14 @@ seastate_surfbeat::seastate_surfbeat(const seastate_grid &gin, const float *Nin,
     for(int mm=m1; mm<=m2; ++mm)
     {
     const double f = mm*df;
-    const double sig = 2.0*pi*f;
+    const double sig = 2.0*PI*f;
 
     // E(sig) interpolated linearly between the grid frequencies; S(f) = 2 pi E(sig)
     int l = 0;
     while(l<nsig-2 && g.sig[l+1]<sig)
     ++l;
     const double w = std::min(std::max((sig-g.sig[l])/(g.sig[l+1]-g.sig[l]),0.0),1.0);
-    const double S = 2.0*pi*((1.0-w)*Es[l] + w*Es[l+1]);
+    const double S = 2.0*PI*((1.0-w)*Es[l] + w*Es[l+1]);
 
         if(!(S>0.0))
         continue;
@@ -136,7 +135,7 @@ seastate_surfbeat::seastate_surfbeat(const seastate_grid &gin, const float *Nin,
     fk.push_back(f);
     ak.push_back(std::sqrt(2.0*S*df));
     thk.push_back(th);
-    phk.push_back(2.0*pi*uniform(rng));
+    phk.push_back(2.0*PI*uniform(rng));
 
     var += 0.5*ak.back()*ak.back();
     }
@@ -153,13 +152,13 @@ seastate_surfbeat::seastate_surfbeat(const seastate_grid &gin, const float *Nin,
 double seastate_surfbeat::herbers(double f1, double th1, double k1, double f2, double th2, double k2, double h, double &c3, double &th3)
 {
     const double grav = seastate_gravity;
-    const double w1 = 2.0*pi*f1, w2 = 2.0*pi*f2;
-    const double dth = std::fabs(th2-th1) + pi;
+    const double w1 = 2.0*PI*f1, w2 = 2.0*PI*f2;
+    const double dth = std::fabs(th2-th1) + PI;
 
     const double k3 = std::sqrt(std::max(k1*k1 + k2*k2 + 2.0*k1*k2*std::cos(dth),1.0e-24));
     th3 = std::atan2(k2*std::sin(th2)-k1*std::sin(th1), k2*std::cos(th2)-k1*std::cos(th1));
 
-    c3 = 2.0*pi*(f2-f1)/k3;
+    c3 = 2.0*PI*(f2-f1)/k3;
     c3 = std::min(c3, 0.8*std::sqrt(grav/k3*std::tanh(k3*h)));
 
     const double term1 = -w1*w2;
@@ -200,7 +199,7 @@ void seastate_surfbeat::series(const std::vector<double> &y, const std::vector<d
 
     std::vector<std::complex<double>> W(nt);
     for(int n=0; n<nt; ++n)
-    W[n] = std::polar(1.0,2.0*pi*double(n)/double(nt));
+    W[n] = std::polar(1.0,2.0*PI*double(n)/double(nt));
 
     std::vector<double> kk(K);
 
@@ -209,7 +208,7 @@ void seastate_surfbeat::series(const std::vector<double> &y, const std::vector<d
     const double h = std::max(depth[r],1.0e-3);
 
     for(int m=0; m<K; ++m)
-    kk[m] = seastate_wavenumber(2.0*pi*fk[m],h);
+    kk[m] = seastate_wavenumber(2.0*PI*fk[m],h);
 
     // envelope: Z(t_n) = sum_m c_m exp(i 2 pi M_m n/nt), M_m the integer frequency index
     std::vector<std::complex<double>> cm(K);

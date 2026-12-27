@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"ship.h"
+#include"definitions.h"
 #include"reef3d_mpmd.h"
 #include"reefckpt.h"
 #include"ship_hull.h"
@@ -39,13 +40,12 @@ Architect: Hans Bihs
 
 namespace
 {
-const double DEG = 3.14159265358979323846/180.0;
+const double DEG = PI/180.0;
 
 double wrap_angle(double a)
 {
-    const double pi = 3.14159265358979323846;
-    while(a> pi) a -= 2.0*pi;
-    while(a<-pi) a += 2.0*pi;
+    while(a> PI) a -= 2.0*PI;
+    while(a<-PI) a += 2.0*PI;
     return a;
 }
 }
@@ -555,7 +555,7 @@ double ship::propeller_inflow(const sixdof_rigidbody &b, sixdof_fluid *fluid, co
     for(int qr=0; qr<3; ++qr)
     for(int qa=0; qa<8; ++qa)
     {
-        const double ang = 2.0*3.14159265358979323846*double(qa)/8.0;
+        const double ang = 2.0*PI*double(qa)/8.0;
         const Eigen::Vector3d x = centre + sample_d*axis + 0.5*Dp*rr[qr]*(cos(ang)*e1 + sin(ang)*e2);
         const int q = 8*qr + qa;
         

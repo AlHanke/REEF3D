@@ -547,7 +547,7 @@ double pore_relax(double lambda, double lambda_h, double D, double h, double dt)
     if(D<=0.0 || h<=0.0)
     return lambda;
 
-    const double r = std::exp(-PI_*PI_*D*dt/(4.0*h*h));
+    const double r = std::exp(-PI*PI*D*dt/(4.0*h*h));
     return lambda_h + (lambda - lambda_h)*r;
 }
 

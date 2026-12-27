@@ -21,14 +21,13 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"seastate_param.h"
+#include"definitions.h"
 #include"seastate_grid.h"
 #include"math_util.h"
 #include<cmath>
 
 void seastate_param::compute(const seastate_grid &g, const float *N)
 {
-    const double pi = 3.14159265358979323846;
-
     *this = seastate_param();
 
     if(N==nullptr || g.nbin==0)
@@ -75,14 +74,14 @@ void seastate_param::compute(const seastate_grid &g, const float *N)
     }
 
     Hs   = 4.0*std::sqrt(m0);
-    Tm01 = 2.0*pi*m0/m1;
-    Tm10 = 2.0*pi*mm1/m0;
-    Tp   = lpeak>=0 ? 2.0*pi/g.sig[lpeak] : 0.0;
+    Tm01 = 2.0*PI*m0/m1;
+    Tm10 = 2.0*PI*mm1/m0;
+    Tp   = lpeak>=0 ? 2.0*PI/g.sig[lpeak] : 0.0;
 
-    dir = wrap(std::atan2(b,a)*180.0/pi,360.0);
+    dir = wrap(std::atan2(b,a)*180.0/PI,360.0);
 
     const double r = std::sqrt(a*a + b*b)/m0;
-    spread = std::sqrt(std::fmax(2.0*(1.0 - r),0.0))*180.0/pi;
+    spread = std::sqrt(std::fmax(2.0*(1.0 - r),0.0))*180.0/PI;
 }
 
 double seastate_param::hs(const seastate_grid &g, const float *N)

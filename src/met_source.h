@@ -23,6 +23,7 @@ Architect: Hans Bihs
 #ifndef MET_SOURCE_H_
 #define MET_SOURCE_H_
 
+#include"definitions.h"
 #include"met_file.h"
 #include"met_frame.h"
 #include"met_vortex.h"
@@ -69,7 +70,7 @@ public:
     // U10 [m/s], dir [deg] counter-clockwise from the model x axis, the direction the wind blows to
     met_source_uniform(double U10, double dir, double pa_) : pa0(pa_)
     {
-    const double a = dir*3.14159265358979323846/180.0;
+    const double a = dir*PI/180.0;
     u0 = U10*std::cos(a);
     v0 = U10*std::sin(a);
     }

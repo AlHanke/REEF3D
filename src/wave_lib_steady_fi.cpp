@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"wave_lib_steady_fi.h"
+#include"definitions.h"
 #include"math_util.h"
 #include<cmath>
 #include<algorithm>
@@ -34,15 +35,13 @@ void wave_lib_steady_fi::build(double L_, double c_, double h, double g, double 
     c = c_;
     t0 = t0_;
 
-    const double pi = 3.14159265358979323846;
-
     std::vector<double> e(N), cs(N), sn(N);
 
     for(int i=0; i<N; ++i)
     {
     e[i] = eta(i*L/double(N));
-    cs[i] = cos(2.0*pi*i/double(N));
-    sn[i] = sin(2.0*pi*i/double(N));
+    cs[i] = cos(2.0*PI*i/double(N));
+    sn[i] = sin(2.0*PI*i/double(N));
     }
 
     const double emax = *std::max_element(e.begin(),e.end());
@@ -75,7 +74,7 @@ void wave_lib_steady_fi::build(double L_, double c_, double h, double g, double 
             }
 
             // U_m / (i k_m) = (im - i re) / k_m
-            const double km = 2.0*pi*m/L;
+            const double km = 2.0*PI*m/L;
             ar[m] = im/km;
             ai[m] = -re/km;
         }

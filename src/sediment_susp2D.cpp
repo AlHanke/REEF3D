@@ -236,7 +236,7 @@ void sediment_susp2D::equilibrium(lexer *p, fdm2D *b, ghostcell *pgc, sediment_f
         
             if(w!=nullptr && w->Uw(i,j)>0.0 && w->Tw(i,j)>0.0)
             {
-            const double A  = w->Uw(i,j)*w->Tw(i,j)/(2.0*3.14159265358979323846);
+            const double A  = w->Uw(i,j)*w->Tw(i,j)/(2.0*PI);
             const double fw = MIN(exp(-6.0 + 5.2*pow(MAX(A/ks,1.0e-6),-0.19)),0.3);
             const double muw = MIN(MAX(0.7/Dstar,0.14),0.35);     // wave efficiency factor (van Rijn 2007b)
             tcw += muw*0.25*rho*fw*w->Uw(i,j)*w->Uw(i,j);

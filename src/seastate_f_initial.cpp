@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"seastate_f.h"
+#include"definitions.h"
 #include"seastate_implicit.h"
 #include"fdm_seastate.h"
 #include"seastate_grid.h"
@@ -93,7 +94,6 @@ void seastate_f::initial_parametric(lexer *p, ghostcell *pgc)
 
 void seastate_f::parametric_spectrum(lexer *p, ghostcell *pgc, const seastate_grid &g, std::vector<float> &N, const char *key)
 {
-    const double pi = 3.14159265358979323846;
     std::string msg;
 
     if(!(p->B93_1>0.0) || !(p->B93_2>0.0))
@@ -113,14 +113,14 @@ void seastate_f::parametric_spectrum(lexer *p, ghostcell *pgc, const seastate_gr
 
     p->wHs = p->B93_1;
     p->wTp = p->B93_2;
-    p->wwp = 2.0*pi/p->wTp;
+    p->wwp = 2.0*PI/p->wTp;
 
     wave_lib_spectrum spec;
 
-    const double main = p->B131*pi/180.0;
+    const double main = p->B131*PI/180.0;
 
     // nearest direction bin of the main direction
-    const double mw = wrap(main,2.0*pi);
+    const double mw = wrap(main,2.0*PI);
     const int mmain = g.direction_bin(mw);
 
     N.assign(g.nbin,0.0f);
@@ -141,11 +141,11 @@ void seastate_f::parametric_spectrum(lexer *p, ghostcell *pgc, const seastate_gr
             {
             double beta = g.theta[m];
 
-            while(beta-main>pi)
-            beta -= 2.0*pi;
+            while(beta-main>PI)
+            beta -= 2.0*PI;
 
-            while(beta-main<-pi)
-            beta += 2.0*pi;
+            while(beta-main<-PI)
+            beta += 2.0*PI;
 
             D[m] = spec.spreading_function(p,beta,g.sig[l]);
 
@@ -159,14 +159,14 @@ void seastate_f::parametric_spectrum(lexer *p, ghostcell *pgc, const seastate_gr
             // directions beyond the sector (theta0 + m dtheta, m >= ndir) added
             if(g.compact)
             {
-            const int nfull = int(std::lround(2.0*pi/g.dtheta));
+            const int nfull = int(std::lround(2.0*PI/g.dtheta));
                 for(int m=g.ndir; m<nfull; ++m)
                 {
                 double beta = g.theta0 + double(m)*g.dtheta;
-                while(beta-main>pi)
-                beta -= 2.0*pi;
-                while(beta-main<-pi)
-                beta += 2.0*pi;
+                while(beta-main>PI)
+                beta -= 2.0*PI;
+                while(beta-main<-PI)
+                beta += 2.0*PI;
                 const double d = spec.spreading_function(p,beta,g.sig[l]);
                 if(d>0.0)
                 sum += d*g.dtheta;
@@ -186,8 +186,8 @@ void seastate_f::parametric_spectrum(lexer *p, ghostcell *pgc, const seastate_gr
             // compact computational sector (A 717): no energy if the main direction lies outside the sector
             if(g.compact)
             {
-            const double d = wrap(mw-g.theta0,2.0*pi);
-            const int nfull = int(std::lround(2.0*pi/g.dtheta));
+            const double d = wrap(mw-g.theta0,2.0*PI);
+            const int nfull = int(std::lround(2.0*PI/g.dtheta));
             if(int(std::lround(d/g.dtheta))%nfull>=g.ndir)
             D[mmain] = 0.0;
             }
@@ -226,11 +226,11 @@ refraction and diffraction away from the incident directions. With B 130
 
 void seastate_f::auto_sector(lexer *p, ghostcell *pgc, const seastate_grid &g)
 {
-    const double pi = 3.14159265358979323846, deg = pi/180.0;
+    const double deg = PI/180.0;
 
     p->wHs = p->B93_1;
     p->wTp = p->B93_2;
-    p->wwp = 2.0*pi/p->wTp;
+    p->wwp = 2.0*PI/p->wTp;
 
     wave_lib_spectrum spec;
     const double main = p->B131*deg;

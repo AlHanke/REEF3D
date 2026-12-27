@@ -21,6 +21,7 @@ Author: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"wave_lib_wavemaker2nd.h"
+#include"definitions.h"
 #ifndef WM2ND_STANDALONE
 #include"lexer.h"
 #include"ghostcell.h"
@@ -38,7 +39,6 @@ Author: Hans Bihs
 namespace
 {
 typedef std::complex<double> cplx;
-const double pi_ = 3.14159265358979323846;
 const cplx I_(0.0,1.0);
 
 void fft(std::vector<cplx> &a, bool inverse)   // unnormalized; forward exp(-i..), inverse exp(+i..)
@@ -55,7 +55,7 @@ void fft(std::vector<cplx> &a, bool inverse)   // unnormalized; forward exp(-i..
     }
     for(int len=2; len<=n; len<<=1)
     {
-        const double ang = 2.0*pi_/double(len)*(inverse?1.0:-1.0);
+        const double ang = 2.0*PI/double(len)*(inverse?1.0:-1.0);
         for(int j=0; j<len/2; ++j)
         {
             const cplx w = std::polar(1.0,ang*double(j));
@@ -93,8 +93,8 @@ double k_prog(double w, double h, double g)
 // j-th evanescent root: w^2 = -g kap tan(kap h), kap h in ((j-1/2)pi, j pi)
 double k_evan(double w, double h, double g, int j)
 {
-    double lo = (double(j)-0.5)*pi_/h*(1.0+1.0e-14);
-    double hi = double(j)*pi_/h;
+    double lo = (double(j)-0.5)*PI/h*(1.0+1.0e-14);
+    double hi = double(j)*PI/h;
     for(int it=0; it<200; ++it)
     {
         const double mid = 0.5*(lo+hi);
@@ -175,7 +175,7 @@ int select_components(double g, double h, double fmin, double fmax, int nmax,
         fft(F[p],false);
     }
 
-    dw = 2.0*pi_/(double(nfft)*dt);
+    dw = 2.0*PI/(double(nfft)*dt);
 
     // combined amplitude of all segments
     amp.assign(nfft/2,0.0);
@@ -192,7 +192,7 @@ int select_components(double g, double h, double fmin, double fmax, int nmax,
     cand.clear();
     for(int b=1; b<nfft/2; ++b)
     {
-        const double f = double(b)*dw/(2.0*pi_);
+        const double f = double(b)*dw/(2.0*PI);
         const double kh = k_prog(double(b)*dw,h,g)*h;
         if(kh>100.0)
         continue;
@@ -520,10 +520,10 @@ int wave_lib_wavemaker2nd::compute_multi(double g, double h, const std::vector<s
         for(int n=0; n<N; ++n)
         if(amp[cand[n]]>amp[bp])
         bp=cand[n];
-        f2min = 0.1*double(bp)*dw/(2.0*pi_);
+        f2min = 0.1*double(bp)*dw/(2.0*PI);
     }
 
-    compute_components_multi(g,h,shp,mode,J,addQ,dw,2.0*pi_*f2min,cand,X,X2);
+    compute_components_multi(g,h,shp,mode,J,addQ,dw,2.0*PI*f2min,cand,X,X2);
 
     // synthesis on a grid with the same frequency spacing, fine enough for 2*fmax
     const int nb = int(X2[0].size());
@@ -589,7 +589,7 @@ void wave_lib_wavemaker2nd::compute_paddle_Q_multi(double g, double h, const std
         w2min = 0.1*double(bp)*dw;
     }
     if(f2min>0.0)
-    w2min = 2.0*pi_*f2min;
+    w2min = 2.0*PI*f2min;
 
     compute_components_multi(g,h,shp,1,J,1,dw,w2min,cand,X,X2,&RQ);
 

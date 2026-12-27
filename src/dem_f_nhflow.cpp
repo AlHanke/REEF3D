@@ -100,7 +100,7 @@ void dem_f::fluid_nhflow(lexer *p, fdm_nhf *d, ghostcell *pgc)
             double ra = (ir+1)*rr;
             for(int m=0; m<nring; ++m)
             {
-                double phi = 2.0*3.14159265358979323846*m/nring;
+                double phi = 2.0*PI*m/nring;
                 double ex = ra*cos(phi);
                 double ey = p->j_dir==1 ? ra*sin(phi) : 0.0;
                 double xr = B.x(0) + ex;

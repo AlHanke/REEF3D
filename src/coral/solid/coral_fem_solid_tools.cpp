@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"coral/solid/coral_fem_solid.h"
+#include"definitions.h"
 #include<cmath>
 #include<sstream>
 #include<ostream>
@@ -798,7 +799,7 @@ void fem_solid::write_check(std::ostream& os,const check_info& ci) const
               <<(rho<1000.0 ? "  (floats in water)" : "")<<"\n";
             const char* src[4] = {"given", "axial bar E A / L", "E = rho c^2 from rigid_contact_speed, set 'stiffness' for a physical value", "fragment of the structure: bar E A / L"};
             os<<"        impact: stiffness "<<rb.k<<" N/m ("<<src[rb.ksrc]<<(rb.ksrc==1 ? ", L = "+std::to_string(rb.Lbar)+" m" : std::string(""))<<"), "
-              <<"duration pi sqrt(M/k) "<<1000.0*3.14159265358979*std::sqrt(rb.M/rb.k)<<" ms, force u sqrt(k M) "<<std::sqrt(rb.k*rb.M)/1000.0<<" kN per m/s";
+              <<"duration pi sqrt(M/k) "<<1000.0*PI*std::sqrt(rb.M/rb.k)<<" ms, force u sqrt(k M) "<<std::sqrt(rb.k*rb.M)/1000.0<<" kN per m/s";
             if(rb.Fcap>0.0) os<<", crushing at "<<rb.Fcap/1000.0<<" kN";
             os<<"\n";
         }
@@ -875,7 +876,7 @@ void fem_solid::rayleigh_frequencies(double f[3],bool ok[3])
         }
         if(conv && den>0.0 && num>0.0 && n_eroded()==ne0)
         {
-            f[d] = std::sqrt(num/den)/(2.0*3.14159265358979);
+            f[d] = std::sqrt(num/den)/(2.0*PI);
             ok[d] = true;
         }
         x = x0; gps = g0; elems = e0; wdiss = wdiss0; wde = wde0; act_dirty = true;
@@ -905,7 +906,7 @@ void fem_solid::prepare_damping()
     // mass-proportional on the deformation: ratio zeta at the first frequency,
     // less for the higher modes (bulk viscosity takes care of those)
     if(f_damp>0.0)
-    alpha_struct = 2.0*zeta*2.0*3.14159265358979*f_damp;
+    alpha_struct = 2.0*zeta*2.0*PI*f_damp;
 }
 
 void fem_solid::rigid_velocity(std::vector<Vec3>& vr) const

@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"coral/structure/coral_rodtree.h"
+#include"definitions.h"
 #include<cmath>
 #include<map>
 #include<sstream>
@@ -34,8 +35,6 @@ namespace coral
 
 namespace
 {
-    const double rt_pi = 3.14159265358979323846;
-
     std::runtime_error input_error(int line, const std::string& msg)
     {
         std::ostringstream s;
@@ -332,7 +331,7 @@ void rodtree::finalize_setup()
                     e.n0 = pc.edges[k].p; e.n1 = pc.edges[k].c;
                     e.l = L/ns;
                     e.r = 0.5*(r0+r1);
-                    double V = rt_pi*e.l*(r0*r0 + r0*r1 + r1*r1)/3.0;
+                    double V = PI*e.l*(r0*r0 + r0*r1 + r1*r1)/3.0;
                     e.m = mat.rho*V;
                     e.c = x0 + (0.5*(s0+s1)*L)*dir;
                     e.q = q;
@@ -368,7 +367,7 @@ void rodtree::finalize_setup()
                         ci.roots.push_back((int)jt.size());
                     }
                     j.qrel0.normalize();
-                    const double A = rt_pi*rj*rj, I = 0.25*rt_pi*rj*rj*rj*rj;
+                    const double A = PI*rj*rj, I = 0.25*PI*rj*rj*rj*rj;
                     j.k  = mat.E*A/lj;
                     j.kb = mat.E*I/lj;
                     j.kt = G*2.0*I/lj;
@@ -530,7 +529,7 @@ void rodtree::drag_coeffs(int e, double& cn, double& ct) const
     const double D = 2.0*E.r;
     const double bp = 2.0*E.ext*mat.hp*mat.phip;          // extra frontal width of the polyps
     cn = 0.5*rhof*E.l*E.chi*(mat.Cdn*D + mat.Cdp*bp);
-    ct = 0.5*rhof*E.l*E.chi*(mat.Cdt*rt_pi*D + mat.ktp*mat.Cdp*bp);
+    ct = 0.5*rhof*E.l*E.chi*(mat.Cdt*PI*D + mat.ktp*mat.Cdp*bp);
 }
 
 double rodtree::polyp_target(int e) const

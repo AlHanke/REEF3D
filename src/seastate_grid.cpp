@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"seastate_grid.h"
+#include"definitions.h"
 #include"math_util.h"
 #include<algorithm>
 #include<cmath>
@@ -28,8 +29,6 @@ Architect: Hans Bihs
 seastate_grid::seastate_grid(int nsig_, double fmin_, double fmax_, int ndir_)
     : nsig(nsig_), ndir(ndir_), nbin(0), fmin(fmin_), fmax(fmax_), ratio(1.0), dtheta(0.0)
 {
-    const double pi = 3.14159265358979323846;
-
     if(nsig<2)
     error = "A 701: at least 2 frequencies are needed";
     else if(!(fmin>0.0) || !(fmax>fmin))
@@ -53,10 +52,10 @@ seastate_grid::seastate_grid(int nsig_, double fmin_, double fmax_, int ndir_)
     for(int l=0; l<nsig; ++l)
     {
     f[l]   = fmin*std::pow(ratio,double(l));
-    sig[l] = 2.0*pi*f[l];
+    sig[l] = 2.0*PI*f[l];
     }
     f[nsig-1]   = fmax;
-    sig[nsig-1] = 2.0*pi*fmax;
+    sig[nsig-1] = 2.0*PI*fmax;
 
     // bin widths: faces at the geometric midpoints, end faces mirrored,
     // so that dsig_l = sig_l * (sqrt(r) - 1/sqrt(r)) for every bin
@@ -75,8 +74,6 @@ seastate_grid::seastate_grid(int nsig_, double fmin_, double fmax_, int ndir_)
 seastate_grid::seastate_grid(double frep, int ndir_)
     : nsig(1), ndir(ndir_), nbin(0), fmin(frep), fmax(frep), ratio(1.0), dtheta(0.0)
 {
-    const double pi = 3.14159265358979323846;
-
     if(!(frep>0.0))
     error = "A 771: the representative frequency must be positive";
     else if(ndir<4)
@@ -90,7 +87,7 @@ seastate_grid::seastate_grid(double frep, int ndir_)
 
     nbin = ndir;
     f.assign(1,frep);
-    sig.assign(1,2.0*pi*frep);
+    sig.assign(1,2.0*PI*frep);
     dsig.assign(1,1.0);
 
     directions();
@@ -98,9 +95,7 @@ seastate_grid::seastate_grid(double frep, int ndir_)
 
 void seastate_grid::directions()
 {
-    const double pi = 3.14159265358979323846;
-
-    dtheta = 2.0*pi/double(ndir);
+    dtheta = 2.0*PI/double(ndir);
 
     theta.resize(ndir);
     costh.resize(ndir);
@@ -127,12 +122,10 @@ void seastate_grid::directions()
 
 void seastate_grid::sector(double th1, double th2, int k)
 {
-    const double pi = 3.14159265358979323846;
-
     if(k<=1 || ndir==0)
     return;
 
-    const double width = wrap(th2-th1,2.0*pi);
+    const double width = wrap(th2-th1,2.0*PI);
 
     if(!(width>0.0))
     {
@@ -147,12 +140,12 @@ void seastate_grid::sector(double th1, double th2, int k)
     {
     const double t = theta[m];
 
-        if(wrap(t-th1,2.0*pi)<=width)
+        if(wrap(t-th1,2.0*PI)<=width)
         for(int n=0; n<k; ++n)
         {
         const double a = t - 0.5*dtheta + dtheta*double(n)/double(k);
         const double b = t - 0.5*dtheta + dtheta*double(n+1)/double(k);
-        c.push_back(wrap(0.5*(a+b),2.0*pi));
+        c.push_back(wrap(0.5*(a+b),2.0*PI));
         lo.push_back(a);
         hi.push_back(b);
         }
@@ -192,7 +185,7 @@ void seastate_grid::sector(double th1, double th2, int k)
     sinthf[m] = std::sin(hi[n]);
     dth[m]    = hi[n]-lo[n];
     wth[m]    = dth[m]/dtheta;
-    quad[m]   = std::min(int(c[n]/(0.5*pi)),3);
+    quad[m]   = std::min(int(c[n]/(0.5*PI)),3);
     }
 
     act.assign(ndir,1);
@@ -201,16 +194,14 @@ void seastate_grid::sector(double th1, double th2, int k)
 
 bool seastate_grid::computational_sector(double th1, double th2)
 {
-    const double pi = 3.14159265358979323846;
-
-    const double a = wrap(th1,2.0*pi);
-    double w = wrap(th2,2.0*pi) - a;
+    const double a = wrap(th1,2.0*PI);
+    double w = wrap(th2,2.0*PI) - a;
     if(w<=0.0)
-    w += 2.0*pi;
+    w += 2.0*PI;
 
     act.assign(ndir,0);
     for(int m=0; m<ndir; ++m)
-    if(wrap(theta[m]-a,2.0*pi)<=w+1.0e-9)
+    if(wrap(theta[m]-a,2.0*PI)<=w+1.0e-9)
     act[m] = 1;
 
     // the active directions of each quadrant: one contiguous range
@@ -264,13 +255,12 @@ bool seastate_grid::compact_sector(double th1, double th2)
     while(na<n && act[(s+na)%n])
     ++na;
 
-    const double pi = 3.14159265358979323846;
     std::vector<double> th(na), c(na), sn(na), cf(na), sf(na), cl(na), sl(na);
     std::vector<int> qd(na);
     for(int k=0; k<na; ++k)
     {
     const int m = (s+k)%n;
-    th[k] = theta[m] + ((s+k)>=n ? 2.0*pi : 0.0);
+    th[k] = theta[m] + ((s+k)>=n ? 2.0*PI : 0.0);
     c[k]  = costh[m];
     sn[k] = sinth[m];
     cf[k] = costhf[m];
@@ -302,9 +292,7 @@ int seastate_grid::active() const
 
 int seastate_grid::direction_bin(double th) const
 {
-    const double pi = 3.14159265358979323846;
-
-    const double t = wrap(th,2.0*pi);
+    const double t = wrap(th,2.0*PI);
 
     if(uniform && periodic)
     return int(std::lround(t/dtheta))%ndir;
@@ -312,19 +300,19 @@ int seastate_grid::direction_bin(double th) const
     // compact sector (A 717): the nearest direction of the sector
     if(uniform)
     {
-    const double d = wrap(t-theta0,2.0*pi);
+    const double d = wrap(t-theta0,2.0*PI);
     const int m = int(std::lround(d/dtheta));
     if(m<ndir)
     return m;
-    return (d-double(ndir-1)*dtheta < 2.0*pi-d) ? ndir-1 : 0;
+    return (d-double(ndir-1)*dtheta < 2.0*PI-d) ? ndir-1 : 0;
     }
 
     // the bin whose faces enclose t (upper face of bin m: theta_m + dth_m/2)
     for(int m=0; m<ndir; ++m)
     {
     double d = t - theta[m];
-    if(d>pi)  d -= 2.0*pi;
-    if(d<-pi) d += 2.0*pi;
+    if(d>PI)  d -= 2.0*PI;
+    if(d<-PI) d += 2.0*PI;
         if(std::fabs(d)<=0.5*dth[m])
         return m;
     }

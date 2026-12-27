@@ -33,7 +33,7 @@ Architect: Hans Bihs
 // pressure correction 0). Waves along x: generation direction B 105 within 60 deg of x.
 inline bool nhflow_xwall_slip(lexer *p, int side)
 {
-    const bool along_x = fabs(cos(p->B105_1*3.14159265358979323846/180.0))>0.5;
+    const bool along_x = fabs(cos(p->B105_1*PI/180.0))>0.5;
 
     if(side==1 && p->B98>=2 && along_x)
     return false;

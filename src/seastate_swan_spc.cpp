@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"seastate_swan_spc.h"
+#include"definitions.h"
 #include"seastate_grid.h"
 #include"math_util.h"
 #include<algorithm>
@@ -62,8 +63,6 @@ namespace
 
 bool seastate_swan_spc::read(const std::string &file, std::string &error, const seastate_swan_spc_select &sel)
 {
-    const double pi = 3.14159265358979323846;
-
     std::ifstream in(file.c_str());
 
     if(!in.is_open())
@@ -178,7 +177,7 @@ bool seastate_swan_spc::read(const std::string &file, std::string &error, const 
 
     if(sel.nearest && !lx.empty())
     {
-    const double cl = lonlat ? std::cos(sel.y*pi/180.0) : 1.0;
+    const double cl = lonlat ? std::cos(sel.y*PI/180.0) : 1.0;
     double dmin = 1.0e300;
 
         for(size_t n=0; n<lx.size(); ++n)
@@ -323,7 +322,7 @@ bool seastate_swan_spc::read(const std::string &file, std::string &error, const 
     if(action)
     for(size_t l=0; l<nf; ++l)
     for(size_t m=0; m<nd; ++m)
-    E[l*nd+m] *= 2.0*pi*f[l];
+    E[l*nd+m] *= 2.0*PI*f[l];
 
     // directions: Cartesian direction of propagation in [0,360), sorted ascending
     for(double &d : dir)
@@ -352,7 +351,6 @@ bool seastate_swan_spc::read(const std::string &file, std::string &error, const 
 
 void seastate_swan_spc::to_grid(const seastate_grid &g, std::vector<float> &N) const
 {
-    const double pi = 3.14159265358979323846;
     const size_t nf = f.size(), nd = dir.size();
 
     N.assign(g.nbin,0.0f);
@@ -401,7 +399,7 @@ void seastate_swan_spc::to_grid(const seastate_grid &g, std::vector<float> &N) c
         for(int m=0; m<g.ndir; ++m)
         {
         // a compact computational sector (A 717) may hold directions beyond 2 pi
-        const double th = wrap(g.theta[m]*180.0/pi,360.0);
+        const double th = wrap(g.theta[m]*180.0/PI,360.0);
 
         // periodic bracket in direction
         size_t b = std::upper_bound(dir.begin(),dir.end(),th) - dir.begin();
@@ -424,7 +422,7 @@ void seastate_swan_spc::to_grid(const seastate_grid &g, std::vector<float> &N) c
         const double e2 = w1*E[a*nd+m1]  + w2*E[a*nd+m2];
         const double Ef = (1.0-wf)*e1 + wf*e2;          // m2/Hz/degr
 
-        N[g.bin(l,m)] = float(Ef*180.0/pi/(2.0*pi)/g.sig[l]);
+        N[g.bin(l,m)] = float(Ef*180.0/PI/(2.0*PI)/g.sig[l]);
         }
     }
 }

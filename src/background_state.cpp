@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"background_state.h"
+#include"definitions.h"
 #include"lexer.h"
 #include<algorithm>
 #include<cmath>
@@ -32,8 +33,6 @@ Architect: Hans Bihs
 
 void background_state::read(lexer *p)
 {
-    const double pi = 3.14159265358979323846;
-    
     auto fail = [&](const std::string &msg)
     {
         if(p->mpirank==0)
@@ -55,7 +54,7 @@ void background_state::read(lexer *p)
         item b;
         b.id = p->B510_id[n];
         b.mode = p->B510_mode[n];
-        b.dir = p->B510_dir[n]*(pi/180.0);
+        b.dir = p->B510_dir[n]*(PI/180.0);
         b.tramp = p->B510_tramp[n];
         bg.push_back(b);
     }
@@ -73,7 +72,7 @@ void background_state::read(lexer *p)
         constituent c;
         c.a = p->B511_a[n];
         c.T = p->B511_T[n];
-        c.phase = p->B511_phase[n]*(pi/180.0);
+        c.phase = p->B511_phase[n]*(PI/180.0);
         c.k = 0.0;
         bg[b].c.push_back(c);
     }
@@ -127,7 +126,7 @@ void background_state::read(lexer *p)
     {
         // long-wave wave numbers of the constituents
         for(constituent &c : b.c)
-        c.k = b.prog ? 2.0*pi/(c.T*b.cel) : 0.0;
+        c.k = b.prog ? 2.0*PI/(c.T*b.cel) : 0.0;
         
         // time series: background-<id>.dat, "t eta" or "t eta U V" per line, '#' comments
         if(b.mode==2)
@@ -358,19 +357,18 @@ void background_state::read_points(item &b, const std::string &name) const
 
 void background_state::update(lexer *p, double t)
 {
-    const double pi = 3.14159265358979323846;
     time = t;
     
     for(item &b : bg)
     {
         b.r = 1.0;
         if(b.tramp>0.0 && t<b.tramp)
-        b.r = 0.5*(1.0 - cos(pi*fmax(t,0.0)/b.tramp));
+        b.r = 0.5*(1.0 - cos(PI*fmax(t,0.0)/b.tramp));
         
         for(constituent &c : b.c)
         {
-            c.C = cos(2.0*pi*t/c.T - c.phase);
-            c.S = sin(2.0*pi*t/c.T - c.phase);
+            c.C = cos(2.0*PI*t/c.T - c.phase);
+            c.S = sin(2.0*PI*t/c.T - c.phase);
         }
     }
 }

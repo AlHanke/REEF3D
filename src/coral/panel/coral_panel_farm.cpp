@@ -48,6 +48,7 @@ Architect: Hans Bihs
 // isolated body's). The far-field and control-surface drift are not available (near field).
 
 #include"coral/panel/coral_panel_solver.h"
+#include"definitions.h"
 #include"coral/panel/coral_panel_green.h"
 #include<algorithm>
 #include<array>
@@ -62,7 +63,6 @@ namespace coral
 {
 namespace
 {
-    constexpr double pi = 3.14159265358979323846;
     using cplx = std::complex<double>;
     Eigen::Vector3cd ccross3(const Eigen::Vector3cd &a, const Eigen::Vector3cd &b)
     {
@@ -88,7 +88,7 @@ void panel_solver::solve_interaction(hydro_db &db)
     const auto t0 = clk::now();
     auto secs = [&t0](){return std::chrono::duration<double>(clk::now() - t0).count();};
     const int nh = (int)o.beta.size(), nf = (int)db.w.size(), nd = 6*nb;
-    const double h = o.depth, c4 = -1.0/(4.0*pi);
+    const double h = o.depth, c4 = -1.0/(4.0*PI);
     const cplx I(0.0, 1.0);
     if(o.qtf_potential)
         throw std::runtime_error("coral::panel_solver: interaction: the second-order potential (qtf_potential) is not available");
@@ -283,7 +283,7 @@ void panel_solver::solve_interaction(hydro_db &db)
         {
             const panel &q = im.p[j];
             const double dx = q.c(0) - c0(0), dy = q.c(1) - c0(1), rho = std::hypot(dx, dy), al = std::atan2(dy, dx);
-            const cplx w = c4*q.area*2.0*pi*I*C*Vf(kw, std::min(0.0, q.c(2)));
+            const cplx w = c4*q.area*2.0*PI*I*C*Vf(kw, std::min(0.0, q.c(2)));
             bessel_jn(M, kw*rho, Jr.data());
             for(int mm = -M; mm <= M; ++mm)
                 Aout.row(M + mm) += (w*jn(Jr, mm)*std::exp(-I*(double)mm*al))*sigma.row(j);

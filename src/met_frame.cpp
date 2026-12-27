@@ -21,12 +21,12 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"met_frame.h"
+#include"definitions.h"
 #include<cmath>
 
 namespace
 {
-    const double pi = 3.14159265358979323846;
-    const double rad = pi/180.0;
+    const double rad = PI/180.0;
 }
 
 met_frame::met_frame(double lon0_, double lat0_, double rot_, double X0_, double Y0_)

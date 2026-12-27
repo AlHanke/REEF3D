@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"6DOF_deform.h"
+#include"definitions.h"
 #include"6DOF_geometry.h"
 #include<cmath>
 #include<algorithm>
@@ -29,7 +30,6 @@ Architect: Hans Bihs
 
 namespace
 {
-    const double fish_pi = 3.14159265358979323846;
     const int fish_bins = 256;
     const int fish_stations = 2049;
 }
@@ -227,8 +227,8 @@ void sixdof_deform::raw(double x, double &h, double &ht) const
     
     if(gait_on_)
     {
-    const double om = 2.0*fish_pi*gcur_.f;
-    const double ph = 2.0*fish_pi*s/lambda_ - gcur_.ph;
+    const double om = 2.0*PI*gcur_.f;
+    const double ph = 2.0*PI*s/lambda_ - gcur_.ph;
     const double ra = r_*gcur_.a, rat = rdot_*gcur_.a + r_*gcur_.at;
     
     h  = ra*A*std::sin(ph) + 0.5*L_*gcur_.b*s*s;
@@ -236,8 +236,8 @@ void sixdof_deform::raw(double x, double &h, double &ht) const
     return;
     }
     
-    const double om = 2.0*fish_pi*f_;
-    const double ph = 2.0*fish_pi*s/lambda_ - om*t_;
+    const double om = 2.0*PI*f_;
+    const double ph = 2.0*PI*s/lambda_ - om*t_;
 
     h  = r_*A*std::sin(ph);
     ht = -r_*A*om*std::cos(ph) + rdot_*A*std::sin(ph);
@@ -282,8 +282,8 @@ void sixdof_deform::set_time(double t)
 
     if(tramp_>0.0 && t_<tramp_)
     {
-        r_    = (t_>0.0) ? 0.5*(1.0 - std::cos(fish_pi*t_/tramp_)) : 0.0;
-        rdot_ = (t_>0.0) ? 0.5*(fish_pi/tramp_)*std::sin(fish_pi*t_/tramp_) : 0.0;
+        r_    = (t_>0.0) ? 0.5*(1.0 - std::cos(PI*t_/tramp_)) : 0.0;
+        rdot_ = (t_>0.0) ? 0.5*(PI/tramp_)*std::sin(PI*t_/tramp_) : 0.0;
     }
 
     c0_ = c1_ = d0_ = d1_ = 0.0;
@@ -341,8 +341,8 @@ void sixdof_deform::midline(double t, double r, double rdot, mtab &m) const
     // (1 - cos theta) (towards the head) and its rate; the recoil translation
     const int N = fish_stations;
     const double ds = L_/double(N-1);
-    double om = 2.0*fish_pi*f_;
-    const double k = 2.0*fish_pi/lambda_;
+    double om = 2.0*PI*f_;
+    const double k = 2.0*PI/lambda_;
     
     // gait control: phase, amplitude factor and curvature bias at t
     double ph0 = om*t, ra = r, rat = rdot, b = 0.0, bt = 0.0;
@@ -350,7 +350,7 @@ void sixdof_deform::midline(double t, double r, double rdot, mtab &m) const
     if(gait_on_)
     {
     const gait_state g = gait(t);
-    om  = 2.0*fish_pi*g.f;
+    om  = 2.0*PI*g.f;
     ph0 = g.ph;
     ra  = r*g.a;
     rat = rdot*g.a + r*g.at;
@@ -464,8 +464,8 @@ void sixdof_deform::ramp(double t, double &r, double &rdot) const
     
     if(tramp_>0.0 && t<tramp_)
     {
-        r    = (t>0.0) ? 0.5*(1.0 - std::cos(fish_pi*t/tramp_)) : 0.0;
-        rdot = (t>0.0) ? 0.5*(fish_pi/tramp_)*std::sin(fish_pi*t/tramp_) : 0.0;
+        r    = (t>0.0) ? 0.5*(1.0 - std::cos(PI*t/tramp_)) : 0.0;
+        rdot = (t>0.0) ? 0.5*(PI/tramp_)*std::sin(PI*t/tramp_) : 0.0;
     }
 }
 
@@ -761,7 +761,7 @@ sixdof_deform::gait_state sixdof_deform::evolve(const gait_seg &g, double tau)
     one(g.s0.b, g.s0.bt, g.B, s.b, s.bt);
     
     const double e0 = g.s0.f - g.F, C = g.s0.ft + lam*e0;
-    s.ph = g.s0.ph + 2.0*fish_pi*(g.F*tau + e0*(1.0 - E)/lam + C*(1.0 - E*(1.0 + lam*tau))/(lam*lam));
+    s.ph = g.s0.ph + 2.0*PI*(g.F*tau + e0*(1.0 - E)/lam + C*(1.0 - E*(1.0 + lam*tau))/(lam*lam));
     
     return s;
 }

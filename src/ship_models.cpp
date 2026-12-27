@@ -21,9 +21,8 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"ship_models.h"
+#include"definitions.h"
 #include<cmath>
-
-static const double PI_SHIP = 3.14159265358979323846;
 
 const double ship_models::Re_min = 1.0e5;
 
@@ -90,7 +89,7 @@ void ship_models::rudder_mmg(double rho, const rudder_param &R, double u, double
     if(D>0.0)
     {
         const double eta = D/HR<1.0 ? D/HR : 1.0;
-        const double c = uP*uP + 8.0*KT*n*n*D*D/PI_SHIP;
+        const double c = uP*uP + 8.0*KT*n*n*D*D/PI;
         const double us = uP + R.kappa*(sqrt(c>0.0 ? c : 0.0) - uP);
         uR = R.eps*sqrt(eta*us*us + (1.0 - eta)*uP*uP);
     }

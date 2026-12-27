@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"hydro_core.h"
+#include"definitions.h"
 #include"lexer.h"
 #include"ghostcell.h"
 #include<algorithm>
@@ -412,7 +413,6 @@ double hydro_core::pet_oudin(lexer *p, double T, double tday) const
     if(T<=-5.0)
     return 0.0;
 
-    const double PI=3.14159265358979323846;
     const double phi=p->R104*PI/180.0;
     const double J=fmod(p->R105-1.0+tday,365.0)+1.0;
     const double dr=1.0+0.033*cos(2.0*PI*J/365.0);

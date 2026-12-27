@@ -2858,7 +2858,7 @@ void seastate_implicit::cell(lexer *p, fdm_seastate *e, int q, int ci, int cj, c
         // N(theta_i) with the latest values, linear between the bin centres
         if(refl)
         {
-        const double pi2 = 6.28318530717958647692;
+        const double pi2 = 2.0*PI;
         const float *Nl0 = N + g.bin(l,0);
 
         auto ninterp = [&](double t)

@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"seastate_device.h"
+#include"definitions.h"
 #include"seastate_device_kernels.h"
 #include"seastate_grid.h"
 #include"seastate_dispersion.h"
@@ -34,7 +35,6 @@ Architect: Hans Bihs
 
 namespace
 {
-    const double pi = 3.14159265358979323846;
     const double grav = seastate_gravity;
     const double dia_lambda = 0.25, dia_C = 3.0e7;      // as seastate_source.cpp
     const double tail_p = 4.0;
@@ -906,7 +906,7 @@ namespace
             P.tail = (Q.tail!=0 && T.st4!=0) ? 1 : 0;
             P.jit = jit ? 1 : 0;
             P.rdt = Q.rdt; P.limiter = Q.limiter; P.limdt = Q.limdt;
-            P.grav = float(grav); P.pi = float(pi);
+            P.grav = float(grav); P.pi = float(PI);
             return P;
         }
 
@@ -1120,11 +1120,11 @@ void seastate_device::tables(const seastate_grid &g, void *Kv, std::vector<float
     for(int l=0; l<g.nsig; ++l)
     {
     fr[l] = float(g.sig[l]*g.dtheta*g.dsig[l]);
-    fr[K.ors+l] = float(1.0/(2.0*pi*g.sig[l]));
+    fr[K.ors+l] = float(1.0/(2.0*PI*g.sig[l]));
     }
 
     for(int l=0; l<=lhi; ++l)
-    fr[K.otps+l] = float(l<g.nsig ? 2.0*pi*g.sig[l] : 2.0*pi*smax*std::pow(fachfr,double(l-g.nsig+1)));
+    fr[K.otps+l] = float(l<g.nsig ? 2.0*PI*g.sig[l] : 2.0*PI*smax*std::pow(fachfr,double(l-g.nsig+1)));
 
     for(int l=0; l<K.nrow; ++l)
     fr[K.oaf+l] = float(std::pow(g.fmin*std::pow(xis,double(l)),11.0)*dia_C);
@@ -1135,14 +1135,14 @@ void seastate_device::tables(const seastate_grid &g, void *Kv, std::vector<float
     {
     const bool top = (l>=g.nsig);
     const double wc = top ? 0.0 : g.dsig[l]*g.dtheta;
-    const double rsc = top ? 0.0 : 1.0/(2.0*pi*g.sig[l]);
+    const double rsc = top ? 0.0 : 1.0/(2.0*PI*g.sig[l]);
     double c[8], h[8], sw = 0.0;
 
         for(int k=0; k<8; ++k)
         {
         const int ls = l + lr[k];
         const bool ok = (ls>=0 && ls<g.nsig);
-        const double rs = ok ? 1.0/(2.0*pi*g.sig[ls]) : 0.0;
+        const double rs = ok ? 1.0/(2.0*PI*g.sig[ls]) : 0.0;
         c[k] = ok ? awg[k]*rs : 0.0;
         sw += ok ? c[k]*g.dsig[ls]*g.dtheta : 0.0;
         h[k] = (ok && !top) ? rs*g.dsig[ls]*g.dtheta/wc : 0.0;
@@ -1227,7 +1227,7 @@ void seastate_device::terms_tables(const seastate_grid &g, const seastate_source
     T.urcrit = float(sp.urcrit);
     T.urslim = float(sp.urslim);
     T.grav = float(grav);
-    T.pi = float(pi);
+    T.pi = float(PI);
     T.f0 = float(g.f[0]);
     T.dtheta = float(g.dtheta);
 
@@ -1326,7 +1326,7 @@ void seastate_device::st4_tables(const seastate_grid &g, const seastate_source_p
     S.xlogkratiom1_gc = float(w.xlogkratiom1_gc);
     S.dtheta = float(g.dtheta);
     S.lratio = float(std::log(g.ratio));
-    S.pi = float(pi);
+    S.pi = float(PI);
 
     st.clear();
     S.ofr = int(st.size());

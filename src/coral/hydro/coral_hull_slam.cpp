@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 #include"coral/hydro/coral_hull_slam.h"
 #include"coral/core/coral_model.h"
+#include"definitions.h"
 #include<algorithm>
 #include<cmath>
 #include<stdexcept>

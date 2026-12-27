@@ -21,6 +21,7 @@ Author: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"6DOF_obj_remesh.h"
+#include"definitions.h"
 #include<algorithm>
 #include<cmath>
 #include<cstdint>
@@ -30,8 +31,6 @@ Author: Hans Bihs
 namespace
 {
 using vec3 = sixdof_remesh::vec3;
-
-constexpr double PI_ = 3.14159265358979323846;
 
 inline vec3 operator+(const vec3 &a, const vec3 &b) {return {a[0]+b[0], a[1]+b[1], a[2]+b[2]};}
 inline vec3 operator-(const vec3 &a, const vec3 &b) {return {a[0]-b[0], a[1]-b[1], a[2]-b[2]};}
@@ -333,7 +332,7 @@ double tri_minangle(const vec3 &a, const vec3 &b, const vec3 &c)
 void soup_stats(const std::vector<vec3> &T, double &area, double &vol, double &amin, double &qmean, double &qmin, double &fq05)
 {
     area=vol=0.0;
-    amin=PI_;
+    amin=PI;
     qmean=0.0;
     qmin=1.0;
     fq05=0.0;
@@ -350,7 +349,7 @@ void soup_stats(const std::vector<vec3> &T, double &area, double &vol, double &a
         if(q<0.5) fq05+=1.0;
     }
     if(n>0) {qmean/=double(n); fq05/=double(n);}
-    amin*=180.0/PI_;
+    amin*=180.0/PI;
 }
 
 // ------------------------------------------------------------------ remesher
@@ -1160,7 +1159,7 @@ void remesher::detect_features()
             th+=angle_at(M.P[v],M.P[t[(q+1)%3]],M.P[t[(q+2)%3]]);
         }
         for(int e: vfe[v]) if(ftype[e]==1) bnd=true;
-        M.vtarget[v] = std::max(3.0, th/(PI_/3.0)) + (bnd ? 1.0 : 0.0);
+        M.vtarget[v] = std::max(3.0, th/(PI/3.0)) + (bnd ? 1.0 : 0.0);
     }
 }
 
@@ -1354,7 +1353,7 @@ bool remesher::collapse(int a, int b)
         double l0=norm(n0), l1=norm(n1);
         if(l1<=2.0*tiny_area) return false;
         if(l0>2.0*tiny_area && dot(n0,n1)<0.7*l0*l1) return false;
-        if(tri_minangle(p0,p1,p2)<1.0*PI_/180.0) return false;
+        if(tri_minangle(p0,p1,p2)<1.0*PI/180.0) return false;
     }
 
     // the shape is kept: the faces that move with a within the tolerance
@@ -1557,7 +1556,7 @@ int remesher::flip_delaunay(bool patch_only)
             if(M.valence(a)<=3 || M.valence(b)<=3) continue;
             vec3 pa,pb,pc,pd;
             metric_quad(M.P[a],M.P[b],M.P[c],M.P[d],pa,pb,pc,pd);
-            if(angle_at(pc,pa,pb)+angle_at(pd,pa,pb) <= PI_+1.0e-6) continue;
+            if(angle_at(pc,pa,pb)+angle_at(pd,pa,pb) <= PI+1.0e-6) continue;
             double mb=std::min(tri_minangle(pa,pb,pc),tri_minangle(pb,pa,pd));
             double ma=std::min(tri_minangle(pc,pa,pd),tri_minangle(pd,pb,pc));
             if(ma<=mb*(1.0+1.0e-6)) continue;
@@ -1695,7 +1694,7 @@ void remesher::deviation()
 
 bool remesher::run(const std::vector<vec3> &in, std::vector<vec3> &out)
 {
-    cos_feat=std::cos(prm.feature_angle*PI_/180.0);
+    cos_feat=std::cos(prm.feature_angle*PI/180.0);
     st.ntri_in=int(in.size()/3);
     st.keep_shape=prm.keep_shape;
     soup_stats(in,st.area_in,st.vol_in,st.minangle_in,st.q_mean_in,st.q_min_in,st.frac_q05_in);

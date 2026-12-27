@@ -46,12 +46,12 @@ Author: Hans Bihs
 //
 // Units: SI, stresses in Pa, dynamic viscosities in Pa s, angles in radians inside the core.
 
+#include"definitions.h"
+
 namespace rheo
 {
 
-constexpr double PI_ = 3.14159265358979323846;
-
-inline double deg2rad(double a) { return a*PI_/180.0; }
+inline double deg2rad(double a) { return a*PI/180.0; }
 
 // ---------------------------------------------------------------------------------------------
 // 1. local laws

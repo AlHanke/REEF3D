@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"coral/panel/coral_panel_control.h"
+#include"definitions.h"
 #include<algorithm>
 #include<cmath>
 #include<stdexcept>
@@ -30,7 +31,6 @@ namespace coral
 {
 namespace
 {
-    constexpr double pi = 3.14159265358979323846;
     typedef std::array<double,2> vec2;
     double cross2(const vec2 &o, const vec2 &a, const vec2 &b) {return (a[0] - o[0])*(b[1] - o[1]) - (a[1] - o[1])*(b[0] - o[0]);}
 
@@ -178,7 +178,7 @@ plan_polygon control_outline(const panel_mesh &m, int b, double margin)
     plan_polygon a = {{-ext, -ext}, {ext, -ext}, {ext, ext}, {-ext, ext}};
     for(int i = 0; i < 12; ++i)
     {
-        const double nx = std::cos(th0 + i*pi/6.0), ny = std::sin(th0 + i*pi/6.0);
+        const double nx = std::cos(th0 + i*PI/6.0), ny = std::sin(th0 + i*PI/6.0);
         double d = -1e300;
         for(const vec2 &x : h) d = std::max(d, nx*x[0] + ny*x[1]);
         a = clip(a, nx, ny, d + margin);
@@ -204,7 +204,7 @@ std::vector<control_point> control_points(const panel_mesh &m, const plan_polygo
 {
     static const double gx[4] = {-0.8611363115940526, -0.3399810435848563, 0.3399810435848563, 0.8611363115940526};
     static const double gw[4] = {0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538};
-    const double fac = 1.5, lam = 2.0*pi/k;
+    const double fac = 1.5, lam = 2.0*PI/k;
     std::vector<control_point> r;
     // the wall: strips along each side of the outline, elements downwards in each
     struct strip {vec2 p, q;};

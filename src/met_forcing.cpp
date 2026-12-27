@@ -79,7 +79,7 @@ met_forcing::met_forcing(lexer *p, ghostcell *pgc) : U10(p), V10(p), Pa(p), Tx(p
     if(coriolis)
     {
     const double Omega = 7.2921159e-5;
-    const double rad = 3.14159265358979323846/180.0;
+    const double rad = PI/180.0;
     met_frame fr;
 
         if(p->W205==1)

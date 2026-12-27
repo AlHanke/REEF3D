@@ -21,6 +21,7 @@ Author: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"dem_core.h"
+#include"definitions.h"
 #include<cmath>
 #include<algorithm>
 #include<iostream>
@@ -730,7 +731,7 @@ double dem_core::wet_restitution(const dem_contact &C, double un) const
     if(mu<=0.0)
     return 1.0;
 
-    double St = un/(minv*6.0*3.14159265358979323846*mu)*rinv*rinv;
+    double St = un/(minv*6.0*PI*mu)*rinv*rinv;
     return St>1.0e-10 ? exp(-35.0/St) : 0.0;
 }
 

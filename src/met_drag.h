@@ -23,6 +23,7 @@ Architect: Hans Bihs
 #ifndef MET_DRAG_H_
 #define MET_DRAG_H_
 
+#include"definitions.h"
 #include<algorithm>
 #include<cmath>
 
@@ -115,12 +116,10 @@ inline double met_wavenumber(double w, double d, double g=9.81)
 // of u*^2 = Cd U^2), and the drag of a roughness length capped at cap
 inline double met_z0_waves(double Hs, double Tp, double d)
 {
-    const double pi = 3.14159265358979323846;
-
     if(!(Hs>=0.1) || !(Tp>0.5))
     return -1.0;
 
-    const double Lp = 2.0*pi/met_wavenumber(2.0*pi/Tp,d);
+    const double Lp = 2.0*PI/met_wavenumber(2.0*PI/Tp,d);
 
     return 1200.0*Hs*std::pow(Hs/Lp,4.5);
 }

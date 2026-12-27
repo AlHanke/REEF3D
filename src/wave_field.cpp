@@ -202,7 +202,7 @@ void wave_field::read(lexer *p, ghostcell *pgc)
     for(wave_source *s : src)
     if(s->global)
     {
-        const double g  = p->B105_1*(3.14159265358979323846/180.0);
+        const double g  = p->B105_1*(PI/180.0);
         const double dx = s->x0 - p->B105_2;
         const double dy = s->y0 - p->B105_3;
         
@@ -217,7 +217,7 @@ void wave_field::read(lexer *p, ghostcell *pgc)
     
     for(wave_source *s : src)
     {
-        const double r = s->rot*(3.14159265358979323846/180.0);
+        const double r = s->rot*(PI/180.0);
         s->cr = cos(r);
         s->sr = sin(r);
         s->tshift = s->phase/360.0*s->T;

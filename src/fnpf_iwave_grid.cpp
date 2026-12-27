@@ -125,16 +125,14 @@ void fnpf_iwave::polyweights(const double *x, int n, double x0, int m, bool hasd
 //  towards both the interface and the free surface (cosine map).
 void fnpf_iwave::grid_ini(lexer *p)
 {
-    const double pi=3.14159265358979323846;
-
     sgl.resize(Nl+1);
     sgu.resize(Nu+1);
 
     for(int j=0; j<=Nl; ++j)
-    sgl[j] = (stretch==1) ? sin(0.5*pi*double(j)/double(Nl)) : double(j)/double(Nl);
+    sgl[j] = (stretch==1) ? sin(0.5*PI*double(j)/double(Nl)) : double(j)/double(Nl);
 
     for(int j=0; j<=Nu; ++j)
-    sgu[j] = (stretch==1) ? 0.5*(1.0-cos(pi*double(j)/double(Nu))) : double(j)/double(Nu);
+    sgu[j] = (stretch==1) ? 0.5*(1.0-cos(PI*double(j)/double(Nu))) : double(j)/double(Nu);
 
     sgl[0]=0.0; sgl[Nl]=1.0;
     sgu[0]=0.0; sgu[Nu]=1.0;

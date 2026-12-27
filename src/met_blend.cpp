@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"met_blend.h"
+#include"definitions.h"
 #include<algorithm>
 #include<cmath>
 
@@ -31,7 +32,6 @@ tools/met_forcing.py (class Composite) operation by operation.
 
 namespace
 {
-    const double pi = 3.14159265358979323846;
     const int nring = 16;
 
     // f0 + w (f1 - f0); w = 0 and w = 1 give f0 and f1 bitwise
@@ -55,7 +55,7 @@ double met_source_blend::taper(double s, int shape)
     if(s>=1.0)
     return 1.0;
 
-    return shape==2 ? s : 0.5*(1.0 - std::cos(pi*s));
+    return shape==2 ? s : 0.5*(1.0 - std::cos(PI*s));
 }
 
 double met_source_blend::taper_time(double t, double t0, double t1, double T, int shape)

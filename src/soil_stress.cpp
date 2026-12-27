@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"soil_stress.h"
+#include"definitions.h"
 #include"lexer.h"
 #include"fdm.h"
 #include"fdm_nhf.h"
@@ -780,9 +781,8 @@ void soil_stress::bed_pressure(lexer *p, ghostcell *pgc)
     // the pore pressure at the bed: the dynamic pressure of the fluid cells, or S 217 p0 cos(kx - wt)
     const double t = p->simtime;
     const bool wave = p->S217>0 && p->S217_L>0.0 && p->S217_T>0.0;
-    const double pi = 3.14159265358979323846;
-    const double wk = wave ? 2.0*pi/p->S217_L : 0.0;
-    const double ww = wave ? 2.0*pi/p->S217_T : 0.0;
+    const double wk = wave ? 2.0*PI/p->S217_L : 0.0;
+    const double ww = wave ? 2.0*PI/p->S217_T : 0.0;
 
     std::fill(pb.begin(),pb.end(),0.0);
 

@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"coral/solid/coral_fem_solid.h"
+#include"definitions.h"
 #include<cmath>
 #include<cstdint>
 #include<cstring>
@@ -140,7 +141,7 @@ void fem_solid::voxelise()
             double l[3], h[3];
             stl_bounds(stltri[s],l,h);
             const double cx = 0.5*(l[0]+h[0])*st.scale, cy = 0.5*(l[1]+h[1])*st.scale;
-            const double ca = std::cos(st.rot*3.14159265358979/180.0), sa = std::sin(st.rot*3.14159265358979/180.0);
+            const double ca = std::cos(st.rot*PI/180.0), sa = std::sin(st.rot*PI/180.0);
             for(tri& t : stltri[s])
             for(int v=0; v<3; ++v)
             {

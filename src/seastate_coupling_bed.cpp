@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"seastate_coupling.h"
+#include"definitions.h"
 #include"seastate_f.h"
 #include"seastate_roller.h"
 #include"seastate_grid.h"
@@ -41,7 +42,6 @@ void seastate_coupling::bed_waves(lexer *p, slice &Hs, slice &Tm10, slice &Tp, s
     fdm_seastate *e = pwave->e;
     const seastate_grid &g = *e->grid;
     const seastate_roller *proll = pwave->roller();
-    const double pi = 3.14159265358979323846;
 
     SLICELOOP4
     {
@@ -90,7 +90,7 @@ void seastate_coupling::bed_waves(lexer *p, slice &Hs, slice &Tm10, slice &Tp, s
         if(m0u>0.0)
         {
         Urms(i,j) = std::sqrt(m0u);
-        Tbot(i,j) = (m2u>0.0) ? 2.0*pi*std::sqrt(m0u/m2u) : 0.0;
+        Tbot(i,j) = (m2u>0.0) ? 2.0*PI*std::sqrt(m0u/m2u) : 0.0;
 
         const double r = std::sqrt(a*a + b*b);
 

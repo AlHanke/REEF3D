@@ -21,6 +21,7 @@ Author: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"scour_gauge.h"
+#include"definitions.h"
 #include"lexer.h"
 #include"reefckpt.h"
 #include<sys/stat.h>
@@ -33,7 +34,6 @@ Author: Hans Bihs
 
 namespace
 {
-    const double scour_pi = 3.14159265358979323846;
     const double scour_kappa = 0.4;
 }
 
@@ -50,7 +50,7 @@ scour_gauge::scour_gauge(lexer *p, int type_, const char *module) : type(type_)
     d50    = p->S20;
     poro   = p->S24;
     thcr   = p->S30;
-    cotphi = 1.0/tan(p->S81*scour_pi/180.0);
+    cotphi = 1.0/tan(p->S81*PI/180.0);
     ks     = 2.5*d50;
     q0     = sqrt(g*(s-1.0)*d50*d50*d50);
 
@@ -181,12 +181,12 @@ void scour_gauge::statistics(lexer *p, int n, stats &st) const
     else if(p->wT>0.0)
     st.Tp = p->wT;
     else if(maa[n]>0.0 && var>0.0)
-    st.Tp = 1.28*2.0*scour_pi*sqrt(var/(maa[n]/W));
+    st.Tp = 1.28*2.0*PI*sqrt(var/(maa[n]/W));
 
     st.KC = st.Tp>0.0 ? st.Um*st.Tp/D[n] : 0.0;
 
     // wave friction factor (Sumer et al. 1992), capped for a/ks -> 0
-    const double a = st.Um*st.Tp/(2.0*scour_pi);
+    const double a = st.Um*st.Tp/(2.0*PI);
     st.fw = a>0.0 ? std::min(0.04*pow(a/ks,-0.25),0.3) : 0.0;
     st.theta_w = 0.5*st.fw*st.Um*st.Um/(g*(s-1.0)*d50);
 
@@ -203,8 +203,8 @@ void scour_gauge::statistics(lexer *p, int n, stats &st) const
     st.L = 0.0;
     if(st.Tp>0.0 && st.h>0.0)
     {
-        const double L0 = g*st.Tp*st.Tp/(2.0*scour_pi);
-        st.L = L0*pow(tanh(pow(2.0*scour_pi*sqrt(st.h/g)/st.Tp,1.5)),2.0/3.0);
+        const double L0 = g*st.Tp*st.Tp/(2.0*PI);
+        st.L = L0*pow(tanh(pow(2.0*PI*sqrt(st.h/g)/st.Tp,1.5)),2.0/3.0);
     }
 
     st.Slb = seq_live(st.KC,st.Ucw,st.L>0.0 ? D[n]/st.L : 0.0);
@@ -219,15 +219,15 @@ double scour_gauge::depth_from_volume(double Vol, double R, double S0) const
     return 0.0;
 
     const double c = cotphi;
-    double Sv = std::min(sqrt(Vol/(scour_pi*c*R)), cbrt(3.0*Vol/(scour_pi*c*c)));
+    double Sv = std::min(sqrt(Vol/(PI*c*R)), cbrt(3.0*Vol/(PI*c*c)));
 
-    if(S0>0.0 && S0<Sv && scour_pi*c*S0*S0*(R+c*S0/3.0)>=Vol)
+    if(S0>0.0 && S0<Sv && PI*c*S0*S0*(R+c*S0/3.0)>=Vol)
     Sv = S0;
 
     for(int it=0; it<50; ++it)
     {
-        const double f  = scour_pi*c*Sv*Sv*(R + c*Sv/3.0) - Vol;
-        const double df = scour_pi*c*(2.0*R*Sv + c*Sv*Sv);
+        const double f  = PI*c*Sv*Sv*(R + c*Sv/3.0) - Vol;
+        const double df = PI*c*(2.0*R*Sv + c*Sv*Sv);
 
         if(df<=0.0)
         break;

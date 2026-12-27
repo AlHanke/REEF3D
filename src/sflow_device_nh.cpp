@@ -70,7 +70,7 @@ void sflow_device::nh_ini(lexer *p)
     P.adisp=adisp;
     P.cwn=1.5/adisp;
     P.bdisp=(adisp - 1.0)/3.0;
-    P.kw=2.0*3.14159265358979323846/10.0;
+    P.kw=2.0*PI/10.0;
 
     //  sflow_timestep_SI: W H is advected with Adams-Bashforth 2, the advective limit is halved (flowfac); the cap
     //  without A 228 > 0 is N steps per period of a wave of 10 cells (wave_cap; A 228 < 0: N = -A 228)

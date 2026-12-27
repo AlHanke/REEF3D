@@ -22,6 +22,7 @@ Architect: Hans Bihs
 
 
 #include"seastate_collocation.h"
+#include"definitions.h"
 #include"seastate_forcing.h"
 #include<algorithm>
 #include<cmath>
@@ -309,10 +310,10 @@ std::string seastate_collocation::class_name(int k, int c)
 
 double seastate_collocation::phase_speed(double T, double d)
 {
-    const double g = 9.81, pi = 3.14159265358979323846;
+    const double g = 9.81;
     if(!(T>0.0))
     return 0.0;
-    const double w = 2.0*pi/T;
+    const double w = 2.0*PI/T;
     double k = w*w/g;
     if(d>0.0)
     {

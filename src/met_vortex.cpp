@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"met_vortex.h"
+#include"definitions.h"
 #include"met_file.h"
 #include"math_util.h"
 #include<algorithm>
@@ -35,8 +36,7 @@ follows tools/met_track.py (evaluate, at_time) operation by operation.
 
 namespace
 {
-    const double pi = 3.14159265358979323846;
-    const double deg = pi/180.0;
+    const double deg = PI/180.0;
     const double Omega = 7.2921159e-5;
     const double Rearth = 6371000.0;
     const double quad[4] = {45.0, 135.0, 225.0, 315.0};      // NE SE SW NW, bearing clockwise from north
@@ -123,7 +123,7 @@ void met_vortex::dist_bearing(double lon1, double lat1, double lon2, double lat2
 
     d = 2.0*Rearth*std::asin(std::sqrt(std::min(1.0,a)));
 
-    const double b = std::atan2(std::sin(dl)*std::cos(p2), std::cos(p1)*std::sin(p2) - std::sin(p1)*std::cos(p2)*std::cos(dl))*(180.0/pi);
+    const double b = std::atan2(std::sin(dl)*std::cos(p2), std::cos(p1)*std::sin(p2) - std::sin(p1)*std::cos(p2)*std::cos(dl))*(180.0/PI);
     brg = wrap(b,360.0);
 }
 
@@ -395,6 +395,6 @@ void met_vortex::destination(double lon, double lat, double brg, double d, doubl
     const double p2 = std::asin(std::sin(p1)*std::cos(a) + std::cos(p1)*std::sin(a)*std::cos(b));
     const double l2 = l1 + std::atan2(std::sin(b)*std::sin(a)*std::cos(p1), std::cos(a) - std::sin(p1)*std::sin(p2));
 
-    lon2 = l2*(180.0/pi);
-    lat2 = p2*(180.0/pi);
+    lon2 = l2*(180.0/PI);
+    lat2 = p2*(180.0/PI);
 }

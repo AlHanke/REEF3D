@@ -528,7 +528,7 @@ void coral_fem_link::write_summary(lexer *p)
         for(int k=0; k<nmax; ++k)
         {
             const coral::fem_solid::rigid_body& rb = fs.rigid(k);
-            f<<"  "<<std::setw(4)<<k+1<<"  "<<std::setw(22)<<rb.k*force_scale<<"  "<<std::setw(26)<<1000.0*3.14159265358979*std::sqrt(rb.M/rb.k)
+            f<<"  "<<std::setw(4)<<k+1<<"  "<<std::setw(22)<<rb.k*force_scale<<"  "<<std::setw(26)<<1000.0*PI*std::sqrt(rb.M/rb.k)
              <<"  "<<std::setw(30)<<std::sqrt(rb.k*rb.M)*force_scale/1000.0<<"  "<<std::setw(13);
             if(rb.Fcap>0.0) f<<rb.Fcap*force_scale/1000.0; else f<<"-";
             f<<"  "<<src[rb.ksrc]<<"\n";

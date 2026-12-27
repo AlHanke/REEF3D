@@ -67,6 +67,7 @@ Architect: Hans Bihs
 #define CORAL_UNSTEADY_AERO_H_
 
 #include"coral/aero/coral_airfoil.h"
+#include"definitions.h"
 #include<vector>
 
 namespace coral
@@ -110,7 +111,7 @@ namespace coral
         stall_polar() = default;
         stall_polar(const airfoil&, double re, const dynamic_stall_settings&);
 
-        double alpha0 = 0.0, cl_alpha = 2.0*3.14159265358979323846;
+        double alpha0 = 0.0, cl_alpha = 2.0*PI;
         bool off = false;       // a polar of constant lift (a cylinder): no dynamic stall, the static coefficients (as AeroDyn)
         double A1 = 0.165, A2 = 0.335, b1 = 0.0455, b2 = 0.3, T_f0 = 3.0, T_p = 1.7;
         airfoil_coef stat(double alpha) const;          // the static coefficients

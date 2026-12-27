@@ -21,6 +21,7 @@ Author: Widar W. Wang
 --------------------------------------------------------------------*/
 
 #include"wave_lib_spectrum.h"
+#include"definitions.h"
 #include"reef3d_mpmd.h"
 #include"lexer.h"
 #include"ghostcell.h"
@@ -112,8 +113,6 @@ differ between the ranks with B 139 0).
 
 namespace
 {
-    const double spec2d_pi = 3.14159265358979323846;
-
     double spec2d_wavenumber(double w, double d)
     {
         const double g = 9.81;
@@ -181,17 +180,17 @@ namespace
     std::vector<double> spec2d_widths_dir(const std::vector<double> &t)
     {
         const size_t n = t.size();
-        std::vector<double> gap(n), d(n,2.0*spec2d_pi);
+        std::vector<double> gap(n), d(n,2.0*PI);
 
         if(n<2)
         return d;
 
         for(size_t i=0; i<n; ++i)
         {
-            gap[i] = (i+1<n) ? t[i+1]-t[i] : t[0]+2.0*spec2d_pi-t[n-1];
+            gap[i] = (i+1<n) ? t[i+1]-t[i] : t[0]+2.0*PI-t[n-1];
 
             while(gap[i]<0.0)
-            gap[i] += 2.0*spec2d_pi;
+            gap[i] += 2.0*PI;
         }
 
         std::vector<double> g2(gap);
@@ -226,7 +225,7 @@ namespace
         ts[m] = th[o[m]];
 
         for(size_t m=0; m<nd; ++m)
-        gap[m] = (m+1<nd) ? ts[m+1]-ts[m] : ts[0]+2.0*spec2d_pi-ts[nd-1];
+        gap[m] = (m+1<nd) ? ts[m+1]-ts[m] : ts[0]+2.0*PI-ts[nd-1];
 
         std::vector<double> g2(gap);
         std::nth_element(g2.begin(),g2.begin()+nd/2,g2.end());
@@ -251,7 +250,7 @@ namespace
         }
 
         const double wa = w[l0>0 ? l0-1 : 0], wb = w[std::min(l1+1,nf-1)];
-        const double hw = (wb-wa)/double(nwf-1), ht = 2.0*spec2d_pi/double(ntf);
+        const double hw = (wb-wa)/double(nwf-1), ht = 2.0*PI/double(ntf);
 
         std::vector<double> wf(nwf), tf(ntf), ef(size_t(nwf)*ntf,0.0), row(nd);
 
@@ -259,7 +258,7 @@ namespace
         wf[i] = wa + double(i)*hw;
 
         for(int j=0; j<ntf; ++j)
-        tf[j] = -spec2d_pi + (double(j)+0.5)*ht;
+        tf[j] = -PI + (double(j)+0.5)*ht;
 
         double sum = 0.0;
 
@@ -283,7 +282,7 @@ namespace
                 double dt = tf[j]-ts[m];
 
                 if(dt<0.0)
-                dt += 2.0*spec2d_pi;
+                dt += 2.0*PI;
 
                 double v = 0.0;
 
@@ -346,7 +345,6 @@ void wave_lib_spectrum::spec2d_abort(lexer *p, int status, const std::string &ms
 
 void wave_lib_spectrum::spec2d_parameters(lexer *p)
 {
-    const double pi = spec2d_pi;
     const int rank = p->mpirank;
 
     // evaluated as a directional sea
@@ -384,11 +382,11 @@ void wave_lib_spectrum::spec2d_parameters(lexer *p)
 
             w.resize(nf);
             for(size_t l=0; l<nf; ++l)
-            w[l] = 2.0*pi*spc.f[l];
+            w[l] = 2.0*PI*spc.f[l];
 
             th.resize(nd);
             for(size_t m=0; m<nd; ++m)
-            th[m] = spc.dir[m]*pi/180.0;
+            th[m] = spc.dir[m]*PI/180.0;
 
             dwt = spec2d_widths(w);
             dth = spec2d_widths_dir(th);
@@ -396,7 +394,7 @@ void wave_lib_spectrum::spec2d_parameters(lexer *p)
             e.resize(nf*nd);
             for(size_t l=0; l<nf; ++l)
             for(size_t m=0; m<nd; ++m)
-            e[l*nd+m] = spc.E[l*nd+m]*(dwt[l]/(2.0*pi))*(dth[m]*180.0/pi);
+            e[l*nd+m] = spc.E[l*nd+m]*(dwt[l]/(2.0*PI))*(dth[m]*180.0/PI);
 
             std::ostringstream s;
             s<<file<<": location "<<spc.loc<<" of "<<std::max<size_t>(spc.lx.size(),1)
@@ -418,7 +416,7 @@ void wave_lib_spectrum::spec2d_parameters(lexer *p)
         if(rank==0)
         {
             const int nf = ptnum_freq_2d, nd = ptnum_dir_2d;
-            const double db = (nd>1) ? fabs(dir_2d[nd-1]-dir_2d[0])/double(nd-1) : 2.0*pi;
+            const double db = (nd>1) ? fabs(dir_2d[nd-1]-dir_2d[0])/double(nd-1) : 2.0*PI;
 
             w.assign(freq_2d,freq_2d+nf);
             th.assign(dir_2d,dir_2d+nd);
@@ -449,8 +447,8 @@ void wave_lib_spectrum::spec2d_parameters(lexer *p)
         size_t nf = w.size(), nd = th.size();
 
         // frame of the model, directions in (-pi,pi]
-        const double rot = p->B131*pi/180.0;
-        const double sec_s = p->B132_s*pi/180.0, sec_e = p->B132_e*pi/180.0;
+        const double rot = p->B131*PI/180.0;
+        const double sec_s = p->B132_s*PI/180.0, sec_e = p->B132_e*PI/180.0;
 
         for(size_t m=0; m<nd; ++m)
         th[m] = atan2(sin(th[m]+rot),cos(th[m]+rot));
@@ -479,7 +477,7 @@ void wave_lib_spectrum::spec2d_parameters(lexer *p)
             const double r = sqrt(cx*cx+sx*sx)/m0_full;
             const double spread = sqrt(fmax(2.0*(1.0-r),0.0));
             const double wpk = w[std::max_element(rowd.begin(),rowd.end())-rowd.begin()];
-            Tp_file = 2.0*pi/wpk;
+            Tp_file = 2.0*PI/wpk;
 
             // the log format of B 85 11: the file can be used as spectrum-file-2d.dat
             {
@@ -487,7 +485,7 @@ void wave_lib_spectrum::spec2d_parameters(lexer *p)
                 std::iota(o.begin(),o.end(),0);
                 std::sort(o.begin(),o.end(),[&](int a, int b){return th[a]<th[b];});
 
-                const double db = 2.0*pi/double(nd);
+                const double db = 2.0*PI/double(nd);
 
                 mkdir("./REEF3D_Log-Wave",0777);
                 ofstream out("./REEF3D_Log-Wave/REEF3D_wave-spectrum-2d.dat");
@@ -513,7 +511,7 @@ void wave_lib_spectrum::spec2d_parameters(lexer *p)
             // sector and band
             double m0_sec=0.0, m0_band=0.0;
             const double d0 = (p->B94==1) ? p->B94_wdt : p->phimean;
-            const double kgrid = (p->DXM>0.0) ? 2.0*pi/(4.0*p->DXM) : 1.0e20;
+            const double kgrid = (p->DXM>0.0) ? 2.0*PI/(4.0*p->DXM) : 1.0e20;
             const double wgrid = sqrt(9.81*kgrid*tanh(fmin(kgrid*d0,20.0)));
             const double wa = p->B87==1 ? p->B87_1 : 0.0;
             const double wb = p->B87==1 ? p->B87_2 : wgrid;
@@ -538,7 +536,7 @@ void wave_lib_spectrum::spec2d_parameters(lexer *p)
             {
             status = 1;
             error = "nothing of the spectrum is left in the sector B 132 and the band B 87: the mean direction is "
-                  + std::to_string(dmean*180.0/pi)+" deg in the frame of the model, rotate with B 131";
+                  + std::to_string(dmean*180.0/PI)+" deg in the frame of the model, rotate with B 131";
             }
             else
             {
@@ -736,9 +734,9 @@ void wave_lib_spectrum::spec2d_parameters(lexer *p)
                                            : fa + (fb-fa)*double(n)/double(Nf);
 
                             if(ns>0)
-                            repeat = 2.0*pi/fmin((fp-fa)/double(ns),(fb-fp)/double(Nf-ns));
+                            repeat = 2.0*PI/fmin((fp-fa)/double(ns),(fb-fp)/double(Nf-ns));
                             else
-                            repeat = 2.0*pi/((fb-fa)/double(Nf));
+                            repeat = 2.0*PI/((fb-fa)/double(Nf));
                         }
 
                         std::vector<double> eb(size_t(Nf)*Nd,0.0), ew(Nf,0.0), wbar(Nf,0.0);
@@ -837,14 +835,14 @@ void wave_lib_spectrum::spec2d_parameters(lexer *p)
 
                 if(p->DXM>0.0)
                 for(size_t n=0; n<cw.size(); ++n)
-                if(2.0*pi/spec2d_wavenumber(cw[n],d0) < 8.0*p->DXM)
+                if(2.0*PI/spec2d_wavenumber(cw[n],d0) < 8.0*p->DXM)
                 m0_short += ce[n];
 
                 const int prec = int(cout.precision());
                 cout<<setprecision(5);
                 cout<<"2D spectrum "<<info<<endl;
-                cout<<"  Hs "<<4.0*sqrt(m0_full)<<" m, Tp "<<Tp_file<<" s, mean direction "<<dmean*180.0/pi
-                    <<" deg in the model frame, spreading "<<spread*180.0/pi<<" deg"<<endl;
+                cout<<"  Hs "<<4.0*sqrt(m0_full)<<" m, Tp "<<Tp_file<<" s, mean direction "<<dmean*180.0/PI
+                    <<" deg in the model frame, spreading "<<spread*180.0/PI<<" deg"<<endl;
                 cout<<"  Hs in the sector B 132 "<<4.0*sqrt(m0_sec)<<" m, also in the band "<<wa<<" - "<<(wb<1.0e10 ? wb : w[nf-1])<<" rad/s "
                     <<(p->B87==1 ? "(B 87) " : "(wave lengths from 4 cells) ")<<4.0*sqrt(m0_band)<<" m, generated "<<Hs_gen<<" m"<<endl;
 
@@ -861,7 +859,7 @@ void wave_lib_spectrum::spec2d_parameters(lexer *p)
                     const double rg = sqrt(cg*cg+sg*sg)/m0_gen;
 
                     cout<<"  interpolated to B 86 "<<Nf<<" and B 133 "<<Nd<<" (B 84 "<<p->B84<<", B 136 "<<p->B136<<") in "<<MPI_Wtime()-tbins<<" s: "<<cw.size()<<" components, mean direction "
-                        <<atan2(sg,cg)*180.0/pi<<" deg, spreading "<<sqrt(fmax(2.0*(1.0-rg),0.0))*180.0/pi<<" deg"<<endl;
+                        <<atan2(sg,cg)*180.0/PI<<" deg, spreading "<<sqrt(fmax(2.0*(1.0-rg),0.0))*180.0/PI<<" deg"<<endl;
 
                     if(repeat>0.0 && repeat<p->N41)
                     cout<<"  !!! the frequency bins repeat the wave field after "<<repeat<<" s, shorter than N 41: more B 86, or B 84 2 !!!"<<endl;
@@ -937,7 +935,7 @@ void wave_lib_spectrum::spec2d_parameters(lexer *p)
         Di_n[n] = 1.0;
         beta_n[n] = cb[n];
         ki[n] = spec2d_wavenumber(cw[n],wD);
-        Li[n] = 2.0*pi/ki[n];
+        Li[n] = 2.0*PI/ki[n];
     }
 
     // the sea state of the file replaces B 93
@@ -946,7 +944,7 @@ void wave_lib_spectrum::spec2d_parameters(lexer *p)
     p->wA = p->wAs;
     p->wTp = hdr[1];
     p->wT = hdr[1];
-    p->wwp = 2.0*pi/hdr[1];
+    p->wwp = 2.0*PI/hdr[1];
     p->wLp = p->wTp*sqrt(9.81*wD);
 
     wp = p->wwp;

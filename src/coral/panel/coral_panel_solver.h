@@ -113,6 +113,7 @@ Architect: Hans Bihs
 #include"coral/panel/coral_panel_mesh.h"
 #include"coral/panel/coral_panel_green.h"
 #include"coral/panel/coral_panel_modes.h"
+#include"definitions.h"
 #include<functional>
 #include<memory>
 #include<string>
@@ -192,7 +193,7 @@ namespace coral
     struct seakeeping_options
     {
         double U = 0.0;                    // [m/s]
-        double beta = 3.141592653589793;   // wave heading [rad] (pi: head waves)
+        double beta = PI;   // wave heading [rad] (pi: head waves)
         std::vector<double> w0;            // wave frequencies [rad/s]
         std::vector<int> free;             // the free modes 0..5 (empty: all); the others held. Rankine with generalized
                                            // modes (rankine_options::modes): 6.. are these

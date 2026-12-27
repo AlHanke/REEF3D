@@ -21,6 +21,7 @@ Author: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"wave_source.h"
+#include"definitions.h"
 #include"wave_lib.h"
 #include"lexer.h"
 #include<cmath>
@@ -80,14 +81,13 @@ double wave_source::ramp(const lexer *p) const
     if(t_ramp<=0.0)
     return 1.0;
 
-    const double pi = 3.14159265358979323846;
     double r = 1.0;
 
     if(p->simtime < ts+t_ramp)
-    r = 0.5*(1.0 - cos(pi*(p->simtime-ts)/t_ramp));
+    r = 0.5*(1.0 - cos(PI*(p->simtime-ts)/t_ramp));
 
     if(te<1.0e19 && p->simtime > te-t_ramp)
-    r = fmin(r, 0.5*(1.0 - cos(pi*(te-p->simtime)/t_ramp)));
+    r = fmin(r, 0.5*(1.0 - cos(PI*(te-p->simtime)/t_ramp)));
 
     return fmax(0.0,fmin(1.0,r));
 }

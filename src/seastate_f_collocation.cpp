@@ -244,14 +244,14 @@ bool seastate_f::colloc_sample(lexer *p, int k, double *v)
     t10 += w*sp.Tm10;
     dep += w*e->depth(ii,jj);
     u10 += w*(wU10!=nullptr ? (*wU10)(ii,jj) : (p->A730==1 ? p->A731_u10 : 0.0));
-    dx += w*sp.Hs*std::cos(sp.dir*3.14159265358979323846/180.0);
-    dy += w*sp.Hs*std::sin(sp.dir*3.14159265358979323846/180.0);
+    dx += w*sp.Hs*std::cos(sp.dir*PI/180.0);
+    dy += w*sp.Hs*std::sin(sp.dir*PI/180.0);
     }
 
     v[0] = hs;
     v[1] = tm;
     v[2] = tp;
-    v[3] = wrap(std::atan2(dy,dx)*180.0/3.14159265358979323846,360.0);
+    v[3] = wrap(std::atan2(dy,dx)*180.0/PI,360.0);
     v[4] = t10;
     v[5] = dep;
     v[6] = u10;

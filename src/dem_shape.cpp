@@ -21,6 +21,7 @@ Author: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"dem_core.h"
+#include"definitions.h"
 #include<cmath>
 #include<fstream>
 #include<sstream>
@@ -32,8 +33,6 @@ Author: Hans Bihs
 
 namespace
 {
-    const double dem_pi = 3.14159265358979323846;
-
     // Ericson, Real-Time Collision Detection, 5.1.5
     dem_vec closest_point_triangle(const dem_vec &p, const dem_vec &a, const dem_vec &b, const dem_vec &c)
     {
@@ -74,8 +73,8 @@ void dem_shape::build_sphere(double r)
 {
     type = DEM_SPHERE;
     dim = dem_vec(r,r,r);
-    volume = 4.0/3.0*dem_pi*r*r*r;
-    area = 4.0*dem_pi*r*r;
+    volume = 4.0/3.0*PI*r*r*r;
+    area = 4.0*PI*r*r;
     rbound = r;
     deq = 2.0*r;
     sphericity = 1.0;
@@ -96,8 +95,8 @@ void dem_shape::build_box(double lx, double ly, double lz)
     volume = lx*ly*lz;
     area = 2.0*(lx*ly + ly*lz + lx*lz);
     rbound = dim.norm();
-    deq = pow(6.0*volume/dem_pi,1.0/3.0);
-    sphericity = pow(dem_pi,1.0/3.0)*pow(6.0*volume,2.0/3.0)/area;
+    deq = pow(6.0*volume/PI,1.0/3.0);
+    sphericity = pow(PI,1.0/3.0)*pow(6.0*volume,2.0/3.0)/area;
     inertia_unit = dem_vec(volume*(ly*ly+lz*lz)/12.0, volume*(lx*lx+lz*lz)/12.0, volume*(lx*lx+ly*ly)/12.0);
 
     vert.clear();
@@ -114,11 +113,11 @@ void dem_shape::build_cylinder(double r, double length)
     type = DEM_CYLINDER;
     double h = 0.5*length;
     dim = dem_vec(r,r,h);
-    volume = dem_pi*r*r*length;
-    area = 2.0*dem_pi*r*length + 2.0*dem_pi*r*r;
+    volume = PI*r*r*length;
+    area = 2.0*PI*r*length + 2.0*PI*r*r;
     rbound = sqrt(r*r+h*h);
-    deq = pow(6.0*volume/dem_pi,1.0/3.0);
-    sphericity = pow(dem_pi,1.0/3.0)*pow(6.0*volume,2.0/3.0)/area;
+    deq = pow(6.0*volume/PI,1.0/3.0);
+    sphericity = pow(PI,1.0/3.0)*pow(6.0*volume,2.0/3.0)/area;
     double Ixx = volume*(3.0*r*r + length*length)/12.0;
     inertia_unit = dem_vec(Ixx,Ixx,0.5*volume*r*r);
 
@@ -127,7 +126,7 @@ void dem_shape::build_cylinder(double r, double length)
     tri.clear();
     for(int n=0; n<ns; ++n)
     {
-        double phi = 2.0*dem_pi*double(n)/double(ns);
+        double phi = 2.0*PI*double(n)/double(ns);
         vert.push_back(dem_vec(r*cos(phi),r*sin(phi),-h));
         vert.push_back(dem_vec(r*cos(phi),r*sin(phi), h));
     }
@@ -150,8 +149,8 @@ void dem_shape::build_ellipsoid(double a, double b, double c, int res)
     for(int it=0; it<=nt; ++it)
     for(int ip=0; ip<np; ++ip)
     {
-        double th = dem_pi*double(it)/double(nt);
-        double ph = 2.0*dem_pi*double(ip)/double(np);
+        double th = PI*double(it)/double(nt);
+        double ph = 2.0*PI*double(ip)/double(np);
         vert.push_back(dem_vec(a*sin(th)*cos(ph), b*sin(th)*sin(ph), c*cos(th)));
     }
 
@@ -169,13 +168,13 @@ void dem_shape::build_ellipsoid(double a, double b, double c, int res)
 
     // mass properties of the ellipsoid itself, not of the mesh inside it (its volume is 0.71 % low): contact
     // and forcing use the exact surface. Surface area: Thomsen's formula (within 1.1 %, exact for a sphere)
-    volume = 4.0/3.0*dem_pi*a*b*c;
+    volume = 4.0/3.0*PI*a*b*c;
     inertia_unit = volume/5.0*dem_vec(b*b+c*c,a*a+c*c,a*a+b*b);
     const double pt = 1.6075;
-    area = 4.0*dem_pi*pow((pow(a*b,pt) + pow(a*c,pt) + pow(b*c,pt))/3.0,1.0/pt);
+    area = 4.0*PI*pow((pow(a*b,pt) + pow(a*c,pt) + pow(b*c,pt))/3.0,1.0/pt);
     rbound = std::max(a,std::max(b,c));
-    deq = pow(6.0*volume/dem_pi,1.0/3.0);
-    sphericity = std::min(1.0,pow(dem_pi,1.0/3.0)*pow(6.0*volume,2.0/3.0)/area);
+    deq = pow(6.0*volume/PI,1.0/3.0);
+    sphericity = std::min(1.0,pow(PI,1.0/3.0)*pow(6.0*volume,2.0/3.0)/area);
     // the level set of the ellipsoid is analytic (ellipsoid_closest), no grid
 }
 
@@ -463,8 +462,8 @@ void dem_shape::finish_mesh_shape(bool rotate)
     for(auto &v : vert)
     rbound = std::max(rbound,v.norm());
 
-    deq = pow(6.0*volume/dem_pi,1.0/3.0);
-    sphericity = std::min(1.0,pow(dem_pi,1.0/3.0)*pow(6.0*volume,2.0/3.0)/area);
+    deq = pow(6.0*volume/PI,1.0/3.0);
+    sphericity = std::min(1.0,pow(PI,1.0/3.0)*pow(6.0*volume,2.0/3.0)/area);
 }
 
 double dem_shape::mesh_distance(const dem_vec &y, double &winding) const
@@ -487,7 +486,7 @@ double dem_shape::mesh_distance(const dem_vec &y, double &winding) const
         omega += 2.0*atan2(num,den);
     }
 
-    winding = omega/(4.0*dem_pi);
+    winding = omega/(4.0*PI);
     return sqrt(dmin);
 }
 
@@ -817,14 +816,14 @@ void dem_shape::make_nodes(double spacing)
     if(type==DEM_CYLINDER)
     {
         double r = dim(0), h = dim(2);
-        int nphi = std::max(8,int(ceil(2.0*3.14159265358979*r/spacing)));
+        int nphi = std::max(8,int(ceil(2.0*PI*r/spacing)));
         int nz = std::max(1,int(ceil(2.0*h/spacing)));
         int nr = std::max(1,int(ceil(r/spacing)));
 
         for(int k=0; k<=nz; ++k)
         for(int m=0; m<nphi; ++m)
         {
-            double phi = 2.0*3.14159265358979*m/nphi;
+            double phi = 2.0*PI*m/nphi;
             nodes.push_back(dem_vec(r*cos(phi),r*sin(phi),-h+2.0*h*k/nz));
             nodeside.push_back((k==0 || k==nz) ? 2 : 1);
         }
@@ -835,10 +834,10 @@ void dem_shape::make_nodes(double spacing)
             for(int ir=1; ir<nr; ++ir)
             {
                 double rr = r*double(ir)/nr;
-                int np = std::max(6,int(ceil(2.0*3.14159265358979*rr/spacing)));
+                int np = std::max(6,int(ceil(2.0*PI*rr/spacing)));
                 for(int m=0; m<np; ++m)
                 {
-                    double phi = 2.0*3.14159265358979*m/np;
+                    double phi = 2.0*PI*m/np;
                     nodes.push_back(dem_vec(rr*cos(phi),rr*sin(phi),s*h));
                 }
             }

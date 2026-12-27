@@ -21,6 +21,7 @@ Architect: Hans Bihs
 --------------------------------------------------------------------*/
 
 #include"hydro_couple.h"
+#include"definitions.h"
 #include"hydro_core.h"
 #include"hydro_sflow.h"
 #include"hydro_sflow_sewer.h"
@@ -454,7 +455,6 @@ void hydro_couple::step(lexer *p, fdm2D *b, ghostcell *pgc)
     // river start state: the steady sources with a cosine ramp over the first half
     if(!started && !Cw.empty())
     {
-        const double PI=3.14159265358979323846;
         const double f = (p->simtime<0.5*warm) ? 0.5*(1.0-cos(PI*p->simtime/(0.5*warm))) : 1.0;
         cells([&](int, lexer*, fdm2D*, hydro_sflow &H, int q)
         {

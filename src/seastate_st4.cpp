@@ -53,14 +53,14 @@ SEASTATE (9.81).
 --------------------------------------------------------------------*/
 
 #include"seastate_st4.h"
+#include"definitions.h"
 #include"seastate_grid.h"
 #include<algorithm>
 #include<cmath>
 
 namespace
 {
-    const double pi = 3.14159265358979323846;
-    const double zpi = 2.0*pi;
+    const double zpi = 2.0*PI;
     const double xkappa = 0.40, xnlev = 10.0;
     const double epsmin = 0.1e-32, epsus = 1.0e-6, eps1 = 0.00001;
     const double acd = 8.0e-4, bcd = 8.0e-5, cdmax = 0.0025, acdlin = 0.0008, bcdlin = 0.00047, alphamax = 0.11;
@@ -136,7 +136,7 @@ double seastate_st4::chnkmin(double u10) const
     return prm.alphamin + (prm.alpha-prm.alphamin)*0.5*(1.0 - std::tanh(u10-prm.chnkmin_u));
 }
 
-static inline int ndir_of(const seastate_grid &g) {return g.periodic ? g.ndir : int(2.0*3.14159265358979323846/g.dtheta+0.5);}
+static inline int ndir_of(const seastate_grid &g) {return g.periodic ? g.ndir : int(2.0*PI/g.dtheta+0.5);}
 
 void seastate_st4::init(const seastate_grid &g, const seastate_st4_param &p, double gravity)
 {
@@ -224,7 +224,7 @@ void seastate_st4::init(const seastate_grid &g, const seastate_st4_param &p, dou
     // FLMAX = (ALPHAPMAX/pi)/((2 pi)^4/g^2 f^5) of F(f,theta), as N = F/(2 pi sig)
     nmax.assign(nsig,0.0);
     for(int l=0; l<nsig; ++l)
-    nmax[l] = (prm.alphapmax/pi)/(std::pow(zpi,4.0)/(grav*grav)*std::pow(g.f[l],5.0))/(zpi*g.sig[l]);
+    nmax[l] = (prm.alphapmax/PI)/(std::pow(zpi,4.0)/(grav*grav)*std::pow(g.f[l],5.0))/(zpi*g.sig[l]);
 
     // INIT_X0TAUHF (LLCAPCHNK: ALPHAMIN)
     {
@@ -253,7 +253,7 @@ void seastate_st4::init(const seastate_grid &g, const seastate_st4_param &p, dou
 
     // INIT_SDISS_ARDH: +-80 deg, cos^2, the end bins truncated
     {
-    const double rad = pi/180.0;
+    const double rad = PI/180.0;
     const int nangd = ndir/2;
     nsat = std::min(nint(isdsdth*rad/dth),nangd-1);
     double dtr = isdsdth*rad - (double(nsat)*dth - 0.5*dth);
