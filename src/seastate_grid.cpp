@@ -26,6 +26,18 @@ Architect: Hans Bihs
 #include<algorithm>
 #include<cmath>
 
+namespace
+{
+constexpr double eps = 1.0e-9;
+
+// direction t within width counter-clockwise of th1, both ends included: the tolerance keeps a direction on an
+// end of the sector, which round-off may put just outside of it
+bool in_sector(double t, double th1, double width)
+{
+    return wrap(t-th1+eps,2.0*PI)<=width+2.0*eps;
+}
+}
+
 seastate_grid::seastate_grid(int nsig_, double fmin_, double fmax_, int ndir_)
     : nsig(nsig_), ndir(ndir_), nbin(0), fmin(fmin_), fmax(fmax_), ratio(1.0), dtheta(0.0)
 {
@@ -140,7 +152,7 @@ void seastate_grid::sector(double th1, double th2, int k)
     {
     const double t = theta[m];
 
-        if(wrap(t-th1,2.0*PI)<=width)
+        if(in_sector(t,th1,width))
         for(int n=0; n<k; ++n)
         {
         const double a = t - 0.5*dtheta + dtheta*double(n)/double(k);
@@ -196,12 +208,12 @@ bool seastate_grid::computational_sector(double th1, double th2)
 {
     const double a = wrap(th1,2.0*PI);
     double w = wrap(th2,2.0*PI) - a;
-    if(w<=0.0)
+    if(w<=eps)           // equal ends within round-off: the full circle
     w += 2.0*PI;
 
     act.assign(ndir,0);
     for(int m=0; m<ndir; ++m)
-    if(wrap(theta[m]-a,2.0*PI)<=w+1.0e-9)
+    if(in_sector(theta[m],a,w))
     act[m] = 1;
 
     // the active directions of each quadrant: one contiguous range
@@ -337,7 +349,7 @@ int seastate_grid::merge_axis_quadrants()
         if(quad[m]==q)
         {
         ms.push_back(m);
-        if(!(std::fabs(sinth[m])<1.0e-9 || std::fabs(costh[m])<1.0e-9))
+        if(!(std::fabs(sinth[m])<eps || std::fabs(costh[m])<eps))
         axis = false;
         }
     if(ms.empty() || !axis)
@@ -346,7 +358,7 @@ int seastate_grid::merge_axis_quadrants()
         for(int m : ms)
         {
         int cand[2];
-            if(std::fabs(sinth[m])<1.0e-9)
+            if(std::fabs(sinth[m])<eps)
             {
             cand[0] = costh[m]>0.0 ? 0 : 1;
             cand[1] = costh[m]>0.0 ? 3 : 2;

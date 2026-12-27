@@ -89,6 +89,29 @@ static void test_grid()
     check(!s72.computational_sector(60.0*pi/180.0,30.0*pi/180.0),"a sector of 330 deg (60 -> 30 deg) splits quadrant 0: rejected");
     }
 
+    // sectors with both ends on a direction (A 715, A 717): round-off must not drop the direction at an end
+    {
+    int bad717=0, bad715=0, badfull=0;
+    for(int i=0; i<36; ++i)
+    {
+    seastate_grid c(20,0.08,1.0,36);
+    if(!c.computational_sector(10.0*double(i)*pi/180.0,(10.0*double(i)+360.0)*pi/180.0) || c.active()!=36) ++badfull;
+    }
+    for(int i=0; i<36; ++i)
+    for(int j=1; j<36; ++j)
+    {
+    const double t1 = 10.0*double(i)*pi/180.0, t2 = 10.0*double(i+j)*pi/180.0;
+    seastate_grid c(20,0.08,1.0,36), f(20,0.08,1.0,36);
+    c.computational_sector(t1,t2);
+    f.sector(t1,t2,2);
+    if(c.active()!=j+1) ++bad717;
+    if(f.ndir!=36+j+1) ++bad715;
+    }
+    check(bad717==0,"computational sector (A 717): both ends on a direction are included, 36 directions");
+    check(badfull==0,"computational sector (A 717) of 360 deg: all directions active from every start");
+    check(bad715==0,"fine sector (A 715): both ends on a direction are divided, 36 directions");
+    }
+
     // compact computational sector (A 717, Phase 12): the grid holds only the directions of the sector
     {
     seastate_grid full(20,0.08,1.0,24), cs(20,0.08,1.0,24);
