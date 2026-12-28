@@ -433,7 +433,7 @@ void reefamr::regrid(lexer *p, ghostcell *pgc, bool initial)
             for(int ii=EXT; ii<EXT+c->nx; ++ii)
             for(int jj=EXT; jj<EXT+c->ny; ++jj)
             {
-                const int k = lij(pp,ii,jj);
+                const long k = lij(pp,ii,jj);
                 if(pp->XC2D[k]>=par.rbox[q] && pp->XC2D[k]<=par.rbox[q+1] && pp->YC2D[k]>=par.rbox[q+2] && pp->YC2D[k]<=par.rbox[q+3])
                 {
                     int I=ii-EXT+c->I0, J=jj-EXT+c->J0;
@@ -467,7 +467,7 @@ void reefamr::regrid(lexer *p, ghostcell *pgc, bool initial)
             for(int ii=EXT; ii<EXT+c->nx; ++ii)
             for(int jj=EXT; jj<EXT+c->ny; ++jj)
             {
-                const int k = lij(pp,ii,jj);
+                const long k = lij(pp,ii,jj);
                 if(zone_test(pp->XC2D[k],pp->YC2D[k]))
                 {
                     int I=ii-EXT+c->I0, J=jj-EXT+c->J0;

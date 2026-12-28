@@ -156,8 +156,8 @@ public:
     // node on the cell's own side (a cut layer would otherwise mix the pressure of both sides of the body)
     inline double pcell(lexer *p, const double *P, int ii, int jj, int kk) const
     {
-        const int q = cijk(p,ii,jj,kk);
-        const int f = fijk(p,ii,jj,kk);
+        const long q = cijk(p,ii,jj,kk);
+        const long f = fijk(p,ii,jj,kk);
         return pw[q]*P[f] + (1.0-pw[q])*P[f+1];
     }
     
@@ -165,13 +165,13 @@ public:
     // equation crossing it)
     inline bool node_cut_x(lexer *p, int ii, int jj, int kk) const
     {
-        const int f = fijk(p,ii,jj,kk);
+        const long f = fijk(p,ii,jj,kk);
         return sideN[f]*sideN[f+p->jmax*p->kmaxF]<0.0;
     }
     
     inline bool node_cut_y(lexer *p, int ii, int jj, int kk) const
     {
-        const int f = fijk(p,ii,jj,kk);
+        const long f = fijk(p,ii,jj,kk);
         return sideN[f]*sideN[f+p->kmaxF]<0.0;
     }
     
@@ -238,7 +238,7 @@ public:
         if(ikap==nullptr)
         return 1.0;
         
-        const int q = cijk(p,ii,jj,kk), qx = cijk(p,ii+1,jj,kk);
+        const long q = cijk(p,ii,jj,kk), qx = cijk(p,ii+1,jj,kk);
         
         if(kk<=0)
         return 0.5*(ikap[q]+ikap[qx]);
@@ -255,7 +255,7 @@ public:
         if(ikap==nullptr)
         return 1.0;
         
-        const int q = cijk(p,ii,jj,kk), qy = cijk(p,ii,jj+1,kk);
+        const long q = cijk(p,ii,jj,kk), qy = cijk(p,ii,jj+1,kk);
         
         if(kk<=0)
         return 0.5*(ikap[q]+ikap[qy]);
@@ -270,7 +270,7 @@ public:
     // aperture of the x face (i+1/2) of the control volume of node k (upper half of layer k-1, lower half of layer k)
     inline double anode_x(lexer *p, int ii, int jj, int kk) const
     {
-        const int q = cijk(p,ii,jj,kk);
+        const long q = cijk(p,ii,jj,kk);
         
         if(kk<=0)
         return axl[q];
@@ -284,7 +284,7 @@ public:
     
     inline double anode_y(lexer *p, int ii, int jj, int kk) const
     {
-        const int q = cijk(p,ii,jj,kk);
+        const long q = cijk(p,ii,jj,kk);
         
         if(kk<=0)
         return ayl[q];

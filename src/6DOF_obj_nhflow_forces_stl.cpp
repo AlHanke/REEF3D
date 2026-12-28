@@ -767,7 +767,7 @@ double sixdof_obj_nhflow::cell_depth_nhflow(lexer *pl, fdm_nhf *dl, slice &WLl, 
     const int ii = MAX(0, MIN(pl->knox-1, pl->posc_i(x)));
     const int jj = (pl->j_dir==1) ? MAX(0, MIN(pl->knoy-1, pl->posc_j(y))) : 0;
     const int kk = MAX(0, MIN(pl->knoz-1, pl->posc_sig(ii,jj,z)));
-    const int q = cijk(pl,ii,jj,kk);
+    const long q = cijk(pl,ii,jj,kk);
     
     const double fb = dl->FB[q];
     const double dd = MAX(doff,1.0e-12);

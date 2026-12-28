@@ -134,7 +134,7 @@ void nhflow_amr::blocks_ini(lexer *p, ghostcell *pgc)
         for(int ii=pp->imin; ii<pp->imin+pp->imax; ++ii)
         for(int jj=pp->jmin; jj<pp->jmin+pp->jmax; ++jj)
         {
-            const int q = lij(pp,ii,jj);
+            const long q = lij(pp,ii,jj);
             double eta = 0.0;
             for(int qn=0; qn<p->F72; ++qn)
             if(pp->XC2D[q]>=p->F72_xs[qn] && pp->XC2D[q]<p->F72_xe[qn] && pp->YC2D[q]>=p->F72_ys[qn] && pp->YC2D[q]<p->F72_ye[qn])
@@ -153,7 +153,7 @@ void nhflow_amr::blocks_ini(lexer *p, ghostcell *pgc)
 
             for(int kk=0; kk<K; ++kk)
             {
-                const int n = cijk(pp,ii,jj,kk);
+                const long n = cijk(pp,ii,jj,kk);
                 d->U[n] = d->V[n] = d->W[n] = 0.0;
                 d->UH[n] = d->VH[n] = d->WH[n] = 0.0;
             }
@@ -259,7 +259,7 @@ void nhflow_amr::fill_level0(ghostcell *pgc, int s)
                   v[3] = q->deep[lij(q,f.si,f.sj)];
                   for(int k=0; k<K; ++k)
                   {
-                      const int n = cijk(q,f.si,f.sj,k);
+                      const long n = cijk(q,f.si,f.sj,k);
                       v[4+k] = d->U[n];
                       v[4+K+k] = d->V[n];
                       v[4+2*K+k] = d->W[n];
@@ -282,7 +282,7 @@ void nhflow_amr::fill_level0(ghostcell *pgc, int s)
                   pp->deep[lij(pp,ii,jj)] = (int)w[3];
                   for(int k=0; k<K; ++k)
                   {
-                      const int n = cijk(pp,ii,jj,k);
+                      const long n = cijk(pp,ii,jj,k);
                       d->U[n] = w[4+k];
                       d->V[n] = w[4+K+k];
                       d->W[n] = w[4+2*K+k];
@@ -305,7 +305,7 @@ void nhflow_amr::fill_level0(ghostcell *pgc, int s)
                   q->deep[lij(q,ii,jj)] = (int)w[3];
                   for(int k=0; k<K; ++k)
                   {
-                      const int n = cijk(q,ii,jj,k);
+                      const long n = cijk(q,ii,jj,k);
                       d->U[n] = w[4+k];
                       d->V[n] = w[4+K+k];
                       d->W[n] = w[4+2*K+k];

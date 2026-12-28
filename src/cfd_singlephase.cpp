@@ -100,7 +100,7 @@ void cfd_singlephase::band(lexer *p, fdm *a, ghostcell *pgc, field &u, field &v,
     for(int j=jlo; j<jhi; ++j)
     for(int k=klo; k<khi; ++k)
     {
-        const int q = cijk(p,i,j,k);
+        const long q = cijk(p,i,j,k);
         if(pic_gfm_fluid(p,i,j,k))
         lay[q] = a->phi(i,j,k)>=wl ? 0 : nl+1;
     }
@@ -114,7 +114,7 @@ void cfd_singlephase::band(lexer *p, fdm *a, ghostcell *pgc, field &u, field &v,
     {
         if(i>=0 && i<p->knox && j>=0 && j<p->knoy && k>=0 && k<p->knoz)
         continue;
-        const int q = cijk(p,i,j,k);
+        const long q = cijk(p,i,j,k);
         if(p->flag4[q]>0)
         lay[q] = a->phi(i,j,k)>=wl ? 0 : nl+1;
     }
@@ -126,7 +126,7 @@ void cfd_singlephase::band(lexer *p, fdm *a, ghostcell *pgc, field &u, field &v,
         for(int j=jlo; j<jhi; ++j)
         for(int k=klo; k<khi; ++k)
         {
-            const int q = cijk(p,i,j,k);
+            const long q = cijk(p,i,j,k);
             if(lay[q]!=nl+1)
             continue;
             for(int n=0; n<nn; ++n)
@@ -152,18 +152,18 @@ void cfd_singlephase::band(lexer *p, fdm *a, ghostcell *pgc, field &u, field &v,
     {
         std::vector<char> con(size,0);
         std::vector<int> front;
-        auto band_cell = [&](int q) { return lay[q]>=1 && lay[q]<=nl; };
+        auto band_cell = [&](long q) { return lay[q]>=1 && lay[q]<=nl; };
         for(int i=0; i<p->knox; ++i)
         for(int j=0; j<p->knoy; ++j)
         for(int k=0; k<p->knoz; ++k)
         {
-            const int q = cijk(p,i,j,k);
+            const long q = cijk(p,i,j,k);
             if(!band_cell(q))
             continue;
             for(int n=0; n<nn; ++n)
             {
                 const int ii = i+nb[n][0], jj = j+nb[n][1], kk = k+nb[n][2];
-                const int qn = cijk(p,ii,jj,kk);
+                const long qn = cijk(p,ii,jj,kk);
                 const bool inner = ii>=0 && ii<p->knox && jj>=0 && jj<p->knoy && kk>=0 && kk<p->knoz;
                 if(lay[qn]==nl+1 || (!patch && !inner && band_cell(qn)))
                 {
@@ -185,7 +185,7 @@ void cfd_singlephase::band(lexer *p, fdm *a, ghostcell *pgc, field &u, field &v,
                     const int ii = i+nb[n][0], jj = j+nb[n][1], kk = k+nb[n][2];
                     if(ii<0 || ii>=p->knox || jj<0 || jj>=p->knoy || kk<0 || kk>=p->knoz)
                     continue;
-                    const int qn = cijk(p,ii,jj,kk);
+                    const long qn = cijk(p,ii,jj,kk);
                     if(band_cell(qn) && !con[qn])
                     {
                         con[qn] = 1;
@@ -199,7 +199,7 @@ void cfd_singlephase::band(lexer *p, fdm *a, ghostcell *pgc, field &u, field &v,
         for(int j=0; j<p->knoy; ++j)
         for(int k=0; k<p->knoz; ++k)
         {
-            const int q = cijk(p,i,j,k);
+            const long q = cijk(p,i,j,k);
             if(band_cell(q) && !con[q])
             lay[q] = -2;
         }
@@ -212,7 +212,7 @@ void cfd_singlephase::band(lexer *p, fdm *a, ghostcell *pgc, field &u, field &v,
     for(int j=0; j<p->knoy; ++j)
     for(int k=0; k<p->knoz; ++k)
     {
-        const int q = cijk(p,i,j,k);
+        const long q = cijk(p,i,j,k);
         if(lay[q]<1 || lay[q]>nl)
         continue;
         // the colour by the global index, the same on every decomposition
@@ -239,7 +239,7 @@ void cfd_singlephase::band(lexer *p, fdm *a, ghostcell *pgc, field &u, field &v,
         j = (q%si)/sj + p->jmin;
         k = q%sj + p->kmin;
     };
-    auto qv = [&](int qn) { return (lay[qn]>=1 && lay[qn]<=nl) ? bq.data()[qn] : 0.0; };
+    auto qv = [&](long qn) { return (lay[qn]>=1 && lay[qn]<=nl) ? bq.data()[qn] : 0.0; };
 
     const double tol = 1.0e-7*umax + 1.0e-12;
     const double om = 1.6;
@@ -311,7 +311,7 @@ void cfd_singlephase::band(lexer *p, fdm *a, ghostcell *pgc, field &u, field &v,
     for(int pass=0; pass<2; ++pass)
     {
         double dmax = 0.0;
-        auto corr = [&](field &f, int q, int qn, double dxp)
+        auto corr = [&](field &f, long q, long qn, double dxp)
         {
             const int l0 = lay[q], l1 = lay[qn];
             if(l0<1 || l1<1 || (l0>nl && l1>nl))
@@ -326,7 +326,7 @@ void cfd_singlephase::band(lexer *p, fdm *a, ghostcell *pgc, field &u, field &v,
         for(int j=(y ? ib : 0); j<p->knoy; ++j)
         for(int k=ib; k<p->knoz; ++k)
         {
-            const int q = cijk(p,i,j,k);
+            const long q = cijk(p,i,j,k);
             if(j>=0 && k>=0 && i+1<p->knox+(patch ? 0 : 1))
             corr(u,q,q+si,p->DXP[i+marge]);
             if(i>=0 && j>=0 && k+1<p->knoz+(patch ? 0 : 1))
@@ -392,8 +392,8 @@ void cfd_singlephase::extend(lexer *p, fdm *a, ghostcell *pgc, field &dst, int c
     for(int i=0; i<p->knox; ++i)
     for(int j=0; j<p->knoy; ++j)
     {
-        const int q0 = cijk(p,i,j,0);
-        for(int q=q0; q<q0+p->knoz; ++q)
+        const long q0 = cijk(p,i,j,0);
+        for(long q=q0; q<q0+p->knoz; ++q)
         if(!known[q])
         air.push_back(q);
     }
@@ -476,7 +476,7 @@ void cfd_singlephase::ext_begin(lexer *p, fdm *a, int c)
     for(int k=-fm; k<p->knoz+fm-dk; ++k)
     {
         const bool inner = i>=0 && i<p->knox && j>=0 && j<p->knoy && k>=0 && k<p->knoz;
-        const int q0 = cijk(p,i,j,k), q1 = cijk(p,i+di,j+dj,k+dk);
+        const long q0 = cijk(p,i,j,k), q1 = cijk(p,i+di,j+dj,k+dk);
         const double f0 = a->phi(i,j,k), f1 = a->phi(i+di,j+dj,k+dk);
         const double wl = pic_gfm_wet41_level(p);
         const bool water = (f0>=wl && p->flag4[q0]>0) || (f1>=wl && p->flag4[q1]>0);
@@ -508,7 +508,7 @@ void cfd_singlephase::ext_margin(lexer *p, fdm *a, field &dst, int c)
     {
         if(i>=0 && i<p->knox && j>=0 && j<p->knoy && k>=0 && k<p->knoz)
         continue;
-        const int q0 = cijk(p,i,j,k), q1 = cijk(p,i+di,j+dj,k+dk);
+        const long q0 = cijk(p,i,j,k), q1 = cijk(p,i+di,j+dj,k+dk);
         if(p->flag4[q0]<=0 || p->flag4[q1]<=0)
         continue;
         if(a->phi(i,j,k)>=wl || a->phi(i+di,j+dj,k+dk)>=wl)
@@ -530,7 +530,7 @@ void cfd_singlephase::ext_layer(lexer *p, field &dst, int c)
     for(int j=0; j<p->knoy; ++j)
     for(int k=0; k<p->knoz; ++k)
     {
-        const int f = cijk(p,i,j,k);
+        const long f = cijk(p,i,j,k);
         if(km.data()[f]>0.5)
         continue;
 
@@ -538,7 +538,7 @@ void cfd_singlephase::ext_layer(lexer *p, field &dst, int c)
         int cnt=0;
         auto add = [&](int si, int sj, int sk)
         {
-            const int g1 = cijk(p,i+si,j+sj,k+sk);
+            const long g1 = cijk(p,i+si,j+sj,k+sk);
             if(km.data()[g1]<=0.5)
             return;
             sum += dst.data()[g1];

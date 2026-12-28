@@ -142,7 +142,7 @@ void sflow_amr::sed_patch_ini(ghostcell *pgc, sflow_amr_patch &c)
         for(int ii=ia; ii<ie; ++ii)
         for(int jj=EXT; jj<EXT+c.ny; ++jj)
         {
-        const int q = lij(pp,ii,jj);
+        const long q = lij(pp,ii,jj);
         c.sed->dfbed_open.push_back(q);
         c.sed->s->DFBED[q] = 1;
         }
@@ -156,7 +156,7 @@ void sflow_amr::sed_patch_ini(ghostcell *pgc, sflow_amr_patch &c)
     for(int jj=pp->jmin; jj<pp->jmin+pp->jmax; ++jj)
     {
         const bool inside = ii>=EXT && ii<EXT+c.nx && jj>=EY && jj<EY+c.ny;
-        const int q = lij(pp,ii,jj);
+        const long q = lij(pp,ii,jj);
         if(!inside && pp->flagslice4[q]<0)
         {
         c.sed->dfbed_open.push_back(q);

@@ -110,7 +110,7 @@ void sflow_amr::bq_setup()
         for(int ii=i0; ii<=i1; ++ii)
         for(int jj=j0; jj<=j1; ++jj)
         {
-            int c = lij(q,ii,jj);
+            long c = lij(q,ii,jj);
             if(q->flagslice4[c]<0)
             continue;
 
@@ -136,7 +136,7 @@ void sflow_amr::bq_setup()
                 int k=0;
                 while(k<nl)
                 {
-                    int c = (dir==0) ? lij(q,i0+k,j0+t) : lij(q,i0+t,j0+k);
+                    long c = (dir==0) ? lij(q,i0+k,j0+t) : lij(q,i0+t,j0+k);
                     if((*G.act)[c]<0) { ++k; continue; }
                     int k0=k;
                     while(k<nl && (*G.act)[(dir==0) ? lij(q,i0+k,j0+t) : lij(q,i0+t,j0+k)]>=0) ++k;

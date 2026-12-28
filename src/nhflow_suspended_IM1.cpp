@@ -287,7 +287,7 @@ void nhflow_suspended_IM1::diffusion(lexer *p, fdm_nhf *d)
         return p->flag4(a,b,c)>0 && p->DF[cijk(p,a,b,c)]>0 && WETS[lij(p,a,b)]==1;
     };
     
-    auto eps = [&](int a, int b, int c) { const int q = cijk(p,a,b,c); return esed(p,d,a,b,c,d->VISC[q] + d->EV0[q]); };
+    auto eps = [&](int a, int b, int c) { const long q = cijk(p,a,b,c); return esed(p,d,a,b,c,d->VISC[q] + d->EV0[q]); };
     
     // S 135: the breaking viscosity vb (A 550) in the sediment diffusivity: along the layers (horizontal faces) in full,
     // on the sigma faces (vertical diffusion) with the share S 135; the mixed terms and the sigx, sigy parts of the

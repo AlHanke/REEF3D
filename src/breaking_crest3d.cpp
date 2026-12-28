@@ -1452,7 +1452,7 @@ void breaking_crest3d::rays(lexer *p, ghostcell *pgc, slice &eta, slice &WL, dou
                 if(pd>rr || sc<sf0 || sc>sf1)
                 continue;
 
-                const int n = lij(p,ii,jj);
+                const long n = lij(p,ii,jj);
 
                 if(p->wet[n]==0)
                 continue;

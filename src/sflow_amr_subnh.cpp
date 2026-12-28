@@ -264,7 +264,7 @@ void sflow_amr::nh_project(lexer *p, ghostcell *pgc, int l, double dt)
         for(int jj=0; jj<q->knoy; ++jj)
         if(q->flagslice4[lij(q,ii,jj)]>0)
         {
-            const int c = lij(q,ii,jj);
+            const long c = lij(q,ii,jj);
             pb->rhsvec.V[r] = (have && pn->is_active(q,pb,ii,jj)) ? -(Rnow[c]-Re[c])/dt : 0.0;
             ++r;
         }

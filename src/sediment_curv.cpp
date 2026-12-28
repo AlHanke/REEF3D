@@ -248,7 +248,7 @@ double sediment_curv::contra(lexer *p, int dir, int ii, int jj, double u, double
 
 double sediment_curv::width(lexer *p, int dir, int ii, int jj)
 {
-    const int c = lij(p,ii,jj);
+    const long c = lij(p,ii,jj);
     double l;
 
     if(dir==1)

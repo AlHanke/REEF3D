@@ -988,7 +988,7 @@ void reefamr::build_lexer(lexer *p, reefamr_patch &c)
     for(int ii=pp->imin; ii<pp->imin+pp->imax; ++ii)
     for(int jj=pp->jmin; jj<pp->jmin+pp->jmax; ++jj)
     {
-        int q = lij(pp,ii,jj);
+        long q = lij(pp,ii,jj);
         int f4 = pp->flagslice4[q];
         pp->flagslice1[q] = f4;
         pp->flagslice2[q] = f4;

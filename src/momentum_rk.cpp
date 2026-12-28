@@ -1168,7 +1168,7 @@ void momentum_rk::levelset_volume_local(lexer *p, fdm *a, ghostcell *pgc, field 
     field &U = ls_vel(a,0), &V = ls_vel(a,1), &W = ls_vel(a,2);
     // the fluid: not a solid of the direct forcing either (flagsf4, as the volume of fluid_update_fsf); the
     // faces to such a cell closed (the level set there is extended from the fluid, not transported)
-    auto fluid = [&](int i, int j, int k) { const int q = cijk(p,i,j,k); return p->flag4[q]>0 && p->flagsf4[q]>0; };
+    auto fluid = [&](int i, int j, int k) { const long q = cijk(p,i,j,k); return p->flag4[q]>0 && p->flagsf4[q]>0; };
     auto Hn = [&](int i, int j, int k) { return lvc_h[cijk(p,i,j,k)]; };
 
     // the cells next to an open boundary (a face to a cell outside the domain with a velocity: in- and
@@ -1192,7 +1192,7 @@ void momentum_rk::levelset_volume_local(lexer *p, fdm *a, ghostcell *pgc, field 
         // step: the zones generate and absorb the waves there. Not those in the solids of the direct forcing,
         // whose level set is extended from the fluid in every step: the faces to them are closed below, and
         // with 4 cells around a wall left out its water was not kept (a box in a tank: -4 %)
-        const int q = cijk(p,i,j,k);
+        const long q = cijk(p,i,j,k);
         if(fluid(i,j,k) && !lvc_r0.empty() && !lvc_r1.empty() && fabs(lvc_r1[q]-lvc_r0[q])>1.0e-12)
         ex[q] = 1;
     }
@@ -1203,7 +1203,7 @@ void momentum_rk::levelset_volume_local(lexer *p, fdm *a, ghostcell *pgc, field 
         for(int j=0; j<p->knoy; ++j)
         for(int k=0; k<p->knoz; ++k)
         {
-            const int q = cijk(p,i,j,k);
+            const long q = cijk(p,i,j,k);
             if(ex[q])
             continue;
             bool nb = (i>0 && ex[cijk(p,i-1,j,k)]) || (i<p->knox-1 && ex[cijk(p,i+1,j,k)])

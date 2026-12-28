@@ -105,7 +105,7 @@ void sflow_amr::si_nh_solve(lexer *p, ghostcell *pgc, rsi_result &res)
                     if(qp->flagslice4[lij(qp,ic,jc)]>0)
                     {
                     const int ox = (I&1) ? 1 : -1, oy = (sy==1) ? ((J&1) ? 1 : -1) : 0;
-                    L[k].tl.insert(L[k].tl.end(),{lij(q,ii,jj),gp,ic,jc,ox,oy});
+                    L[k].tl.insert(L[k].tl.end(),{int(lij(q,ii,jj)),gp,ic,jc,ox,oy});
                     }
                     break;
                 }
@@ -127,7 +127,7 @@ void sflow_amr::si_nh_solve(lexer *p, ghostcell *pgc, rsi_result &res)
                 if(q->flagslice4[lij(q,ii,jj)]>0 && inq0(ic,jc) && q0->flagslice4[lij(q0,ic,jc)]>0)
                 {
                 const int ox = (I&1) ? 1 : -1, oy = (sy==1) ? ((J&1) ? 1 : -1) : 0;
-                L[k].tl.insert(L[k].tl.end(),{lij(q,ii,jj),-1,ic,jc,ox,oy});
+                L[k].tl.insert(L[k].tl.end(),{int(lij(q,ii,jj)),-1,ic,jc,ox,oy});
                 }
             }
         }

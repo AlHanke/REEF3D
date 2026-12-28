@@ -795,7 +795,7 @@ private:
     int tl_s = -1;                      // the time level of the scalar
     field& sfield(int g);               // the scalar of grid g
     double sval(int g, int i, int j, int k);
-    double sval(int g, int q);
+    double sval(int g, long q);
     double rmix(const lexer*, double H, double s);   // density of the mixture (as fluid_update_fsf_heat / _concentration)
     double vmix(const lexer*, double H, double s);   // viscosity
     void sc_alloc();

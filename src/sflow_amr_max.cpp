@@ -107,7 +107,7 @@ void sflow_amr::max_update(lexer *p)
             for(int ii=EXT; ii<EXT+c->nx; ++ii)
             for(int jj=EY; jj<EY+c->ny; ++jj)
             {
-                const int q = lij(pp,ii,jj);
+                const long q = lij(pp,ii,jj);
                 if(pp->flagslice4[q]<=0)
                     continue;
                 if(mf->wind)
@@ -136,7 +136,7 @@ void sflow_amr::max_update(lexer *p)
         const bool hw = mf!=nullptr && mf->wind;
         const bool hp = mf!=nullptr && mf->pressure;
 
-        auto wet = [&](int ii, int jj, int q) { return pp->wet[q]==1 && pb->hp(ii,jj)>p->P114; };
+        auto wet = [&](int ii, int jj, long q) { return pp->wet[q]==1 && pb->hp(ii,jj)>p->P114; };
 
         // the window starts (a continued run, I 45: the fields of the checkpoint have started it)
         if(!c->mxst)
@@ -153,7 +153,7 @@ void sflow_amr::max_update(lexer *p)
             for(int ii=EXT; ii<EXT+c->nx; ++ii)
             for(int jj=EY; jj<EY+c->ny; ++jj)
             {
-                const int q = lij(pp,ii,jj);
+                const long q = lij(pp,ii,jj);
                 m[ETA][q] = m[TETA][q] = m[TSPEED][q] = m[FIRST][q] = un;
                 m[DEPTH][q] = m[SPEED][q] = m[DUR][q] = m[WIND][q] = 0.0;
                 m[PA][q] = -un;
@@ -166,7 +166,7 @@ void sflow_amr::max_update(lexer *p)
         for(int ii=EXT; ii<EXT+c->nx; ++ii)
         for(int jj=EY; jj<EY+c->ny; ++jj)
         {
-            const int q = lij(pp,ii,jj);
+            const long q = lij(pp,ii,jj);
             if(pp->flagslice4[q]<=0)
                 continue;
 
@@ -275,7 +275,7 @@ void sflow_amr::max_write(lexer *p, ghostcell *pgc, bool hw, bool hpa)
             for(int jj=EY; jj<EY+ny; ++jj)
             for(int ii=EXT; ii<EXT+nx; ++ii)
             {
-                const int q = lij(pp,ii,jj);
+                const long q = lij(pp,ii,jj);
                 for(int f=0; f<nfield; ++f)
                     mv[f] = c->mx[f][q];
                 sflow_print_max::outvalues(mv, c->mxst && pp->flagslice4[q]>0, ov);
@@ -372,7 +372,7 @@ void sflow_amr::max_store(lexer *p, vector<lagoon_amr::grid> &grids, bool hw, bo
         for(int jj=EY; jj<EY+c->ny; ++jj)
         for(int ii=EXT; ii<EXT+c->nx; ++ii)
         {
-            const int q = lij(pp,ii,jj);
+            const long q = lij(pp,ii,jj);
             for(int f=0; f<nfield; ++f)
             mv[f] = c->mx[f][q];
             sflow_print_max::outvalues(mv, c->mxst && pp->flagslice4[q]>0, ov);
@@ -393,7 +393,7 @@ bool sflow_amr::max_point(lexer *p, double x, double y, double *v)
         int ii, jj;
         if(!find_cell(c->pp,EXT,EXT+c->nx-1,EY,EY+c->ny-1,x,y,ii,jj))
             continue;
-        const int q = lij(c->pp,ii,jj);
+        const long q = lij(c->pp,ii,jj);
         if(c->pp->flagslice4[q]<=0)
             continue;
         double mv[nfield];
@@ -418,7 +418,7 @@ void sflow_amr::max_emax(lexer *p, double &e, double &x, double &y, double &t)
         for(int ii=EXT; ii<EXT+c->nx; ++ii)
         for(int jj=EY; jj<EY+c->ny; ++jj)
         {
-            const int q = lij(pp,ii,jj);
+            const long q = lij(pp,ii,jj);
             if(pp->flagslice4[q]>0 && c->mx[ETA][q]>e)
             {
                 e = c->mx[ETA][q];

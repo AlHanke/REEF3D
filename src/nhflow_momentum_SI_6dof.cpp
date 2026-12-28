@@ -259,7 +259,7 @@ void nhflow_momentum_SI::fb_walls_set(lexer *p, fdm_nhf *d, ghostcell *pgc)
 
     auto water = [&](int ii, int jj)
     {
-        const int q = lij(p,ii,jj);
+        const long q = lij(p,ii,jj);
         return p->flagslice4[q]>0 && p->wet[q]==1 && !df_col(p,ii,jj);
     };
 

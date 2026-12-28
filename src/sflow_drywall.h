@@ -55,7 +55,7 @@ inline bool on(lexer *p)
 // a dry cell of the grid (not a solid, not outside the domain)
 inline bool dry(lexer *p, int a, int c)
 {
-    const int q = lij(p,a,c);
+    const long q = lij(p,a,c);
     return p->flagslice4[q]>0 && p->wet[q]==0;
 }
 
@@ -81,7 +81,7 @@ inline bool cliff(lexer *p, slice &eta, slice &depth, int i, int j)
     // grid (as before), the corner cells outside the grid do not count (the ghost cells of a row of dry land)
     auto reach = [&](int a, int c, bool side)
     {
-        const int q = lij(p,i+a,j+c);
+        const long q = lij(p,i+a,j+c);
 
         if(p->wet[q]!=0)
         return false;

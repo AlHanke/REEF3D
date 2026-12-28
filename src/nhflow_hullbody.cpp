@@ -549,7 +549,7 @@ void nhflow_hullbody::footprint_level(lexer *p, fdm_nhf *d, ghostcell *pgc, slic
 
     SLICELOOP4
     {
-        const int q = lij(p,i,j);
+        const long q = lij(p,i,j);
 
         if(p->wet[IJ]==1 && tb->top_inside(i,j))
         {

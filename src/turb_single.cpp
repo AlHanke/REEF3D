@@ -101,7 +101,7 @@ void turb_single_extend(lexer *p, fdm *a, ghostcell *pgc, std::initializer_list<
     for(int j=(y ? -e : 0); j<p->knoy+(y ? e : 0); ++j)
     for(int k=-e; k<p->knoz+e; ++k)
     {
-        const int q = cijk(p,i,j,k);
+        const long q = cijk(p,i,j,k);
         const bool inner = i>=0 && i<p->knox && j>=0 && j<p->knoy && k>=0 && k<p->knoz;
         if(p->flag4[q]<=0 || (inner && p->flagsf4[q]<=0))
         continue;

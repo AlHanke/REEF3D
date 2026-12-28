@@ -2134,8 +2134,8 @@ void nhflow_momentum_SI::bc_setup(lexer *p, fdm_nhf *d, ghostcell *pgc)
 
         for(k=0;k<K;++k)
         {
-        const int g0 = cijk(p,f.gi,f.gj,k);
-        const int c0 = cijk(p,i,j,k);
+        const long g0 = cijk(p,f.gi,f.gj,k);
+        const long c0 = cijk(p,i,j,k);
 
         f.ug[k] = d->U[g0];
         f.vg[k] = d->V[g0]*p->y_dir;
@@ -2173,7 +2173,7 @@ void nhflow_momentum_SI::bc_setup(lexer *p, fdm_nhf *d, ghostcell *pgc)
 
             for(k=0;k<K && ok;++k)
             {
-            const int c = ghost ? cijk(p,f.gi,f.gj,k) : cijk(p,i,j,k);
+            const long c = ghost ? cijk(p,f.gi,f.gj,k) : cijk(p,i,j,k);
             w[k] = f.s*(d->U[c]*f.nx + d->V[c]*f.ny)/ubar;
 
             if(w[k]<0.0 || w[k]>3.0)
@@ -2191,7 +2191,7 @@ void nhflow_momentum_SI::bc_setup(lexer *p, fdm_nhf *d, ghostcell *pgc)
 
             for(k=0;k<K;++k)
             {
-            const int g0 = cijk(p,f.gi,f.gj,k);
+            const long g0 = cijk(p,f.gi,f.gj,k);
             f.Qg[k] = f.s*(d->U[g0]*f.nx + d->V[g0]*f.ny)*h;
             f.qin += p->DZN[KP]*f.Qg[k];
             }
@@ -2286,7 +2286,7 @@ void nhflow_momentum_SI::bc_setup(lexer *p, fdm_nhf *d, ghostcell *pgc)
             k=0;
             const double ds0 = p->DZN[KP];
             const double un = Qface(0)/h;
-            const int c0 = cijk(p,i,j,0);
+            const long c0 = cijk(p,i,j,0);
             const double ut = (-f.ny*d->U[c0] + f.nx*d->V[c0])*p->y_dir;
 
             gmf(f.fi,f.fj) = bed_gamma(p,sqrt(un*un + ut*ut),ds0*h,d->ks(i,j));
@@ -2535,7 +2535,7 @@ void nhflow_momentum_SI::advection(lexer *p, fdm_nhf *d, ghostcell *pgc, nhflow_
         for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
         for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
         {
-        const int q = lij(p,ii,jj);
+        const long q = lij(p,ii,jj);
         tA(ii,jj) = (p->flagslice4[q]>0 && p->wet[q]==1) ? 1.0 : 0.0;
         }
 
@@ -2727,7 +2727,7 @@ void nhflow_momentum_SI::advection_bcg(lexer *p, fdm_nhf *d, ghostcell *pgc, dou
         for(int a=p->imin; a<p->imin+p->imax; ++a)
         for(int b=b0; b<b1; ++b)
         {
-        const int q = cijk(p,a,b,0);
+        const long q = cijk(p,a,b,0);
         for(int c=0; c<K; ++c)
         bcgF[q+c] = f[q+c];
         }
@@ -5510,8 +5510,8 @@ void nhflow_momentum_SI::patch_ghosts(lexer *p, fdm_nhf *d, double *U, double *V
             for(int q=1;q<=3;++q)
             for(int kk=0;kk<K;++kk)
             {
-            const int g = cijk(p,ii+q*di,jj+q*dj,kk);
-            const int c = cijk(p,ii,jj,kk);
+            const long g = cijk(p,ii+q*di,jj+q*dj,kk);
+            const long c = cijk(p,ii,jj,kk);
 
                 if(inlet)
                 {

@@ -71,7 +71,7 @@ public:
     // distance between the centres of cell (ii,jj) and (ii+di,jj+dj)
     static inline double dist(lexer *p, int ii, int jj, int di, int dj)
     {
-        const int a = lij(p,ii,jj), b = lij(p,ii+di,jj+dj);
+        const long a = lij(p,ii,jj), b = lij(p,ii+di,jj+dj);
         const double dx = p->XC2D[b]-p->XC2D[a], dy = p->YC2D[b]-p->YC2D[a];
         return sqrt(dx*dx + dy*dy);
     }
@@ -85,7 +85,7 @@ public:
     // unit normal (towards +i / +j) and length of face i+1/2 (dir 1) or j+1/2 (dir 2) of cell (ii,jj)
     static inline void normal(lexer *p, int dir, int ii, int jj, double &nx, double &ny, double &len)
     {
-        const int c = lij(p,ii,jj);
+        const long c = lij(p,ii,jj);
         len = (dir==1) ? p->LEN1[c] : p->LEN2[c];
 
         if(len>0.0)

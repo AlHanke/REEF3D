@@ -211,7 +211,7 @@ bool solid_distance(lexer *p, std::vector<double> &sd)
     for(int j=j0; j<j1; ++j)
     for(int k=k0; k<k1; ++k)
     {
-        const int q = cijk(p,i,j,k);
+        const long q = cijk(p,i,j,k);
         sd[q] = ((IO[q]==-1) ? -1.0 : 1.0)*((dmin[q]<band2) ? sqrt(dmin[q]) : band);
     }
 

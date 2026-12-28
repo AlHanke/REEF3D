@@ -898,7 +898,7 @@ void nhflow_amr::dt_si_cmin(double cfl, double &cmin, double &hmax)
         for(int ii=EXT; ii<EXT+c->nx; ++ii)
         for(int jj=EY; jj<EY+c->ny; ++jj)
         {
-            const int n2 = lij(pp,ii,jj);
+            const long n2 = lij(pp,ii,jj);
 
             if(pp->flagslice4[n2]<0 || pp->wet[n2]!=1 || dd->WL(ii,jj)<=pp->A544)
             continue;
@@ -910,7 +910,7 @@ void nhflow_amr::dt_si_cmin(double cfl, double &cmin, double &hmax)
 
             for(int kk=0; kk<pp->knoz; ++kk)
             {
-                const int n = cijk(pp,ii,jj,kk);
+                const long n = cijk(pp,ii,jj,kk);
 
                 // the Courant number of the flow and the internal speed; A 549 1: the flow up to A549_c
                 cmin = MIN(cmin,nhflow_momentum_SI::adv_cmin(pp,dd->U[n],dd->V[n],ci,ii,jj,cfl));

@@ -170,7 +170,7 @@ void sflow_amr::nh_prepare(ghostcell *pgc, bool assemble)
         for(int ii=i0; ii<=i1; ++ii)
         for(int jj=j0; jj<=j1; ++jj)
         {
-            int c = lij(q,ii,jj);
+            long c = lij(q,ii,jj);
             int r = (*G.row)[c];
             if(r<0)
             continue;
@@ -457,7 +457,7 @@ void sflow_amr::nh_apply(int kx, int ky)
         for(int ii=i0; ii<=i1; ++ii)
         for(int jj=j0; jj<=j1; ++jj)
         {
-            const int c = lij(q,ii,jj);
+            const long c = lij(q,ii,jj);
             const int a = act[c];
             if(a<-1)
             continue;
@@ -476,7 +476,7 @@ void sflow_amr::nh_apply(int kx, int ky)
         {
             int ii = m.fi + (m.side==1 ? 1 : 0);
             int jj = m.fj + (m.side==3 ? 1 : 0);
-            int c = lij(q,ii,jj);
+            long c = lij(q,ii,jj);
             if((*G.act)[c]<0)
             return;
             int r = (*G.row)[c];
@@ -529,7 +529,7 @@ double sflow_amr::nh_dot(int ka, int kb)
         for(int ii=i0; ii<=i1; ++ii)
         for(int jj=j0; jj<=j1; ++jj)
         {
-            const int c = lij(q,ii,jj);
+            const long c = lij(q,ii,jj);
             if(act[c]>=0)
             s += av[c]*bw[c];
         }
@@ -744,7 +744,7 @@ void sflow_amr::nh_each(F fn)
         for(int ii=i0; ii<=i1; ++ii)
         for(int jj=j0; jj<=j1; ++jj)
         {
-            int c = lij(q,ii,jj);
+            long c = lij(q,ii,jj);
             if((*G.act)[c]>=-1)
             fn(g,G,ii,jj,c);
         }
@@ -772,7 +772,7 @@ void sflow_amr::nh_rows(F fn)
         for(int ii=i0; ii<=i1; ++ii)
         for(int jj=j0; jj<=j1; ++jj)
         {
-            const int c = lij(q,ii,jj);
+            const long c = lij(q,ii,jj);
             if(act[c]>=-1)
             fn(act[c],v,pr,c);
         }
@@ -782,7 +782,7 @@ void sflow_amr::nh_rows(F fn)
 // vector space of reefamr_bicgstab
 void sflow_amr::op_start()
 {
-    nh_rows([&](int a, double **v, double *pr, int c)
+    nh_rows([&](int a, double **v, double *pr, long c)
     {
         double r = (a>=0) ? v[NS][c] - v[NVV][c] : 0.0;
         v[NR][c] = r;
@@ -794,7 +794,7 @@ void sflow_amr::op_start()
 
 void sflow_amr::op_p(double beta, double om)
 {
-    nh_rows([&](int a, double **v, double *pr, int c)
+    nh_rows([&](int a, double **v, double *pr, long c)
     {
         v[NPV][c] = v[NR][c] + beta*(v[NPV][c] - om*v[NVV][c]);
     });
@@ -802,7 +802,7 @@ void sflow_amr::op_p(double beta, double om)
 
 void sflow_amr::op_s(double alp)
 {
-    nh_rows([&](int a, double **v, double *pr, int c)
+    nh_rows([&](int a, double **v, double *pr, long c)
     {
         v[NS][c] = v[NR][c] - alp*v[NVV][c];
     });
@@ -810,7 +810,7 @@ void sflow_amr::op_s(double alp)
 
 void sflow_amr::op_x(double alp, double om)
 {
-    nh_rows([&](int a, double **v, double *pr, int c)
+    nh_rows([&](int a, double **v, double *pr, long c)
     {
         if(a<0)
         return;
@@ -888,7 +888,7 @@ void sflow_amr::nh_core(lexer *p)
     }
 
     // right-hand side into NS (temporarily), q = 0 rows start at 0
-    nh_each([&](int g, nhg &G, int ii, int jj, int c)
+    nh_each([&](int g, nhg &G, int ii, int jj, long c)
     {
         int a = (*G.act)[c];
         nh_vec(g,NS)(ii,jj) = (a>=0) ? G.b->rhsvec.V[(*G.row)[c]] : 0.0;
@@ -910,7 +910,7 @@ void sflow_amr::nh_core(lexer *p)
     p->final_res = bn>0.0 ? rn/bn : 0.0;
 
     // q = 0 rows exactly, then the values around the patches
-    nh_each([&](int g, nhg &G, int ii, int jj, int c)
+    nh_each([&](int g, nhg &G, int ii, int jj, long c)
     {
         if((*G.act)[c]==0)
         nh_vec(g,-1)(ii,jj) = 0.0;

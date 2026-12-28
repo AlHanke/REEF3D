@@ -1209,7 +1209,7 @@ void cfd_amr::cpm_forcing(lexer *pp, double alpha, field &u, field &v, field &w)
     for(int j=0; j<pp->knoy; ++j)
     for(int k=0; k<pp->knoz; ++k)
     {
-        const int c = cijk(pp,i,j,k);
+        const long c = cijk(pp,i,j,k);
         if(pp->flag1[c]>0)
         u.data()[c] = (u.data()[c] + adt*0.5*(Kx[c]+Kx[c+di]))/(1.0 + adt*0.5*(Kc[c]+Kc[c+di]));
     }
@@ -1219,7 +1219,7 @@ void cfd_amr::cpm_forcing(lexer *pp, double alpha, field &u, field &v, field &w)
     for(int j=0; j<pp->knoy-pp->vlast; ++j)
     for(int k=0; k<pp->knoz; ++k)
     {
-        const int c = cijk(pp,i,j,k);
+        const long c = cijk(pp,i,j,k);
         if(pp->flag2[c]>0)
         v.data()[c] = (v.data()[c] + adt*0.5*(Ky[c]+Ky[c+dj]))/(1.0 + adt*0.5*(Kc[c]+Kc[c+dj]));
     }
@@ -1228,7 +1228,7 @@ void cfd_amr::cpm_forcing(lexer *pp, double alpha, field &u, field &v, field &w)
     for(int j=0; j<pp->knoy; ++j)
     for(int k=0; k<pp->knoz-pp->wlast; ++k)
     {
-        const int c = cijk(pp,i,j,k);
+        const long c = cijk(pp,i,j,k);
         if(pp->flag3[c]>0)
         w.data()[c] = (w.data()[c] + adt*0.5*(Kz[c]+Kz[c+1]))/(1.0 + adt*0.5*(Kc[c]+Kc[c+1]));
     }

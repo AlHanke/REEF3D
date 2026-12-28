@@ -57,7 +57,7 @@ inline bool cliff(lexer *p, fdm_nhf *d, int i, int j, double WL)
 
     auto reach = [&](int a, int b)
     {
-        const int q = lij(p,i+a,j+b);
+        const long q = lij(p,i+a,j+b);
         return p->wet[q]==0 && (p->flagslice4[q]<0 || d->bed(i+a,j+b) <= level);
     };
 
@@ -73,7 +73,7 @@ inline bool cliff(lexer *p, fdm_nhf *d, int i, int j, double WL)
 }
 
 // q: a column (slice index) next to a non-hydrostatic one; a dry column of the grid is a wall
-inline bool wall(lexer *p, int q)
+inline bool wall(lexer *p, long q)
 {
     return p->A541>0.0 && p->flagslice4[q]>0 && p->wet[q]==0;
 }
@@ -82,7 +82,7 @@ inline bool wall(lexer *p, int q)
 inline double gradx(lexer *p, double *P, int i, int j, int k)
 {
     const int marge = increment::marge;
-    auto m = [&](int q) { const int n = fijk(p,i+q,j,k); return 0.5*(P[n]+P[n+1]); };
+    auto m = [&](int q) { const long n = fijk(p,i+q,j,k); return 0.5*(P[n]+P[n+1]); };
     auto w = [&](int q) { return wall(p,lij(p,i+q,j)); };
 
     return ((w(1) ? m(0) : m(1)) - (w(-1) ? m(0) : m(-1)))/(p->DXP[IP]+p->DXP[IM1]);
@@ -91,7 +91,7 @@ inline double gradx(lexer *p, double *P, int i, int j, int k)
 inline double grady(lexer *p, double *P, int i, int j, int k)
 {
     const int marge = increment::marge;
-    auto m = [&](int q) { const int n = fijk(p,i,j+q,k); return 0.5*(P[n]+P[n+1]); };
+    auto m = [&](int q) { const long n = fijk(p,i,j+q,k); return 0.5*(P[n]+P[n+1]); };
     auto w = [&](int q) { return wall(p,lij(p,i,j+q)); };
 
     return ((w(1) ? m(0) : m(1)) - (w(-1) ? m(0) : m(-1)))/(p->DYP[JP]+p->DYP[JM1]);
@@ -103,7 +103,7 @@ inline void mirror(lexer *p, int i, int j, double Uc, double Vc, double &U1, dou
     if(p->A541<=0.0)
     return;
 
-    const int q = lij(p,i,j);
+    const long q = lij(p,i,j);
 
     if(wall(p,q-p->jmax)) U1 = -Uc;
     if(wall(p,q+p->jmax)) U2 = -Uc;

@@ -1104,7 +1104,7 @@ void sflow_amr::tag(int l, vector<unsigned char> &M)
     if(l==0 && shore>0)
     corner_halo0(3,4,7450,h0,[&](int ii, int jj, double *v)
     {
-        const int c = lij(p0,ii,jj);
+        const long c = lij(p0,ii,jj);
         v[0] = (p0->flagslice4[c]>=0 && p0->wet[c]==1) ? 1.0 : 0.0;
         v[1] = b0->WL(ii,jj);
         v[2] = b0->U(ii,jj);
@@ -1743,7 +1743,7 @@ void sflow_amr::blocks_ini(lexer *p, ghostcell *pgc)
         for(int ii=pp->imin; ii<pp->imin+pp->imax; ++ii)
         for(int jj=pp->jmin; jj<pp->jmin+pp->jmax; ++jj)
         {
-            const int q = lij(pp,ii,jj);
+            const long q = lij(pp,ii,jj);
             double eta = 0.0;
             for(int qn=0; qn<p->F72; ++qn)
             if(pp->XC2D[q]>=p->F72_xs[qn] && pp->XC2D[q]<p->F72_xe[qn] && pp->YC2D[q]>=p->F72_ys[qn] && pp->YC2D[q]<p->F72_ye[qn])
@@ -1994,7 +1994,7 @@ void sflow_amr::sfc_stage(int l)
         for(int ii=q->imin; ii<q->imin+q->imax; ++ii)
         for(int jj=q->jmin; jj<q->jmin+q->jmax; ++jj)
         {
-            const int k = lij(q,ii,jj);
+            const long k = lij(q,ii,jj);
             if(!std::isnan(D[k]) && q->wet[k]==1)
             b->eta(ii,jj) += D[k];
         }
@@ -2090,7 +2090,7 @@ void sflow_amr::prolong_parent(int g, int ic, int jc, pcent &E)
     auto what = [&](int a, int bb) { return ti ? tv(3,pb->WH,a,bb) : WHp(a,bb); };
     auto wetat = [&](int a, int bb, double wlc)
     {
-        const int k = lij(q,a,bb);
+        const long k = lij(q,a,bb);
         if(!ti || tint==1.0)
         return q->wet[k];
         if(tint==0.0)
@@ -2480,7 +2480,7 @@ void sflow_amr::fill_plan(sflow_amr_patch &c)
             continue;
         }
         gh G = grid(f.g);
-        const int sq = lij(G.q,f.si,f.sj), dq = lij(pp,f.di,f.dj);
+        const long sq = lij(G.q,f.si,f.sj), dq = lij(pp,f.di,f.dj);
         if(!c.fcopy.empty())
         {
             sflow_amr_patch::frun &r = c.fcopy.back();
@@ -2490,7 +2490,7 @@ void sflow_amr::fill_plan(sflow_amr_patch &c)
                 continue;
             }
         }
-        c.fcopy.push_back(sflow_amr_patch::frun{f.g,sq,dq,1});
+        c.fcopy.push_back(sflow_amr_patch::frun{f.g,int(sq),int(dq),1});
     }
 }
 
@@ -3272,7 +3272,7 @@ void sflow_amr::hll_hook(lexer *p, fdm2D *b, int ipol, int id)
         // the mass flux of a coarse face that is not between two wet cells: none, as on the patches above
         auto dryface = [&](const reefamr_match &m)
         {
-            const int k1 = lij(p,m.fi,m.fj), k2 = (m.dir==0) ? lij(p,m.fi+1,m.fj) : lij(p,m.fi,m.fj+1);
+            const long k1 = lij(p,m.fi,m.fj), k2 = (m.dir==0) ? lij(p,m.fi+1,m.fj) : lij(p,m.fi,m.fj+1);
             if(p->wet[k1]==1 && p->wet[k2]==1)
             return;
             if(m.dir==0)

@@ -189,7 +189,7 @@ void reefamr_sed_slide(R &amr, ghostcell *pgc, reefamr_sedgrids &G, int tag)
         for(int ii=q->imin; ii<q->imin+q->imax; ++ii)
         for(int jj=q->jmin; jj<q->jmin+q->jmax; ++jj)
         {
-            const int c = lij(q,ii,jj);
+            const long c = lij(q,ii,jj);
             const int v = int((*D[t])(ii,jj));
             if(G.S[t]->s->DFBED[c]!=v)
             {

@@ -216,7 +216,7 @@ int reini_fsm(lexer *p, fdm *a, ghostcell *pgc, field &f)
             }
         }
 
-        const int q = cijk(p,i,j,k);
+        const long q = cijk(p,i,j,k);
         d2[q] = d0*d0;
         frozen[q] = 1;
         cx.data()[q] = fp[0];
@@ -269,7 +269,7 @@ int reini_fsm(lexer *p, fdm *a, ghostcell *pgc, field &f)
                     {
                     k = rk ? p->knoz-1-kk : kk;
 
-                    const int q = cijk(p,i,j,k);
+                    const long q = cijk(p,i,j,k);
 
                     if(m.data()[q]<0.5 || frozen[q])
                     continue;
@@ -336,7 +336,7 @@ int reini_fsm(lexer *p, fdm *a, ghostcell *pgc, field &f)
     // ------------------------------------------------------------
     LOOP
     {
-        const int q = cijk(p,i,j,k);
+        const long q = cijk(p,i,j,k);
 
         if(m.data()[q]>0.5 && d2[q]<0.5*nofoot)
         f(i,j,k) = (f(i,j,k)>=0.0 ? 1.0 : -1.0)*sqrt(d2[q]);

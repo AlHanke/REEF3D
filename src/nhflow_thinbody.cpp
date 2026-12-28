@@ -410,7 +410,7 @@ void nhflow_thinbody::update_etaL(lexer *p, fdm_nhf *d, int iter)
             
             auto add = [&](int ii, int jj, double dl)
             {
-                const int qq = lij(p,ii,jj);
+                const long qq = lij(p,ii,jj);
                 
                 if(p->wet[qq]==0)
                 return;
@@ -1921,9 +1921,9 @@ void nhflow_thinbody::projection_rhs_cut(lexer *p, fdm_nhf *d, double *U, double
                 const double cx = 2.0/((p->DXP[IP]+p->DXP[IM1])*adt);
                 const double cy = 2.0/((p->DYP[JP]+p->DYP[JM1])*adt);
                 
-                const int q  = cijk(p,i,j,kk);
-                const int qe = cijk(p,i+1,j,kk);
-                const int qw = cijk(p,i-1,j,kk);
+                const long q  = cijk(p,i,j,kk);
+                const long qe = cijk(p,i+1,j,kk);
+                const long qw = cijk(p,i-1,j,kk);
                 
                 const double ae = c==0 ? axl[q]  : axh[q];
                 const double aw = c==0 ? axl[qw] : axh[qw];
@@ -1933,8 +1933,8 @@ void nhflow_thinbody::projection_rhs_cut(lexer *p, fdm_nhf *d, double *U, double
                 
                 if(p->j_dir==1)
                 {
-                const int qn = cijk(p,i,j+1,kk);
-                const int qs = cijk(p,i,j-1,kk);
+                const long qn = cijk(p,i,j+1,kk);
+                const long qs = cijk(p,i,j-1,kk);
                 
                 const double an = c==0 ? ayl[q]  : ayh[q];
                 const double as = c==0 ? ayl[qs] : ayh[qs];

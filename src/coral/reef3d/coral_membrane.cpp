@@ -1042,7 +1042,7 @@ void coral_membrane::floor_geometry(lexer *p)
             if(l1<-1.0e-10 || l2<-1.0e-10 || l1+l2>1.0+1.0e-10)
             continue;
             
-            const int q = lij(p,i,j);
+            const long q = lij(p,i,j);
             zf_[q] = a(2) + l1*(b(2)-a(2)) + l2*(e(2)-a(2));
             
             // slope of the triangle plane: dl1/dx = (e1-a1)/det, dl1/dy = -(e0-a0)/det, dl2/dx = -(b1-a1)/det, dl2/dy = (b0-a0)/det

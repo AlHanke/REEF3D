@@ -155,7 +155,7 @@ void nhflow_amr::tc_pack(int g, int n, double *v)
     v[3] = (p0->A550==1) ? d->vb(ii,jj) : 0.0;
     for(int k=0; k<K; ++k)
     {
-        const int c = cijk(q,ii,jj,k);
+        const long c = cijk(q,ii,jj,k);
         v[4+k] = d->U[c];
         v[4+K+k] = d->V[c];
         v[4+2*K+k] = d->W[c];
@@ -179,7 +179,7 @@ void nhflow_amr::tc_unpack(int g, int n, const double *v)
     d->vb(ii,jj) = v[3];
     for(int k=0; k<K; ++k)
     {
-        const int c = cijk(q,ii,jj,k);
+        const long c = cijk(q,ii,jj,k);
         d->U[c] = v[4+k];
         d->V[c] = v[4+K+k];
         d->W[c] = v[4+2*K+k];
@@ -852,7 +852,7 @@ void nhflow_amr::sub_press_level(lexer *p, ghostcell *pgc, int l, int k, int s)
             for(const reefamr_fill &f : c->fill)
             for(int kk=0; kk<=pp->knoz; ++kk)
             {
-                const int q = fijk(pp,f.di,f.dj,kk);
+                const long q = fijk(pp,f.di,f.dj,kk);
                 c->ptgt[q] -= c->d->P[q];
             }
         }
@@ -1004,7 +1004,7 @@ void nhflow_amr::sub_reflux(int l)
 
             for(int k=0; k<K; ++k)
             {
-                const int c = cijk(q,ii,jj,k);
+                const long c = cijk(q,ii,jj,k);
                 d->UH[c] += f*dlt[k];
                 d->VH[c] += f*dlt[K+k];
                 d->WH[c] += f*dlt[2*K+k];
@@ -1013,7 +1013,7 @@ void nhflow_amr::sub_reflux(int l)
             // the pressure: the coarse face pressure is the mean of the outside and the covered cell, so the covered
             // cell's pressure in the gradient of the outside cell changes by twice the difference of the summed face
             // pressures (pdl); the gradient as nhflow_pjm_corr (Cartesian) and nhflow_curv::pgrad_layer
-            const int n2 = lij(q,ii,jj);
+            const long n2 = lij(q,ii,jj);
             if(pr && q->wet[n2]==1 && q->deep[n2]==1)
             for(int k=0; k<K; ++k)
             {
@@ -1027,7 +1027,7 @@ void nhflow_amr::sub_reflux(int l)
                 else
                 gy = (s2==2 ? dp : -dp)/(q->DYP[jj+marge]+q->DYP[jj-1+marge]);
 
-                const int c = cijk(q,ii,jj,k);
+                const long c = cijk(q,ii,jj,k);
                 d->UH[c] -= d->WL(ii,jj)/p0->W1*gx;
                 d->VH[c] -= d->WL(ii,jj)/p0->W1*gy;
             }
@@ -1038,7 +1038,7 @@ void nhflow_amr::sub_reflux(int l)
             d->eta(ii,jj) = wl - d->depth(ii,jj);
             for(int k=0; k<K; ++k)
             {
-                const int c = cijk(q,ii,jj,k);
+                const long c = cijk(q,ii,jj,k);
                 d->U[c] = d->UH[c]/wlvl;
                 d->V[c] = d->VH[c]/wlvl;
                 d->W[c] = d->WH[c]/wlvl;

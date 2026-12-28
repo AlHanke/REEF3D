@@ -210,8 +210,8 @@ public:
     // relaxation of a patch (cfd_amr::patch_relax_phi, before amr_ls_finish), and whether the relaxation
     // zones, the boundary values or the solids changed H(phi) of cell q of this grid in the last step
     void lvc_pre_relax(lexer*, field&);
-    bool lvc_changed(int q) const { return q<(int)lvc_r0.size() && q<(int)lvc_r1.size() && fabs(lvc_r1[q]-lvc_r0[q])>1.0e-12; }
-    double lvc_dr(int q) const { return (q<(int)lvc_r0.size() && q<(int)lvc_r1.size()) ? lvc_r1[q]-lvc_r0[q] : 0.0; }
+    bool lvc_changed(long q) const { return q<(int)lvc_r0.size() && q<(int)lvc_r1.size() && fabs(lvc_r1[q]-lvc_r0[q])>1.0e-12; }
+    double lvc_dr(long q) const { return (q<(int)lvc_r0.size() && q<(int)lvc_r1.size()) ? lvc_r1[q]-lvc_r0[q] : 0.0; }
 
 private:
     enum {SSP=0, LOWSTORAGE=1};

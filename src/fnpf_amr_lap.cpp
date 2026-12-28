@@ -193,7 +193,7 @@ void fnpf_amr::lap_rows()
 
             for(int kk=0; kk<q->knoz; ++kk)
             {
-                const int qq = fijk(q,ii,jj,kk);
+                const long qq = fijk(q,ii,jj,kk);
                 const int r = row[qq];
                 if(r<0)
                 continue;
@@ -562,7 +562,7 @@ void fnpf_amr::lap_apply(int kx, int ky, bool d1)
         if(!M.xcol.empty() && !L.leaf.empty())
         for(const matrix_diag::colcoupling &X : M.xcol)
         {
-            const int qq = fijk(q,X.i,X.j,X.k);
+            const long qq = fijk(q,X.i,X.j,X.k);
             if(L.leaf[qq])
             y[qq] += X.v*x[fijk(q,X.i,X.j,X.kc)];
         }
@@ -687,7 +687,7 @@ void fnpf_amr::lap_local(int id, int kr, int kz)
         if(L.act[lq]==0)
         continue;
 
-        const int qq = fijk(pp,ii,jj,kk);
+        const long qq = fijk(pp,ii,jj,kk);
         const int rw = c->row[qq];
         const double az = M.p[rw]*z[qq] + M.n[rw]*z[qq+sI] + M.s[rw]*z[qq-sI] + M.w[rw]*z[qq+sJ] + M.e[rw]*z[qq-sJ]
                         + M.t[rw]*z[qq+1] + M.b[rw]*z[qq-1];
@@ -752,7 +752,7 @@ void fnpf_amr::lap_prec(int kr, int kz)
         // (the columns jj of one ii are contiguous: one fill per ii)
         for(int ii=EXT-1; ii<=EXT+P[g]->nx; ++ii)
         {
-            const int a = fijk(q,ii,EY-1,q->kmin);
+            const long a = fijk(q,ii,EY-1,q->kmin);
             std::fill(z+a,z+a+(P[g]->ny+2)*q->kmaxF,0.0);
         }
 
@@ -800,7 +800,7 @@ void fnpf_amr::lap_prec(int kr, int kz)
         if(sy==0)
         for(int ii=q->imin; ii<q->imin+q->imax; ++ii)
         {
-            const int a = fijk(q,ii,EY-1,q->kmin);
+            const long a = fijk(q,ii,EY-1,q->kmin);
             std::copy(lvec(id,kz)+a,lvec(id,kz)+a+(P[id]->ny+2)*q->kmaxF,lvec(id,NPRE)+a);
         }
         else
@@ -856,8 +856,8 @@ void fnpf_amr::lap_prec(int kr, int kz)
             if(sy==0)
             for(int ii=q->imin; ii<q->imin+q->imax; ++ii)
             {
-                const int a = fijk(q,ii,EY-1,q->kmin), n = (P[id]->ny+2)*q->kmaxF;
-                for(int m=a; m<a+n; ++m)
+                const long a = fijk(q,ii,EY-1,q->kmin), n = (P[id]->ny+2)*q->kmaxF;
+                for(long m=a; m<a+n; ++m)
                 d[m] = z[m] - d[m];
             }
             else
@@ -890,7 +890,7 @@ void fnpf_amr::lap_prec(int kr, int kz)
             for(int jj=EY; jj<EY+c->ny; ++jj)
             for(int kk=0; kk<=pp->knoz; ++kk)
             {
-                const int qq = fijk(pp,ii,jj,kk);
+                const long qq = fijk(pp,ii,jj,kk);
                 z[qq] += t[qq];
             }
         }

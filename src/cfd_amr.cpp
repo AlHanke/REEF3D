@@ -138,7 +138,7 @@ public:
         for(int j=0; j<p->knoy-vl; ++j)
         for(int k=0; k<p->knoz-wl; ++k)
         {
-            const int q = cijk(p,i,j,k);
+            const long q = cijk(p,i,j,k);
             if(flag[q]<=0)
             continue;
             if(ed!=nullptr && !std::isnan((*ed)[q]))
@@ -1189,7 +1189,7 @@ cfd_amr::cfill_plan& cfd_amr::cfp_get(int l, bool sib, int maxdepth)
         {
             if(f.kind==3 || f.depth>maxdepth || (sib && f.kind==1))
             continue;
-            const int d = cijk(q,f.d[0],f.d[1],f.d[2]);
+            const long d = cijk(q,f.d[0],f.d[1],f.d[2]);
             if(f.kind==2)
             {
                 C.rg.push_back(gslot(id));
@@ -1757,7 +1757,7 @@ void cfd_amr::timestep(lexer *p, fdm *a, ghostcell *pgc)
         for(int j=-jl; j<pp->knoy+jl; ++j)
         for(int k=-1; k<=pp->knoz; ++k)
         {
-            const int q = cijk(pp,i,j,k);
+            const long q = cijk(pp,i,j,k);
             const double au = (pp->flag1[q]>0) ? fabs(fa->u(i,j,k)) : 0.0;
             const double av = (pp->flag2[q]>0) ? fabs(fa->v(i,j,k)) : 0.0;
             const double aw = (pp->flag3[q]>0) ? fabs(fa->w(i,j,k)) : 0.0;

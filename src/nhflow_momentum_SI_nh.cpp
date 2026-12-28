@@ -200,7 +200,7 @@ void nhflow_momentum_SI::nh_begin(lexer *p, fdm_nhf *d, ghostcell *pgc)
     for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
     for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
     {
-    const int q=lij(p,ii,jj);
+    const long q=lij(p,ii,jj);
     tS(ii,jj) = (p->flagslice4[q]>0 && p->wet[q]==1 && p->deep[q]==1) ? 1.0 : 0.0;
     }
 
@@ -1498,7 +1498,7 @@ void nhflow_momentum_SI::nh_solve_mg(lexer *p, fdm_nhf *d, ghostcell *pgc, const
     nh_dfaces(p,d,pgc);
     nh_assemble_col(p,[&](int ii, int jj, const double *A)
     {
-        const int qq = lij(p,ii,jj);
+        const long qq = lij(p,ii,jj);
         M.set_column(ii,jj,nc==5 ? 5 : 3,A,1,nAct[qq] ? rs : 1.0);
     });
     }
@@ -2033,7 +2033,7 @@ void nhflow_momentum_SI::nh_region(lexer *p, ghostcell *pgc)
     for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
     for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
     {
-        const int q = lij(p,ii,jj);
+        const long q = lij(p,ii,jj);
         const double x = p->geo_curv==1 ? p->XC2D[q] : p->XP[ii+mg];
         const double y = p->geo_curv==1 ? p->YC2D[q] : p->YP[jj+mg];
 
@@ -2146,7 +2146,7 @@ void nhflow_momentum_SI::nh_mb_assemble(lexer *p, fdm_nhf *d, ghostcell *pgc, MP
         if(!own[(size_t)ii*ny + jj])
         return;
 
-        const int qq = lij(p,ii,jj);
+        const long qq = lij(p,ii,jj);
         M.set_column(ii,jj,nd,A,1,nAct[qq] ? rs : 1.0);
 
         if(nhmgs && ii>=sub[0] && ii<sub[0]+sub[2] && jj>=sub[1] && jj<sub[1]+sub[3])

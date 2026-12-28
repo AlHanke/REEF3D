@@ -635,7 +635,7 @@ void sflow_amr::ship_fields_curv(sflow_amr_patch &c, bool withpress)
                 for(int ii=i0; ii<i1; ++ii)
                 for(int jj=j0; jj<j1; ++jj)
                 {
-                    const int c = lij(pp,ii,jj);
+                    const long c = lij(pp,ii,jj);
                     const double xc = pp->XC2D[c], yc = pp->YC2D[c];
 
                     // parity: the segment crosses the ray from the centre in +x (half-open in y)
@@ -657,7 +657,7 @@ void sflow_amr::ship_fields_curv(sflow_amr_patch &c, bool withpress)
             for(int ii=i0; ii<i1; ++ii)
             for(int jj=j0; jj<j1; ++jj)
             {
-                const int c = lij(pp,ii,jj);
+                const long c = lij(pp,ii,jj);
                 const double v = (par[c]%2==1) ? -dist[c] : dist[c];
                 bp->fs(ii,jj) = MIN(bp->fs(ii,jj), v);
             }
@@ -1005,7 +1005,7 @@ void sflow_amr::ship_parts(ghostcell *pgc, bool level)
         for(i=q.i0; i<q.i1; ++i)
         for(j=q.j0; j<q.j1; ++j)
         {
-            const int k = lij(pp,i,j);
+            const long k = lij(pp,i,j);
 
             if(m>0)
             shhb[m-1][k] = SP(lev[0][m-1])->pship->Hsolid(pp,q.b->fs);

@@ -76,7 +76,7 @@ inline void nhflow_turb_solid(lexer *p, fdm_nhf *d, int i, int j, int k, int *w)
 
     auto land = [&](int a, int b)
     {
-        const int q = lij(p,i+a,j+b);
+        const long q = lij(p,i+a,j+b);
         return deep && p->flagslice4[q]>0 && p->wet[q]==0 && d->bed(i+a,j+b) > level;
     };
 

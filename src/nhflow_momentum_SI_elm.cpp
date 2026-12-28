@@ -101,7 +101,7 @@ bool nhflow_momentum_SI::elm_fluid(lexer *p, int ii, int jj)
     if(p->j_dir==1 && (jj<p->jmin+1 || jj>p->jmin+p->jmax-2))
     return false;
 
-    const int q = lij(p,ii,jj);
+    const long q = lij(p,ii,jj);
 
     return p->flagslice4[q]>0 && p->wet[q]==1 && WL0(ii,jj)>p->A544;
 }
@@ -141,7 +141,7 @@ void nhflow_momentum_SI::elm_departure(lexer *p, fdm_nhf *d)
 
         else if((f1 || f2) && obf.count(fkey(dir,a,b))>0)
         {
-        const int q = f1 ? cijk(p,a,b,c) : cijk(p,a2,b2,c);
+        const long q = f1 ? cijk(p,a,b,c) : cijk(p,a2,b2,c);
         u = d->U[q];
         v = d->V[q];
         }
@@ -278,7 +278,7 @@ void nhflow_momentum_SI::elm_departure(lexer *p, fdm_nhf *d)
             if(wh<=0.0 || !elm_fluid(p,ni,nj))
             continue;
 
-            const int q = cijk(p,ni,nj,ck);
+            const long q = cijk(p,ni,nj,ck);
             su += wh*d->U[q];
             sv += wh*d->V[q];
             sw += wh*d->W[q];
@@ -294,7 +294,7 @@ void nhflow_momentum_SI::elm_departure(lexer *p, fdm_nhf *d)
 
         else
         {
-        const int q = cijk(p,ci,cj,ck);
+        const long q = cijk(p,ci,cj,ck);
         ud = d->U[q];
         vd = d->V[q];
         wd = d->W[q];

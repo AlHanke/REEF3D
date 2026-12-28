@@ -1209,7 +1209,7 @@ void fnpf_6DOF::close_pockets(fnpf_6DOF_grid &G, double *FBF)
     lexer *p = G.p;
     const int MAXP = 64;
     auto inside = [&](int ii, int jj, int kk) {return ii>=0 && ii<p->knox && jj>=0 && jj<p->knoy && kk>=0 && kk<=p->knoz;};
-    auto fluid = [&](int q) {return p->flag7[q]>0 && FBF[q]<0.5;};
+    auto fluid = [&](long q) {return p->flag7[q]>0 && FBF[q]<0.5;};
     
     const int di[6] = {-1,1,0,0,0,0}, dj[6] = {0,0,-1,1,0,0}, dk[6] = {0,0,0,0,-1,1};
     const int nn = (p->j_dir==1) ? 6 : 4;
@@ -1235,7 +1235,7 @@ void fnpf_6DOF::close_pockets(fnpf_6DOF_grid &G, double *FBF)
     if(bm==nullptr || bm[lij(p,ii,jj)]<=band_geo+1)
     for(int kk=0; kk<p->knoz; ++kk)
     {
-        const int q0 = fijk(p,ii,jj,kk);
+        const long q0 = fijk(p,ii,jj,kk);
         if(!fluid(q0) || seen[q0]==open_mark)
         continue;
         
@@ -1266,7 +1266,7 @@ void fnpf_6DOF::close_pockets(fnpf_6DOF_grid &G, double *FBF)
                 const int d = (p->j_dir==1) ? m : ndir[m];
                 const int a=a0+di[d], b=b0+dj[d], e=e0+dk[d];
                 if(!inside(a,b,e)) {if(e>=0) open=true; continue;}
-                const int q = fijk(p,a,b,e);
+                const long q = fijk(p,a,b,e);
                 if(!fluid(q) || seen[q]==mark) continue;
                 if(seen[q]==open_mark) {open=true; break;}
                 seen[q] = mark;

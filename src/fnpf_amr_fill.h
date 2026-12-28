@@ -128,7 +128,7 @@ inline bool fnpf_amr::rcubic(lexer *pp, int i0, int j0)
     for(int a=-1; a<=2; ++a)
     for(int b=b0; b<=b1; ++b)
     {
-    const int n = lij(pp,i0+a,j0+b);
+    const long n = lij(pp,i0+a,j0+b);
     if(pp->flagslice4[n]<0 || (wfill && pp->wet[n]==0))
     return false;
     }
@@ -237,7 +237,7 @@ inline void fnpf_amr::restrict_col(SEL sel)
                      for(int K=0; K<=knc; ++K)
                      {
                          const int kf = fz*K;
-                         const int n0 = fijk(pp,i0,j0,kf);
+                         const long n0 = fijk(pp,i0,j0,kf);
                          if(nw==0.0)
                          v[K] = std::numeric_limits<double>::quiet_NaN();
                          else if(hi)

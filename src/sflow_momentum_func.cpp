@@ -1330,7 +1330,7 @@ void sflow_momentum_func::spiral_source(lexer *p, fdm2D *b, ghostcell *pgc, slic
     spiral_intensity(p,b,pgc,WL);
 
     const double g = fabs(p->W22), kappa = 0.4;
-    auto open = [&](int a, int c) { const int q = lij(p,a,c); return p->flagslice4[q]>0 && p->wet[q]==1; };
+    auto open = [&](int a, int c) { const long q = lij(p,a,c); return p->flagslice4[q]>0 && p->wet[q]==1; };
 
     // the dispersion tensor of the cells and their first ghost layer (xx, xy, yy), once per stage: the x-component
     // computes it, the y-component uses it
@@ -1343,7 +1343,7 @@ void sflow_momentum_func::spiral_source(lexer *p, fdm2D *b, ghostcell *pgc, slic
         for(int a=-1; a<p->knox+1; ++a)
         for(int c=-1; c<p->knoy+1; ++c)
         {
-            const int q = lij(p,a,c);
+            const long q = lij(p,a,c);
             double mxx=0.0, mxy=0.0, myy=0.0;
             const double u = b->U(a,c), v = b->V(a,c), h = WL(a,c);
             const double U = sqrt(u*u + v*v);
@@ -1372,7 +1372,7 @@ void sflow_momentum_func::spiral_source(lexer *p, fdm2D *b, ghostcell *pgc, slic
         const int a2 = a + (dir==1?1:0), c2 = c + (dir==2?1:0);
         if(!open(a,c) || !open(a2,c2))
         return 0.0;
-        const int q1 = lij(p,a,c), q2 = lij(p,a2,c2);
+        const long q1 = lij(p,a,c), q2 = lij(p,a2,c2);
         const double mxx = 0.5*(spm[3*q1] + spm[3*q2]), mxy = 0.5*(spm[3*q1+1] + spm[3*q2+1]), myy = 0.5*(spm[3*q1+2] + spm[3*q2+2]);
         return (comp==0) ? mxx*nx + mxy*ny : mxy*nx + myy*ny;
     };
@@ -1419,7 +1419,7 @@ void sflow_momentum_func::spiral_source(lexer *p, fdm2D *b, ghostcell *pgc, slic
 void sflow_momentum_func::spiral_intensity(lexer *p, fdm2D *b, ghostcell *pgc, slice &WL)
 {
     const double g = fabs(p->W22), kappa = 0.4;
-    auto fluid = [&](int a, int d) { const int q=lij(p,a,d); return p->flagslice4[q]>0 && p->wet[q]==1; };
+    auto fluid = [&](int a, int d) { const long q=lij(p,a,d); return p->flagslice4[q]>0 && p->wet[q]==1; };
 
     auto cgrad = [&](slice &f, int a, int d, double &gx, double &gy)
     {
@@ -1445,7 +1445,7 @@ void sflow_momentum_func::spiral_intensity(lexer *p, fdm2D *b, ghostcell *pgc, s
     for(int a=-1; a<p->knox+1; ++a)
     for(int d=-1; d<p->knoy+1; ++d)
     {
-        const int q = lij(p,a,d);
+        const long q = lij(p,a,d);
         spie[q] = 0.0;
 
         if(!fluid(a,d) || p->j_dir==0)
@@ -1486,7 +1486,7 @@ void sflow_momentum_func::spiral_intensity(lexer *p, fdm2D *b, ghostcell *pgc, s
 
     SLICELOOP4
     {
-        const int q = lij(p,i,j);
+        const long q = lij(p,i,j);
         spcx[q] = spcy[q] = 0.0;
 
         if(!fluid(i,j))
@@ -1538,7 +1538,7 @@ void sflow_momentum_func::spiral_intensity(lexer *p, fdm2D *b, ghostcell *pgc, s
         {
             i = fwd ? ii : p->knox-1-ii;
             j = fwd ? jj : p->knoy-1-jj;
-            const int q = lij(p,i,j);
+            const long q = lij(p,i,j);
 
             if(!fluid(i,j))
             continue;

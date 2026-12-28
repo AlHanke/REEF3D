@@ -220,7 +220,7 @@ void nhflow_amr::diff_solve(lexer *p, ghostcell *pgc, int s)
             }
             for(int kk=0; kk<q->knoz; ++kk)
             {
-                const int qq = cijk(q,ii,jj,kk);
+                const long qq = cijk(q,ii,jj,kk);
                 if(q->flag4[qq]<=0)
                 continue;
                 D.aq.push_back(qq);
@@ -512,7 +512,7 @@ void nhflow_amr::df_sync(int k)
                          stg C = stage_in(f.g,df_stage);
                          dstencil st;
                          st.nw = 0;
-                         const int n0 = cijk(q,f.si,f.sj,0);
+                         const long n0 = cijk(q,f.si,f.sj,0);
                          const int sI = q->jmax*q->kmax, sJ = q->kmax;
                          for(int di=-2; di<=2; ++di)
                          for(int dj=-2; dj<=2; ++dj)
@@ -1077,14 +1077,14 @@ double nhflow_amr::df_fine(int id, int side, int r, int K, int k, int kx)
         else if(side==2) { ii = EXT+rr;        jj = EY; }
         else             { ii = EXT+rr;        jj = EY+c->ny-1; }
 
-        const int n2 = lij(pp,ii,jj);
+        const long n2 = lij(pp,ii,jj);
         if(pp->wet[n2]!=1)
         continue;
         const double area = (pp->geo_curv==1) ? pp->AREA2D[n2] : pp->DXN[ii+marge]*pp->DYN[jj+marge];
 
         for(int kf=fz*k; kf<fz*k+fz; ++kf)
         {
-            const int qq = cijk(pp,ii,jj,kf);
+            const long qq = cijk(pp,ii,jj,kf);
             const int rw = D.row[qq];
             if(rw<0)
             continue;
@@ -1150,13 +1150,13 @@ void nhflow_amr::df_fix(int kx, int ky, double sg)
             // the leaf cell outside the patch and the direction to the covered cell
             const int ii = m.fi + (m.side==1 ? 1 : 0);
             const int jj = m.fj + (m.side==3 ? 1 : 0);
-            const int n2 = lij(q,ii,jj);
+            const long n2 = lij(q,ii,jj);
             if(q->wet[n2]!=1)
             return;
             const double area = (q->geo_curv==1) ? q->AREA2D[n2] : q->DXN[ii+marge]*q->DYN[jj+marge];
             for(int k=0; k<K; ++k)
             {
-                const int qq = cijk(q,ii,jj,k);
+                const long qq = cijk(q,ii,jj,k);
                 const int rw = D.row[qq];
                 if(rw<0)
                 continue;

@@ -50,7 +50,7 @@ void nhflow_n2(lexer *p, fdm_nhf *d, double *N2)
 
         for(int k=0; k<K; ++k)
         {
-            const int c = cijk(p,a,b,k);
+            const long c = cijk(p,a,b,k);
             const double S = d->SALT!=nullptr ? d->SALT[c] : p->A621_s0;
             const double T = d->TEMP!=nullptr ? d->TEMP[c] : p->A621_t0;
             r[k] = nhflow_momentum_SI::eos(p,S,T);

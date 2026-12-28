@@ -177,7 +177,7 @@ bool nhflow_amr::turb_composite0(lexer *p, fdm_nhf *d, ghostcell *pgc, nhflow_sc
             const bool box = (ii>=i0 && ii<=i1 && jj>=j0 && jj<=j1) && !(g<0 && ring0(ii,jj));
             for(int kk=0; kk<q->knoz; ++kk)
             {
-                const int qq = cijk(q,ii,jj,kk);
+                const long qq = cijk(q,ii,jj,kk);
                 if(q->flag4[qq]<=0)
                 continue;
                 D.aq.push_back(qq);
@@ -391,7 +391,7 @@ void nhflow_amr::turb_fill(ghostcell *pgc, int l)
                  if(f.kind==1)
                  {
                      lexer *q = glex(f.g);
-                     auto ok = [&](int a, int b) { const int n = lij(q,a,b); return q->flagslice4[n]>0 && q->wet[n]==1; };
+                     auto ok = [&](int a, int b) { const long n = lij(q,a,b); return q->flagslice4[n]>0 && q->wet[n]==1; };
                      const bool ex = ok(f.si+1,f.sj) && ok(f.si-1,f.sj);
                      const bool ey = ok(f.si,f.sj+1) && ok(f.si,f.sj-1);
                      for(int m=0; m<NTF; ++m)
@@ -526,7 +526,7 @@ void nhflow_amr::turb_regrid(ghostcell *pgc, int l, vector<reefamr_patch*> &oldP
                   [&](const reefamr_block &B, int key, double *v)
                   {
                       lexer *q = glex(B.g);
-                      auto ok = [&](int a, int b) { const int n = lij(q,a,b); return q->flagslice4[n]>0 && q->wet[n]==1; };
+                      auto ok = [&](int a, int b) { const long n = lij(q,a,b); return q->flagslice4[n]>0 && q->wet[n]==1; };
                       const bool ex = ok(B.ic+1,B.jc) && ok(B.ic-1,B.jc);
                       const bool ey = ok(B.ic,B.jc+1) && ok(B.ic,B.jc-1);
                       vector<double> uc(Kc);

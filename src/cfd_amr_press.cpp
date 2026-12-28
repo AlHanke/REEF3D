@@ -349,7 +349,7 @@ void cfd_amr::pr_setup()
         for(int j=0; j<q->knoy; ++j)
         for(int k=0; k<q->knoz; ++k)
         {
-            const int qq = cijk(q,i,j,k);
+            const long qq = cijk(q,i,j,k);
             if(row[qq]<0)
             continue;
             const int I[3] = {i+og[0],j+og[1],k+og[2]};
@@ -415,7 +415,7 @@ void cfd_amr::pr_setup()
         for(int j=0; j<pp->knoy; ++j)
         for(int k=0; k<pp->knoz; ++k)
         {
-            const int qf = cijk(pp,i,j,k);
+            const long qf = cijk(pp,i,j,k);
             if(c->row[qf]<0)
             continue;
 
@@ -428,7 +428,7 @@ void cfd_amr::pr_setup()
                 {
                     int mi[3] = {i,j,k};
                     mi[d] += dir;
-                    const int qm = cijk(pp,mi[0],mi[1],mi[2]);
+                    const long qm = cijk(pp,mi[0],mi[1],mi[2]);
                     if(c->mkind[qm]!=1 || pp->flag4[qm]<=0)
                     continue;
 
@@ -834,7 +834,7 @@ void cfd_amr::pr_level_mg_setup()
                         for(int d=0; d<3; ++d)
                         if((q[d]<0 || q[d]>=nn[d]) && (rr[d]!=2 || pr_wrap(id,d) || M.wrap[d]))
                         skip = true;
-                        const int qq = cijk(pp,i,j,k);
+                        const long qq = cijk(pp,i,j,k);
                         if(skip || c->mkind[qq]!=2 || pp->flag4[qq]<=0)
                         continue;
                         ovc v;
@@ -1152,7 +1152,7 @@ void cfd_amr::pr_level_vcycle(int m, int kr, int kz, int kc)
         for(int j=0; j<pp->knoy; ++j)
         for(int k=0; k<pp->knoz; ++k)
         {
-            const int qq = cijk(pp,i,j,k);
+            const long qq = cijk(pp,i,j,k);
             if(c->row[qq]>=0)
             L.f[L.idx(i+o[0],j+o[1],k+o[2])] = t[qq];
         }
@@ -1177,7 +1177,7 @@ void cfd_amr::pr_level_vcycle(int m, int kr, int kz, int kc)
         for(int j=0; j<pp->knoy; ++j)
         for(int k=0; k<pp->knoz; ++k)
         {
-            const int qq = cijk(pp,i,j,k);
+            const long qq = cijk(pp,i,j,k);
             if(c->row[qq]<0)
             continue;
             const double u = L.u[L.idx(i+o[0],j+o[1],k+o[2])];
@@ -2568,7 +2568,7 @@ void cfd_amr::pr_covered_coef()
         field &phi = gfd(g)->phi;
         int o[3] = {0,0,0};
         o[d] = 1;
-        const int qa = cijk(q,I[0],I[1],I[2]), qb = cijk(q,I[0]+o[0],I[1]+o[1],I[2]+o[2]);
+        const long qa = cijk(q,I[0],I[1],I[2]), qb = cijk(q,I[0]+o[0],I[1]+o[1],I[2]+o[2]);
         const double H = heaviside_face(q,phi,0.5*(phi.data()[qa]+phi.data()[qb]),I[0],I[1],I[2],o[0],o[1],o[2]);
         return rmix(q,H,0.5*(sval(g,qa)+sval(g,qb)));
     };
@@ -3060,7 +3060,7 @@ void cfd_amr::pr_prec(int kr, int kz)
                     for(int e=0; e<rr[2]; ++e)
                     {
                         const int i = Pg[0]*rr[0]+a-c->lo[0], j = Pg[1]*rr[1]+b-c->lo[1], k = Pg[2]*rr[2]+e-c->lo[2];
-                        const int qq = cijk(pp,i,j,k);
+                        const long qq = cijk(pp,i,j,k);
                         if(c->row[qq]<0)
                         continue;
                         // not inside the interface band of the coarser level: there its density is
@@ -3420,7 +3420,7 @@ void cfd_amr::pr_coef_fill(int l)
             for(int j=0; j<pp->knoy; ++j)
             for(int k=0; k<pp->knoz; ++k)
             {
-                const int qq = cijk(pp,i,j,k);
+                const long qq = cijk(pp,i,j,k);
                 const int r = c->row[qq];
                 if(r<0)
                 continue;
@@ -3481,7 +3481,7 @@ void cfd_amr::pr_patch_mg(int id, double dshift)
     {
         if(i<-ol[0] || i>=nx+oh[0] || j<-ol[1] || j>=ny+oh[1] || k<-ol[2] || k>=nz+oh[2] || in(i,j,k))
         return false;
-        const int qq = cijk(pp,i,j,k);
+        const long qq = cijk(pp,i,j,k);
         return (c->mkind[qq]==0 || c->mkind[qq]==2) && pp->flag4[qq]>0;
     };
     // (a direction over which the patch is periodic over itself: no overlap there, the couplings
@@ -3499,7 +3499,7 @@ void cfd_amr::pr_patch_mg(int id, double dshift)
     for(int k=-ol[2]; k<nz+oh[2]; ++k)
     {
         const long q = L.idx(i+ol[0],j+ol[1],k+ol[2]);
-        const int qq = cijk(pp,i,j,k);
+        const long qq = cijk(pp,i,j,k);
         double cc[7];
         if(in(i,j,k))
         {
@@ -3547,7 +3547,7 @@ void cfd_amr::pr_patch_solve(int id, int kt, int kz, int kc)
     for(int j=0; j<pp->knoy; ++j)
     for(int k=0; k<pp->knoz; ++k)
     {
-        const int qq = cijk(pp,i,j,k);
+        const long qq = cijk(pp,i,j,k);
         if(c->row[qq]>=0)
         L.f[L.idx(i+ol[0],j+ol[1],k+ol[2])] = t[qq];
     }
@@ -3559,7 +3559,7 @@ void cfd_amr::pr_patch_solve(int id, int kt, int kz, int kc)
     {
         if(i>=0 && i<pp->knox && j>=0 && j<pp->knoy && k>=0 && k<pp->knoz)
         continue;
-        const int qq = cijk(pp,i,j,k);
+        const long qq = cijk(pp,i,j,k);
         if((c->mkind[qq]==0 || c->mkind[qq]==2) && pp->flag4[qq]>0)
         L.f[L.idx(i+ol[0],j+ol[1],k+ol[2])] = t[qq];
     }
@@ -3570,7 +3570,7 @@ void cfd_amr::pr_patch_solve(int id, int kt, int kz, int kc)
     for(int j=0; j<pp->knoy; ++j)
     for(int k=0; k<pp->knoz; ++k)
     {
-        const int qq = cijk(pp,i,j,k);
+        const long qq = cijk(pp,i,j,k);
         if(c->row[qq]<0)
         continue;
         const double u = L.u[L.idx(i+ol[0],j+ol[1],k+ol[2])];

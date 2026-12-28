@@ -95,8 +95,8 @@ inline bool unknown(lexer *p, int a, int b, int kk)
     if(kk<0 || kk>p->knoz-1)
     return false;
 
-    const int fq = fijk(p,a,b,kk);
-    const int q  = lij(p,a,b);
+    const long fq = fijk(p,a,b,kk);
+    const long q  = lij(p,a,b);
 
     return p->flag7[fq]>0 && p->wet[q]==1 && p->deep[q]==1;
 }

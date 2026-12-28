@@ -323,7 +323,7 @@ double nhflow_tracer_SI::face_value(lexer *p, int mm, int dir, int ii, int jj, i
         if(f.s*T>0.0)
         return bval[mm][(size_t)b*K+kk];
 
-        const int ci = cijk(p,f.i,f.j,kk);
+        const long ci = cijk(p,f.i,f.j,kk);
         return (cx_on && Cx[mm][ci]>-1.0e29) ? Cx[mm][ci] : C[ci];
     }
 
@@ -568,7 +568,7 @@ double nhflow_tracer_SI::prepare_step(lexer *p, fdm_nhf *d, int phase)
 
         for(int kk=0; kk<K; ++kk)
         {
-            const int c = cijk(p,f.i,f.j,kk);
+            const long c = cijk(p,f.i,f.j,kk);
             const bool in = f.s*T[cijk(p,f.fi,f.fj,kk)]>0.0;
 
             // the Thatcher-Harleman state: the step only (the predictor uses it as it is)
@@ -597,7 +597,7 @@ double nhflow_tracer_SI::prepare_step(lexer *p, fdm_nhf *d, int phase)
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     {
-        const int c2 = lij(p,ii,jj);
+        const long c2 = lij(p,ii,jj);
 
         if(p->flagslice4[c2]<0)
         continue;
@@ -679,7 +679,7 @@ void nhflow_tracer_SI::flushed(lexer *p, fdm_nhf *d, int s, int nsub)
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     {
-        const int c2 = lij(p,ii,jj);
+        const long c2 = lij(p,ii,jj);
 
         if(p->flagslice4[c2]<0)
         continue;
@@ -733,7 +733,7 @@ void nhflow_tracer_SI::flushed(lexer *p, fdm_nhf *d, int s, int nsub)
             // flushed: the content mixed with the inflow of the substep
             for(int n=0; n<nt; ++n)
             {
-                const int c = cijk(p,ii,jj,kk);
+                const long c = cijk(p,ii,jj,kk);
                 double num = V*Co[n][c];
 
                 for(int q=0; q<nf; ++q)
@@ -795,7 +795,7 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     {
-        const int c2 = lij(p,ii,jj);
+        const long c2 = lij(p,ii,jj);
 
         if(p->flagslice4[c2]<0)
         continue;
@@ -811,7 +811,7 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
             for(int n=0; n<nt; ++n)
             for(int kk=0; kk<K; ++kk)
             {
-            const int c = cijk(p,ii,jj,kk);
+            const long c = cijk(p,ii,jj,kk);
             if(Cx[n][c]>-1.0e29)
             field(d,n)[c] = Cx[n][c];
             }
@@ -862,7 +862,7 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
 
             for(int kk=0; kk<K; ++kk)
             {
-                const int c = cijk(p,ii,jj,kk);
+                const long c = cijk(p,ii,jj,kk);
                 const double dz = p->DZN[kk+mg];
 
                 // horizontal flux out of the cell (per unit sigma)
@@ -940,7 +940,7 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
                 continue;
 
                 const int ku = w>0.0 ? kk : kk+1, kd = w>0.0 ? kk+1 : kk, kuu = w>0.0 ? kk-1 : kk+2;
-                const int cu_ = cijk(p,ii,jj,ku), cd_ = cijk(p,ii,jj,kd);
+                const long cu_ = cijk(p,ii,jj,ku), cd_ = cijk(p,ii,jj,kd);
 
                 if(Cx[n][cu_]>-1.0e29 || Cx[n][cd_]>-1.0e29)
                 continue;
@@ -980,7 +980,7 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
                 for(int q=0; q<(p->j_dir==1 ? 5 : 3); ++q)
                 if(q==0 || fluid(p,ii+nb[q][0],jj+nb[q][1]))
                 {
-                const int s2 = lij(p,ii+nb[q][0],jj+nb[q][1]);
+                const long s2 = lij(p,ii+nb[q][0],jj+nb[q][1]);
                 lo = fmin(lo,cmn[n][s2]);
                 hi = fmax(hi,cmx[n][s2]);
                 }
@@ -988,7 +988,7 @@ void nhflow_tracer_SI::substep(lexer *p, fdm_nhf *d, int s, int nsub)
 
             for(int kk=0; kk<K; ++kk)
             {
-                const int c = cijk(p,ii,jj,kk);
+                const long c = cijk(p,ii,jj,kk);
                 const double tol = 1.0e-9*(1.0 + fabs(hi) + fabs(lo));
                 double v = cx[kk];
 
@@ -1050,7 +1050,7 @@ void nhflow_tracer_SI::heat(lexer *p, fdm_nhf *d)
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     {
-        const int c2 = lij(p,ii,jj);
+        const long c2 = lij(p,ii,jj);
 
         if(!fluid(p,ii,jj) || p->wet[c2]==0 || d->WL(ii,jj)<=p->A544)
         continue;
@@ -1138,7 +1138,7 @@ void nhflow_tracer_SI::sums(lexer *p, fdm_nhf *d, const std::function<bool(int,i
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     {
-        const int c2 = lij(p,ii,jj);
+        const long c2 = lij(p,ii,jj);
 
         if(p->flagslice4[c2]<0 || !own(ii,jj))
         continue;
@@ -1231,7 +1231,7 @@ void nhflow_tracer_SI::gauge_find(lexer *p, const std::function<bool(int,int)> &
     for(int ii=0; ii<p->knox; ++ii)
     for(int jj=0; jj<p->knoy; ++jj)
     {
-        const int c2 = lij(p,ii,jj);
+        const long c2 = lij(p,ii,jj);
 
         if(p->flagslice4[c2]<0 || !own(ii,jj))
         continue;

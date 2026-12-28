@@ -117,7 +117,7 @@ void seastate_coupling::remote_ini_grids(lexer *p, ghostcell *pgc, const std::ve
         for(int ii=0; ii<q->knox; ++ii)
         for(int jj=0; jj<q->knoy; ++jj)
         {
-        const int s = lij(q,ii,jj);
+        const long s = lij(q,ii,jj);
 
             if(q->flagslice4[s]<=0)
             continue;

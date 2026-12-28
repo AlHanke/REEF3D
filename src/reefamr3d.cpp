@@ -715,7 +715,7 @@ void reefamr3d::fetch_raw(const vector<int> &ids)
         vector<vector<double>> ans;
         exchange(req,2,12,[&](const int *I, double *v)
                  {
-                     const int q = lij(p0,I[0]-org[0],I[1]-org[1]);
+                     const long q = lij(p0,I[0]-org[0],I[1]-org[1]);
                      v[0] = p0->flagslice1[q]; v[1] = p0->flagslice2[q]; v[2] = p0->flagslice4[q];
                      v[3] = p0->wet[q]; v[4] = p0->wet_n[q]; v[5] = p0->deep[q];
                      v[6] = p0->solidbed[q]; v[7] = p0->topobed[q]; v[8] = p0->geobed[q];
@@ -2204,7 +2204,7 @@ void reefamr3d::build_lexer(r3patch &c)
     {
         int L[3];
         below(ii,jj,kk,L);
-        const int q = cijk(pp,ii,jj,kk);
+        const long q = cijk(pp,ii,jj,kk);
         pp->flag4[q] = src ? src->flag4[src->c3(L[0],L[1],L[2])] : p->flag4(L[0],L[1],L[2]);
         pp->flag_solid[q] = 1.0e8;
         pp->flag_topo[q] = 1.0e8;
@@ -2215,7 +2215,7 @@ void reefamr3d::build_lexer(r3patch &c)
     {
         int L[3];
         below(ii,jj,0,L);
-        const int q = lij(pp,ii,jj);
+        const long q = lij(pp,ii,jj);
         if(src)
         {
             const size_t q0 = src->c2(L[0],L[1]);
@@ -2234,7 +2234,7 @@ void reefamr3d::build_lexer(r3patch &c)
             pp->data[q] = 0.0;
             continue;
         }
-        const int q0 = lij(p,L[0],L[1]);
+        const long q0 = lij(p,L[0],L[1]);
         pp->flagslice1[q] = p->flagslice1[q0];
         pp->flagslice2[q] = p->flagslice2[q0];
         pp->flagslice4[q] = p->flagslice4[q0];
@@ -2720,8 +2720,8 @@ void reefamr3d::plans()
                 int I[3] = {c->lo[0]+i,c->lo[1]+j,c->lo[2]+k};
                 wrap0(I);
                 const int r = owner0(I);
-                const int qq = cijk(q,i,j,k);
-                const int e[6] = {id,qq,I[0],I[1],I[2],0};
+                const long qq = cijk(q,i,j,k);
+                const int e[6] = {id,int(qq),I[0],I[1],I[2],0};
                 it[r].insert(it[r].end(),e,e+6);
             }
         }

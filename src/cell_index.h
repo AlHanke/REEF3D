@@ -26,12 +26,12 @@ Architect: Hans Bihs & Alexander Hanke
 #include "lexer.h"
 
 // index of cell (i,j) in the 2D arrays (wet, flagslice4)
-inline int lij(const lexer *q, int ii, int jj) { return (ii-q->imin)*q->jmax + (jj-q->jmin); }
+inline long lij(const lexer *q, int ii, int jj) { return static_cast<long>(ii-q->imin)*q->jmax + (jj-q->jmin); }
 
 // index of cell (i,j,k) in the 3D arrays (wet, flag4)
-inline int cijk(const lexer *q, int ii, int jj, int kk) { return (ii-q->imin)*q->jmax*q->kmax + (jj-q->jmin)*q->kmax + kk-q->kmin; }
+inline long cijk(const lexer *q, int ii, int jj, int kk) { return static_cast<long>(ii-q->imin)*q->jmax*q->kmax + (jj-q->jmin)*q->kmax + kk-q->kmin; }
 
 // index of cell (i,j,k) in the 3D arrays7 (flag7)
-inline int fijk(const lexer *q, int ii, int jj, int kk) { return (ii-q->imin)*q->jmax*q->kmaxF + (jj-q->jmin)*q->kmaxF + kk-q->kmin; }
+inline long fijk(const lexer *q, int ii, int jj, int kk) { return static_cast<long>(ii-q->imin)*q->jmax*q->kmaxF + (jj-q->jmin)*q->kmaxF + kk-q->kmin; }
 
 #endif

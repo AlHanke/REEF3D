@@ -348,7 +348,7 @@ void river_ini::velocity(lexer *p, int ii, int jj, double bed, double &u, double
     // Manning strip velocity along the i-direction of the cell
     const int I = ii+p->origin_i;
     const double d = wl[I] - bed;
-    const int qc = lij(p,ii,jj);
+    const long qc = lij(p,ii,jj);
     const int qw = qc - p->jmax;
 
     u = 0.0;

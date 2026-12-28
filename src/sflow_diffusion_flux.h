@@ -57,7 +57,7 @@ namespace sflow_dflux
 
     inline bool fluid(lexer *p, int a, int c)
     {
-        const int k = lij(p,a,c);
+        const long k = lij(p,a,c);
         return p->flagslice4[k]>0 && p->wet[k]==1;
     }
 
@@ -65,7 +65,7 @@ namespace sflow_dflux
     // towards a ghost cell (wall, open boundary), else mean(nu) min(h)
     inline double hnu(lexer *p, fdm2D *b, slice &WL, int i, int j, int a, int c)
     {
-        const int k = lij(p,a,c);
+        const long k = lij(p,a,c);
         const double hP = WL(i,j)>0.0 ? WL(i,j) : 0.0;
 
         if(p->flagslice4[k]<0)

@@ -86,19 +86,19 @@ void cfd_amr::sh_plans()
     if(!place)
     return;
 
-    auto sidx = [&](int g, const int *I) -> int
+    auto sidx = [&](int g, const int *I) -> long
     {
         const r3patch *c = P[g];
         return cijk(c->pp,I[0]-c->lo[0],I[1]-c->lo[1],I[2]-c->lo[2]);
     };
-    auto push = [&](vector<vector<int>> &it, int r, int g, int q, const int *I, int tag)
+    auto push = [&](vector<vector<int>> &it, int r, int g, long q, const int *I, int tag)
     {
-        const int e[6] = {g,q,I[0],I[1],I[2],tag};
+        const int e[6] = {g,int(q),I[0],I[1],I[2],tag};
         it[r].insert(it[r].end(),e,e+6);
     };
     // a face (the + face of level-0 cell I along d): on the rank of I and on the rank of the cell
     // above (its - face, in the halo there)
-    auto push_face = [&](vector<vector<int>> &it, int g, int q, const int *I, int d)
+    auto push_face = [&](vector<vector<int>> &it, int g, long q, const int *I, int d)
     {
         int J[3] = {I[0],I[1],I[2]};
         J[d] += 1;

@@ -230,7 +230,7 @@ void iowave::nhflow_active_beach(lexer *p, fdm_nhf *d, ghostcell *pgc, double *U
     if(p->gcslout[n][3]!=4 || nhf_active_edge || p->wet[IJ]==0)
     continue;
     
-    const int qf = lij(p,i,j);
+    const long qf = lij(p,i,j);
     const double len = p->LEN1[qf];
     const double nx = len>0.0 ? p->SX1[qf]/len : 1.0, ny = len>0.0 ? p->SY1[qf]/len : 0.0;
     

@@ -614,7 +614,7 @@ void pic_f_amr::velocity(const vfield &src, const vfield &dst, bool walls)
 
                     for(int i=-f.fmarg; i<p->knox+f.fmarg; ++i)
                     for(int j=j0; j<j1; ++j)
-                    for(int n=cijk(p,i,j,-f.fmarg), e=n+p->knoz+2*f.fmarg; n<e; ++n)
+                    for(long n=cijk(p,i,j,-f.fmarg), e=n+p->knoz+2*f.fmarg; n<e; ++n)
                     if(set)
                     M[n] = f.kn1[n] ? 1.0 : 0.0;
                     else

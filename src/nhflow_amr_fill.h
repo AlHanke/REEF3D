@@ -198,7 +198,7 @@ inline void nhflow_amr::rcol_block(reefamr_patch *c, int k, const double *src, i
 
     for(int K=0; K<=Kc; ++K)
     {
-        const int n0 = fijk(pp,i0,j0,fz*K);
+        const long n0 = fijk(pp,i0,j0,fz*K);
         if(hi)
         v[K] = rc4([&](int a, int b) { return src[n0+a*sI+b*sJ]; },sy==0);
         else if(na==4)

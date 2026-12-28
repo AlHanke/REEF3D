@@ -270,7 +270,7 @@ void seastate_fas2::build_lexer(lexer *p, ghostcell *pgc)
     for(int I=pc->imin; I<pc->imin+pc->imax; ++I)
     for(int J=pc->jmin; J<pc->jmin+pc->jmax; ++J)
     {
-    const int q = lij(pc,I,J);
+    const long q = lij(pc,I,J);
     const int f4 = pc->flagslice4[q];
     pc->flagslice1[q] = f4;
     pc->flagslice2[q] = f4;

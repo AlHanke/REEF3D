@@ -39,7 +39,7 @@ inline void nhflow_por_ghost(lexer *p, fdm_nhf *d)
     for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
     for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
     {
-        const int c0 = cijk(p,ii,jj,0);
+        const long c0 = cijk(p,ii,jj,0);
 
         // fluid layers that were never written (ghost and corner columns): open flow
         for(int kk=0; kk<p->knoz; ++kk)

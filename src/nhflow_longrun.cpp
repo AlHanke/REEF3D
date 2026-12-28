@@ -261,7 +261,7 @@ void nhflow_longrun::accumulate(grid &g, const double *phi, double w)
     for(int ii=0; ii<q->knox; ++ii)
     for(int jj=0; jj<q->knoy; ++jj)
     {
-        const int c = lij(q,ii,jj);
+        const long c = lij(q,ii,jj);
 
         if(q->flagslice4[c]<0)
         continue;
@@ -275,7 +275,7 @@ void nhflow_longrun::accumulate(grid &g, const double *phi, double w)
         if(wet)
         for(int kk=0; kk<q->knoz; ++kk)
         {
-            const int n = cijk(q,ii,jj,kk);
+            const long n = cijk(q,ii,jj,kk);
             const double dz = q->DZN[kk+m];
             u += dz*d->U[n];
             v += dz*d->V[n];
@@ -545,7 +545,7 @@ void nhflow_longrun::write(lexer *p, ghostcell *pgc)
         for(int jj=g.j0; jj<g.j1; ++jj)
         for(int ii=g.i0; ii<g.i1; ++ii)
         {
-            const int c = lij(q,ii,jj);
+            const long c = lij(q,ii,jj);
             const size_t o = (size_t)(jj-g.j0)*nx + (ii-g.i0);
 
             if(q->flagslice4[c]<0)

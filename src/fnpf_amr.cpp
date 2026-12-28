@@ -576,7 +576,7 @@ void fnpf_amr::walls_fi(fnpf_amr_patch &c, double *f)
     for(size_t n=0; n<c.wall.size(); n+=2)
     for(int kk=0; kk<=pp->knoz; ++kk)
     {
-        const int q = fijk(pp,c.wall[n],c.wall[n+1],kk);
+        const long q = fijk(pp,c.wall[n],c.wall[n+1],kk);
 
         if(fl[q-sI]<0) { f[q-sI] = f[q]; f[q-2*sI] = f[q]; f[q-3*sI] = f[q]; }
         if(fl[q+sI]<0) { f[q+sI] = f[q]; f[q+2*sI] = f[q]; f[q+3*sI] = f[q]; }
@@ -697,7 +697,7 @@ void fnpf_amr::tag(int l, vector<unsigned char> &M)
     if(l==0 && nshore>0)
     corner_halo0(3,1,7450,h0,[&](int ii, int jj, double *v)
     {
-        const int n = lij(p0,ii,jj);
+        const long n = lij(p0,ii,jj);
         v[0] = (p0->flagslice4[n]>0) ? double(p0->wet[n]) : -1.0;
     });
 
@@ -706,7 +706,7 @@ void fnpf_amr::tag(int l, vector<unsigned char> &M)
         // a wet cell above the thin film (as the dryband, cell_unfit)
         auto ok = [&](int a, int b)
         {
-            const int n = lij(q,a,b);
+            const long n = lij(q,a,b);
             return q->flagslice4[n]>0 && q->wet[n]==1 && d->WL(a,b)>=10.0*q->A344;
         };
 
@@ -728,7 +728,7 @@ void fnpf_amr::tag(int l, vector<unsigned char> &M)
                     return true;
                     continue;
                 }
-                const int n = lij(q,ii+a,jj+b);
+                const long n = lij(q,ii+a,jj+b);
                 if(q->flagslice4[n]>0 && q->wet[n]!=w0)
                 return true;
             }
@@ -784,7 +784,7 @@ void fnpf_amr::tag(int l, vector<unsigned char> &M)
 void fnpf_amr::pweights(lexer *q, int ic, int jc, int ox, int oy, double *w)
 {
     // wfill (coastline in the patches): dry cells of the coarse grid as solids
-    auto fl = [&](int a, int b) { const int n = lij(q,a,b); return q->flagslice4[n]>0 && (!wfill || q->wet[n]==1); };
+    auto fl = [&](int a, int b) { const long n = lij(q,a,b); return q->flagslice4[n]>0 && (!wfill || q->wet[n]==1); };
 
     for(int m=0; m<25; ++m)
     w[m] = 0.0;
@@ -977,7 +977,7 @@ void fnpf_amr::pcol(int g, int ic, int jc, int ox, int oy, const double *src, in
     const double *s[25];
     int nw=0;
     double ww[25];
-    const int n0 = fijk(q,ic,jc,0);
+    const long n0 = fijk(q,ic,jc,0);
 
     const int *co;
     const double *cw;
@@ -1219,7 +1219,7 @@ void fnpf_amr::regrid_state(ghostcell *pgc, vector<reefamr_patch*> &oldP)
                     for(int jj=EY; jj<EY+c->ny; ++jj, ++q)
                     {
                         cc->eta(ii,jj) = esave[q];
-                        const int n = lij(p,ii,jj);
+                        const long n = lij(p,ii,jj);
                         if(p->flagslice4[n]>0)
                         p->wet[n] = (wi(ii,jj)>0.5 && esave[q] + cc->depth(ii,jj) > (1.0+p->A331)*cc->wd_criterion) ? 1 : 0;
                     }
@@ -1651,7 +1651,7 @@ bool fnpf_amr::cell_unfit(int ii, int jj)
     if(p0->A343==0 || wd)
     return false;
 
-    const int n = lij(p0,ii,jj);
+    const long n = lij(p0,ii,jj);
 
     if(p0->flagslice4[n]<=0)
     return false;
@@ -2107,7 +2107,7 @@ void fnpf_amr::fill_wet(int l)
              [&](reefamr_patch *c, int id, const reefamr_fill &f, const double *w)
              {
                  lexer *pp = c->pp;
-                 const int n = lij(pp,f.di,f.dj);
+                 const long n = lij(pp,f.di,f.dj);
                  pp->wet[n] = (int)w[0];
                  FP(id)->wfix[n] = (int)w[0];
              });
@@ -2122,7 +2122,7 @@ void fnpf_amr::ring_dry(fnpf_amr_patch &pc, slice &Se)
     for(int ii=0; ii<pp->knox; ++ii)
     for(int jj=0; jj<pp->knoy; ++jj)
     {
-        const int n = lij(pp,ii,jj);
+        const long n = lij(pp,ii,jj);
         if(pc.wfix[n]==0 && pp->flagslice4[n]>0)
         Se(ii,jj) = cc->wd_criterion - cc->depth(ii,jj);
     }
@@ -2171,7 +2171,7 @@ void fnpf_amr::restrict_flags(ghostcell *pgc)
              [&](const reefamr_block &B, int key, const double *v)
              {
                  lexer *q = glex(B.g);
-                 const int n = lij(q,B.ic,B.jc);
+                 const long n = lij(q,B.ic,B.jc);
                  q->wet[n] = (int)v[0];
                  if(B.g<0)
                  wfix0[n] = (int)v[0];

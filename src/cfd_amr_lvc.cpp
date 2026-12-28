@@ -133,7 +133,7 @@ void cfd_amr::lvc_correct(lexer *p, ghostcell *pgc)
         for(int j=0; j<q->knoy; ++j)
         for(int k=0; k<q->knoz; ++k)
         {
-            const int qq = cijk(q,i,j,k);
+            const long qq = cijk(q,i,j,k);
             if((out(i-1,j,k) && fabs(U(i-1,j,k))>0.0) || (out(i+1,j,k) && fabs(U(i,j,k))>0.0)
             || (out(i,j,k-1) && fabs(W(i,j,k-1))>0.0) || (out(i,j,k+1) && fabs(W(i,j,k))>0.0)
             || (y && ((out(i,j-1,k) && fabs(V(i,j-1,k))>0.0) || (out(i,j+1,k) && fabs(V(i,j,k))>0.0))))
@@ -150,7 +150,7 @@ void cfd_amr::lvc_correct(lexer *p, ghostcell *pgc)
             for(int j=0; j<q->knoy; ++j)
             for(int k=0; k<q->knoz; ++k)
             {
-                const int qq = cijk(q,i,j,k);
+                const long qq = cijk(q,i,j,k);
                 if(E[qq])
                 continue;
                 bool nb = (i>0 && E[cijk(q,i-1,j,k)]) || (i<q->knox-1 && E[cijk(q,i+1,j,k)])

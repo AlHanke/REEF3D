@@ -59,7 +59,7 @@ public:
     // unit normal (towards +i / +j) and length of face i+1/2 (dir 1) or j+1/2 (dir 2) of cell (i,j)
     static inline void normal(lexer *p, int dir, int ii, int jj, double &nx, double &ny, double &len)
     {
-        const int q = lij(p,ii,jj);
+        const long q = lij(p,ii,jj);
         len = (dir==1) ? p->LEN1[q] : p->LEN2[q];
         if(len>0.0)
         {

@@ -435,7 +435,7 @@ void cfd_amr::grid_geometry(lexer *pp, fdm *fa, cfd_amr_patch *c)
         for(int j=0; j<pp->knoy; ++j)
         for(int k=0; k<pp->knoz; ++k)
         {
-            const int q = cijk(pp,i,j,k);
+            const long q = cijk(pp,i,j,k);
             phi[q] = ((IO[q]==-1) ? -1.0 : 1.0)*((dmin[q]<band2) ? sqrt(dmin[q]) : big);
         }
         }
@@ -450,7 +450,7 @@ void cfd_amr::grid_geometry(lexer *pp, fdm *fa, cfd_amr_patch *c)
         for(int j=0; j<pp->knoy; ++j)
         for(int k=0; k<pp->knoz; ++k)
         {
-            const int q = cijk(pp,i,j,k);
+            const long q = cijk(pp,i,j,k);
             if(fabs(phi[q])<0.5*big)
             f.data()[q] = phi[q];
             else
@@ -610,7 +610,7 @@ void cfd_amr::patch_bed(cfd_amr_patch *c, double band, vector<double> &phi)
 
         for(int k=0; k<pp->knoz; ++k)
         {
-            const int q = cijk(pp,i,j,k);
+            const long q = cijk(pp,i,j,k);
             const double s = (pp->ZP[k+m]<z) ? -1.0 : 1.0;
             const double pb = s*((d2min[q]<band2) ? sqrt(d2min[q]) : big);
             phi[q] = MIN(phi[q],pb);

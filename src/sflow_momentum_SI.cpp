@@ -715,7 +715,7 @@ void sflow_momentum_SI::fast_begin(lexer *p, fdm2D *b, ghostcell *pgc)
 
     auto wgt = [&](int a, int c)
     {
-        const int q = lij(p,a,c);
+        const long q = lij(p,a,c);
         const double h = WL0(a,c);
 
         if(p->flagslice4[q]<=0 || p->wet[q]!=1 || h<=hd)
@@ -1260,7 +1260,7 @@ void sflow_momentum_SI::mlflux_faces(lexer *p, fdm2D *b, ghostcell *pgc)
     // a fluid cell of the grid or of a neighbouring rank
     auto deep = [&](int a, int c)
     {
-        const int q = lij(p,a,c);
+        const long q = lij(p,a,c);
         return p->flagslice4[q]>0 && p->wet[q]==1 && WL0(a,c)>hd;
     };
 
@@ -1354,7 +1354,7 @@ void sflow_momentum_SI::friction(lexer *p, fdm2D *b)
 
     auto deep = [&](int a, int c)
     {
-        const int q = lij(p,a,c);
+        const long q = lij(p,a,c);
         return p->flagslice4[q]>0 && p->wet[q]==1 && WL0(a,c)>hd;
     };
 
@@ -2309,7 +2309,7 @@ void sflow_momentum_SI::src_setup(lexer *p, ghostcell *pgc, sflow_structures *bs
     for(int ii=p->imin; ii<p->imin+p->imax; ++ii)
     for(int jj=p->jmin; jj<p->jmin+p->jmax; ++jj)
     {
-    const int q = lij(p,ii,jj);
+    const long q = lij(p,ii,jj);
     bcA(ii,jj) = (p->flagslice4[q]>0 && p->wet[q]==1 && WL0(ii,jj)>p->A244) ? 1.0 : 0.0;
     }
 

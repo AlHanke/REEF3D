@@ -240,7 +240,7 @@ void fnpf_amr::sub_psi_edges(int l, double **f)
             const double *O = &T.old[n*nv];
             for(int k=0; k<=q->knoz; ++k)
             {
-                const int m = fijk(q,T.ci[n],T.cj[n],k);
+                const long m = fijk(q,T.ci[n],T.cj[n],k);
                 T.pt[m] = (c->Fi[m] - O[2+k])*r;
             }
         }
@@ -748,7 +748,7 @@ void fnpf_amr::lap_prec_win(int kr, int kz)
             for(int jj=EY; jj<EY+c->ny; ++jj)
             for(int kk=0; kk<=pp->knoz; ++kk)
             {
-                const int qq = fijk(pp,ii,jj,kk);
+                const long qq = fijk(pp,ii,jj,kk);
                 z[qq] += t[qq];
             }
         }

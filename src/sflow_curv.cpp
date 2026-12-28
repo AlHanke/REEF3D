@@ -30,7 +30,7 @@ Author: Hans Bihs
 
 void sflow_curv::normal(lexer *p, int dir, int ii, int jj, double &nx, double &ny, double &len)
 {
-    const int q = lij(p,ii,jj);
+    const long q = lij(p,ii,jj);
 
     len = (dir==1) ? p->LEN1[q] : p->LEN2[q];
 
@@ -375,7 +375,7 @@ void sflow_curv::pgrad(lexer *p, fdm2D *b, slice &eta, slice &f, int comp)
 
 double sflow_curv::sigma(lexer *p, fdm2D *b, int ii, int jj, double c)
 {
-    const int q = lij(p,ii,jj);
+    const long q = lij(p,ii,jj);
     const int qw = q - p->jmax, qs = q - 1;
     const double u = b->U(ii,jj), v = b->V(ii,jj);
 
@@ -472,7 +472,7 @@ double sflow_curv::ddy(lexer *p, slice &f, int ii, int jj)
 
 double sflow_curv::dnorm(lexer *p, int dir, int ii, int jj)
 {
-    const int q = lij(p,ii,jj);
+    const long q = lij(p,ii,jj);
     const int qn = (dir==1) ? q + p->jmax : q + 1;
     const double dx = p->XC2D[qn] - p->XC2D[q], dy = p->YC2D[qn] - p->YC2D[q];
 
@@ -484,7 +484,7 @@ double sflow_curv::dnorm(lexer *p, int dir, int ii, int jj)
 
 void sflow_curv::kvec(lexer *p, int dir, int ii, int jj, double &kx, double &ky)
 {
-    const int q = lij(p,ii,jj);
+    const long q = lij(p,ii,jj);
     const int qn = (dir==1) ? q + p->jmax : q + 1;
     const double dx = p->XC2D[qn] - p->XC2D[q], dy = p->YC2D[qn] - p->YC2D[q];
     const double sx = (dir==1) ? p->SX1[q] : p->SX2[q];
@@ -497,7 +497,7 @@ void sflow_curv::kvec(lexer *p, int dir, int ii, int jj, double &kx, double &ky)
 
 void sflow_curv::lapcoef(lexer *p, int ii, int jj, double &cE, double &cW, double &cN, double &cS)
 {
-    const int q = lij(p,ii,jj);
+    const long q = lij(p,ii,jj);
     const double A = p->AREA2D[q];
 
     cE = p->LEN1[q]/(A*dnorm(p,1,ii,jj));
@@ -508,7 +508,7 @@ void sflow_curv::lapcoef(lexer *p, int ii, int jj, double &cE, double &cW, doubl
 
 double sflow_curv::inv2(lexer *p, int ii, int jj)
 {
-    const int q = lij(p,ii,jj);
+    const long q = lij(p,ii,jj);
     const double A = p->AREA2D[q];
     const double l1 = 0.5*(p->LEN1[q] + p->LEN1[q-p->jmax]);
     const double l2 = 0.5*(p->LEN2[q] + p->LEN2[q-1]);
